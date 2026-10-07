@@ -1,0 +1,24 @@
+# LLM Adaptive Education — Proje A: Kişiselleştirilmiş Video Eğitmen
+
+Bir konu veya kaynaktan öğrenciye özel ders üreten sistem. Öğrenci önce kısa bir ön test çözer. Sistem bu testin sonucuna, öğrencinin ilgi alanlarına ve konunun kavram haritasına göre bir ders hazırlar. Ders JSON olarak üretilir ve tarayıcıda avatarlı, sesli olarak oynatılır. Ders bitince kısa bir son test yapılır.
+
+## Akış
+
+kaynak / konu → kavram haritası → ön test ve son test → kişiye özel ders planı → ders JSON'u → tarayıcıda ders → son test
+
+## Repo yapısı
+
+- `backend/` — Python üretim hattı ve API (FastAPI)
+- `frontend/` — tarayıcıdaki ders motoru, test ekranları ve avatar (TypeScript)
+- `shared/` — JSON Schema dosyaları ve örnek ders JSON'ları
+- `docs/` — tasarım dokümanları
+
+Klasörlerin bir kısmı henüz kurulmadı.
+
+## Dokümanlar
+
+- [Sistem tasarımı ve 1. dönem planı](docs/proje_a_sistem_tasarimi.md)
+
+## Ekip
+
+Berat, Yunus

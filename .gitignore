@@ -1,0 +1,22 @@
+# ortam ve gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# pipeline çıktıları
+runs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# editör / sistem
+.DS_Store
+.vscode/
+.idea/
