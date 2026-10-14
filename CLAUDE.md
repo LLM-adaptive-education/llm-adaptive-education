@@ -16,6 +16,7 @@ Proje A — kişiselleştirilmiş ders üreten sistem. Kullanıcı bir konu ya d
 | `make schemas` | Pydantic → `shared/json-schema/` → `frontend/src/types/generated/schemas.ts` |
 | `make schemas-check` | Üretilen dosyalar commit edilenle aynı mı |
 | `make test` | Backend testleri (pytest) |
+| `make e2e` | Tarayıcıda uçtan uca akış (Chrome, playwright-core); önce iki sunucu çalışmalı; ekran görüntülerini kaydeder |
 | `make lint` | ruff + TypeScript typecheck |
 | `make dev-backend` / `make dev-frontend` | FastAPI (:8000) / Vite (:5173) |
 | `make services` | Postgres ve Redis (docker compose; kod henüz kullanmıyor) |
@@ -31,8 +32,9 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
     - `api/` FastAPI (`/jobs/{id}/events` SSE akışı) · `config.py` ayarlar
 - `frontend/` — Vite + React + TypeScript
     - `src/engine/` framework'ten bağımsız ders motoru (`LessonEngine`, ses portları); testler Vitest ile, sahte ses portuyla
-    - `src/components/` `LessonPlayer`, `Avatar` (`TestRunner` Faz 2'de) · `src/i18n/` arayüz metinleri · `src/api/` backend istemcisi
-    - Geliştirme: `?autoplay=1&fast=1` örnek dersi hazırlatıp 10 kat hızlı oynatır
+    - `src/screens/` akış ekranları (`App.tsx` akışı yönetir) · `src/components/` `LessonPlayer`, `Avatar`
+    - `src/i18n/` arayüz metinleri · `src/api/` backend istemcisi · `e2e/` tarayıcı akış testi
+    - Geliştirme: `?fast=1` dersi 10 kat hızlı oynatır; `?example=1&autoplay=1` örnek dersi hazırlatıp oynatır
 - `shared/json-schema/` (üretilir) · `shared/examples/` (elle yazılmış örnekler)
 - `runs/` — pipeline ara çıktıları, git'e girmez
 
@@ -72,7 +74,10 @@ Faz 0 (12–25 Ekim) sürüyor.
     - pedagoji kuralları taslağı
     - Faz 1 üretim hattı: Mod A kaynak alma, kavram haritası + ön/son test (tek çağrı), puanlama, profil API'si
     - Faz 1 sunum: medya aşaması (mock TTS/görsel, viseme), ders motoru, region layout, avatar v0
+    - Faz 2: planlayıcı (kod), segment yazıcı, ders üretim işi, son test ve sonuçlar, bütün ekranlar
+      (tanıma testi → konu → ön test → ders → son test → sonuç); mock'la uçtan uca çalışıyor
 - **Sıradakiler:**
     - API anahtarları gelince `backend/scripts/probe_structured_output.py` denemesi
     - TTS denemesi ve gerçek TTS/görsel sağlayıcıları
-    - Faz 2: planlayıcı (kod), segment yazıcı, Mod B araştırması, test ekranları, uçtan uca akış
+    - Mod B araştırma agent'ı (web arama servisi seçilmeli), değerlendirme seti
+    - soru kaynak kontrolü (P7, ucuz model)

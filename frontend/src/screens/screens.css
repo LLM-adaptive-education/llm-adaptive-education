@@ -1,0 +1,34 @@
+.topbar { display: flex; align-items: baseline; justify-content: space-between; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.card h2 { margin: 0; }
+.muted { color: var(--muted); }
+.error { color: #b42318; }
+.form .field { display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; margin: 0; }
+.form .field > span, .form legend { font-weight: 600; }
+.form input:not([type="radio"]):not([type="checkbox"]), .form textarea { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; user-select: none; }
+.choice input { display: none; }
+.choice.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+.choices .other { min-width: 140px; }
+.check { display: flex; gap: 8px; align-items: center; }
+button.primary { align-self: flex-start; font: inherit; padding: 10px 20px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+button.primary:disabled { opacity: 0.5; cursor: default; }
+.tabs { display: flex; gap: 8px; }
+.tab { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+.tab.selected { border-color: var(--accent); color: var(--accent); }
+.tab:disabled { opacity: 0.5; cursor: default; }
+.steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.steps .done { color: var(--muted); }
+.steps .done::before { content: "✓ "; color: #1a7f37; }
+.steps .current { font-weight: 600; }
+.spinner { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.progress-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.progress-bar > div { height: 100%; background: var(--accent); transition: width 0.3s; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option { font: inherit; text-align: left; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+.option:hover:not(:disabled) { border-color: var(--accent); background: var(--focus); }
+.results { border-collapse: collapse; width: 100%; }
+.results th, .results td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.results td.improved { color: #1a7f37; font-weight: 600; }

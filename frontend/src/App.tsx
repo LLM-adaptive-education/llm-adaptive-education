@@ -1,64 +1,179 @@
 import { useCallback, useEffect, useState } from "react";
-import { assetUrl, buildExampleLesson, getSegment, subscribeJob } from "./api/client";
-import { LessonPlayer } from "./components/LessonPlayer/LessonPlayer";
+import {
+  createLesson,
+  getLearner,
+  getPostTest,
+  getPreTest,
+  submitPostTest,
+  submitPreTest,
+} from "./api/client";
 import { t } from "./i18n";
-import type { Segment } from "./types/generated/schemas";
+import { DevExample } from "./screens/DevExample";
+import { JobProgress } from "./screens/JobProgress";
+import { LessonScreen } from "./screens/LessonScreen";
+import { ProfileForm } from "./screens/ProfileForm";
+import { ResultsScreen } from "./screens/ResultsScreen";
+import { TestRunner } from "./screens/TestRunner";
+import { TopicForm } from "./screens/TopicForm";
+import type { Answer, LearnerProfile, PublicAssessment, Results } from "./types/generated/schemas";
+import "./screens/screens.css";
 
-// Geliştirme sayfası: örnek dersi backend'de segment segment hazırlatır ve hazır olan
-// segmentleri oynatır. Gerçek akış (tanıma testi → konu → ön test → ders → son test)
-// sonraki adımlarda bu sayfanın yerini alacak.
-const EXAMPLE_SEGMENT_COUNT = 2;
-const PARAMS = new URLSearchParams(window.location.search);
-const AUTOPLAY = PARAMS.get("autoplay") === "1";
-const FAST = PARAMS.get("fast") === "1";
+/** Kullanıcı akışı: tanıma testi (bir kez) → konu → konu hazırlığı → ön test → ders →
+ *  son test → sonuç. Geliştirme için örnek ders sayfası: `?example=1`. */
+type Screen =
+  | { name: "loading" }
+  | { name: "profile" }
+  | { name: "topic" }
+  | { name: "topicProgress"; topicId: string }
+  | { name: "preTest"; topicId: string; test: PublicAssessment }
+  | { name: "lesson"; topicId: string; lessonId: string }
+  | { name: "postTest"; topicId: string; test: PublicAssessment }
+  | { name: "results"; results: Results }
+  | { name: "error"; message: string };
+
+const LEARNER_KEY = "proje_a.learner_id";
+const EXAMPLE = new URLSearchParams(window.location.search).get("example") === "1";
+
+function storedLearnerId(): string | null {
+  try {
+    return localStorage.getItem(LEARNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function storeLearnerId(id: string): void {
+  try {
+    localStorage.setItem(LEARNER_KEY, id);
+  } catch {
+    /* gizli pencere vb.: profil yalnızca bu oturumda kalır */
+  }
+}
 
 export default function App() {
-  const [lessonId, setLessonId] = useState<string | null>(null);
-  const [segments, setSegments] = useState<Segment[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  const build = async () => {
-    setError(null);
-    setSegments([]);
-    try {
-      const job = await buildExampleLesson();
-      setLessonId(job.id);
-      subscribeJob(job.id, (e) => {
-        if (e.type === "segment_ready") {
-          const index = Number(e.data.segment_index);
-          void getSegment(job.id, index).then((seg) =>
-            setSegments((prev) => [...prev, seg].sort((a, b) => a.order - b.order)),
-          );
-        }
-        if (e.type === "error") setError(e.message);
-      });
-    } catch (err) {
-      setError(String(err));
-    }
-  };
+  const [screen, setScreen] = useState<Screen>(() =>
+    storedLearnerId() ? { name: "loading" } : { name: "profile" },
+  );
+  const [learner, setLearner] = useState<LearnerProfile | null>(null);
 
   useEffect(() => {
-    if (AUTOPLAY) void build();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnızca ilk açılışta
+    if (EXAMPLE) return;
+    const id = storedLearnerId();
+    if (!id) return;
+    getLearner(id).then(
+      (p) => {
+        setLearner(p);
+        setScreen({ name: "topic" });
+      },
+      () => setScreen({ name: "profile" }),
+    );
   }, []);
 
-  const resolveSrc = useCallback((src: string) => assetUrl(lessonId ?? "", src), [lessonId]);
+  const fail = useCallback((message: string) => setScreen({ name: "error", message }), []);
+  const guard = useCallback(
+    <T,>(p: Promise<T>) => p.catch((e: unknown) => fail(String(e instanceof Error ? e.message : e))),
+    [fail],
+  );
 
+  const topicReady = useCallback(
+    (topicId: string) =>
+      void guard(getPreTest(topicId).then((test) => setScreen({ name: "preTest", topicId, test }))),
+    [guard],
+  );
+
+  const lessonFinished = useCallback(
+    (topicId: string) =>
+      void guard(getPostTest(topicId).then((test) => setScreen({ name: "postTest", topicId, test }))),
+    [guard],
+  );
+
+  if (EXAMPLE) {
+    return (
+      <main className="app">
+        <h1>{t("app.title")}</h1>
+        <DevExample />
+      </main>
+    );
+  }
+
+  const learnerId = learner?.learner_id ?? "";
   return (
     <main className="app">
-      <h1>{t("app.title")}</h1>
-      {!lessonId && <button onClick={build}>{t("dev.buildExample")}</button>}
-      {lessonId && segments.length === 0 && <p>{t("dev.preparing")}</p>}
-      {error && <p role="alert">{t("error.generic", { message: error })}</p>}
-      {lessonId && (
-        <LessonPlayer
-          key={lessonId}
-          totalSegments={EXAMPLE_SEGMENT_COUNT}
-          segments={segments}
-          resolveSrc={resolveSrc}
-          autoStart={AUTOPLAY}
-          fast={FAST}
+      <header className="topbar">
+        <h1>{t("app.title")}</h1>
+        {learner && <span className="muted">{learner.nickname}</span>}
+      </header>
+
+      {screen.name === "loading" && <p className="muted">{t("common.loading")}</p>}
+
+      {screen.name === "profile" && (
+        <ProfileForm
+          onDone={(p) => {
+            storeLearnerId(p.learner_id);
+            setLearner(p);
+            setScreen({ name: "topic" });
+          }}
         />
+      )}
+
+      {screen.name === "topic" && (
+        <TopicForm onCreated={(topicId) => setScreen({ name: "topicProgress", topicId })} />
+      )}
+
+      {screen.name === "topicProgress" && (
+        <JobProgress
+          jobId={screen.topicId}
+          title={t("topic.preparing")}
+          onDone={() => topicReady(screen.topicId)}
+          onError={fail}
+        />
+      )}
+
+      {screen.name === "preTest" && (
+        <TestRunner
+          key={screen.test.id}
+          test={screen.test}
+          onSubmit={async (answers: Answer[]) => {
+            await guard(
+              submitPreTest(screen.topicId, learnerId, answers)
+                .then(() => createLesson(screen.topicId, learnerId))
+                .then((job) => setScreen({ name: "lesson", topicId: screen.topicId, lessonId: job.id })),
+            );
+          }}
+        />
+      )}
+
+      {screen.name === "lesson" && (
+        <LessonScreen
+          lessonId={screen.lessonId}
+          onFinished={() => lessonFinished(screen.topicId)}
+          onError={fail}
+        />
+      )}
+
+      {screen.name === "postTest" && (
+        <TestRunner
+          key={screen.test.id}
+          test={screen.test}
+          onSubmit={async (answers: Answer[]) => {
+            await guard(
+              submitPostTest(screen.topicId, learnerId, answers).then((results) =>
+                setScreen({ name: "results", results }),
+              ),
+            );
+          }}
+        />
+      )}
+
+      {screen.name === "results" && (
+        <ResultsScreen results={screen.results} onNewTopic={() => setScreen({ name: "topic" })} />
+      )}
+
+      {screen.name === "error" && (
+        <div className="card">
+          <p role="alert" className="error">{t("error.generic", { message: screen.message })}</p>
+          <button className="primary" onClick={() => setScreen({ name: "topic" })}>{t("error.retry")}</button>
+        </div>
       )}
     </main>
   );

@@ -38,6 +38,9 @@ export function LessonPlayer({
     const audio = fast ? new TimerAudioPort() : new BrowserAudioPort();
     const e = new LessonEngine(audio, setState, resolveSrc);
     added.current = 0;
+    // Motor dış bir sistem; efekt içinde kurulması StrictMode'da durdurulmuş motorun
+    // yeniden kullanılmasını önler (bilinçli setState).
+    // oxlint-disable-next-line react/set-state-in-effect
     setEngine(e);
     return () => e.stop();
   }, [resolveSrc, fast]);

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "gen:types": "node scripts/gen-types.mjs",
     "typecheck": "tsc -b",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "node e2e/flow.mjs"
   },
   "dependencies": {
     "katex": "^0.19.0",
@@ -24,6 +25,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "json-schema-to-typescript": "^16.0.0",
     "oxlint": "^1.81.0",
+    "playwright-core": "^1.64.1",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
     "vitest": "^5.0.4"

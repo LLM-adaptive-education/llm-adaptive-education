@@ -1,12 +1,13 @@
 # Proje A — geliştirme komutları. Komutlar repo kökünden çalıştırılır.
 
-.PHONY: help install schemas schemas-check test lint format dev-backend dev-frontend services
+.PHONY: help install schemas schemas-check test e2e lint format dev-backend dev-frontend services
 
 help:
 	@echo "make install       backend ve frontend bağımlılıklarını kur"
 	@echo "make schemas       Pydantic → JSON Schema → TypeScript tiplerini üret"
 	@echo "make schemas-check üretilen şema ve tiplerin commit edilenle aynı olduğunu kontrol et"
 	@echo "make test          backend ve frontend testleri"
+	@echo "make e2e           tarayıcıda uçtan uca akış (iki sunucu çalışıyor olmalı)"
 	@echo "make lint          ruff + TypeScript kontrolü"
 	@echo "make format        ruff format"
 	@echo "make dev-backend   FastAPI (http://localhost:8000)"
@@ -27,6 +28,9 @@ schemas-check: schemas
 test:
 	cd backend && uv run pytest -q
 	cd frontend && npm test
+
+e2e:
+	cd frontend && npm run e2e
 
 lint:
 	cd backend && uv run ruff check src tests scripts && uv run ruff format --check src tests scripts

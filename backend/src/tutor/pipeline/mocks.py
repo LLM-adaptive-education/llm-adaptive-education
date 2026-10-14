@@ -150,15 +150,19 @@ def segment(system: str, user: str) -> SegmentOut:
                 ],
             )
         )
-    # Hedef kelime sayısını tutturmak için son adımı doldur ya da kısalt.
+    # Hedef kelime sayısını tutturmak için dolguyu adımlara dağıt (ya da son adımı kısalt).
     spoken_steps = [st for sc in scenes for st in sc.steps if st.spoken]
     total = sum(len(st.spoken.split()) for st in spoken_steps)
-    last = spoken_steps[-1]
     if total < words:
         filler = "bunu birlikte adım adım düşünelim".split()
-        extra = [filler[i % len(filler)] for i in range(words - total)]
-        last.spoken = f"{last.spoken} {' '.join(extra)}."
+        missing = words - total
+        for k, st in enumerate(spoken_steps):
+            share = missing // len(spoken_steps) + (1 if k < missing % len(spoken_steps) else 0)
+            if share:
+                extra = " ".join(filler[i % len(filler)] for i in range(share))
+                st.spoken = f"{st.spoken} {extra}."
     elif total > words:
+        last = spoken_steps[-1]
         keep = max(1, len(last.spoken.split()) - (total - words))
         last.spoken = " ".join(last.spoken.split()[:keep])
     return SegmentOut(

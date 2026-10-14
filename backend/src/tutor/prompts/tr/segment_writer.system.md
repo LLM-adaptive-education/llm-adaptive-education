@@ -49,7 +49,7 @@ Adımlar:
     - `formal`: resmi
 
   İkinci tekil şahıs ve kısa cümleler kullan.
-- **P28:** Bütün `spoken` metinlerinin toplam kelime sayısı, verilen hedef kelime sayısına yakın olsun (±%15). Bu süre kuralıdır ve kodla kontrol edilir.
+- **P28:** Bütün `spoken` metinlerinin toplam kelime sayısı, verilen hedef kelime sayısına yakın olsun (±%15). Bu süre kuralıdır ve kodla kontrol edilir. Konuşmayı adımlara böl: her adımın `spoken` metni kısa olsun (1–3 cümle, yaklaşık 40 kelimeyi geçmesin) ve o adımda ekranda olanı anlatsın.
 - **P29:** Görsel yalnızca anlatıma gerçekten katkı sağlıyorsa kullanılır, segment başına en fazla bir tane. Görselin içine yazı ya da etiket isteme.
 - **P30 / P31:** Olgular kaynağa dayansın. Kullandığın kaynak parçalarının kimliklerini `chunk_ids` alanına yaz. Kaynak kuralı kullanıcı mesajında belirtilir; dış bilgi kullandıysan `uses_external` alanını `true` yap.
 - **P32:** Anlatım dili ve örnekler serbest ama yanlış olamaz. Yeni kavram uydurma.
