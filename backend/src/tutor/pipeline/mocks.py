@@ -14,6 +14,7 @@ from .concepts.models import (
     PrerequisiteOut,
     QuestionOut,
 )
+from .writer.models import ObjOut, SceneOut, SegmentOut, StepOut
 
 _CHUNK = re.compile(r"^\[(ch_\d+)\][^\n]*\n(.+?)(?=\n\n\[ch_|\Z)", re.S | re.M)
 
@@ -69,4 +70,106 @@ def concepts_and_tests(system: str, user: str) -> ConceptsAndTestsOut:
     )
 
 
-RESPONDERS: dict[type[BaseModel], object] = {ConceptsAndTestsOut: concepts_and_tests}
+def _field(user: str, label: str, default: str = "") -> str:
+    m = re.search(rf"^{label}: (.+)$", user, re.M)
+    return m.group(1).strip() if m else default
+
+
+def segment(system: str, user: str) -> SegmentOut:
+    """Segment planından, hedef kelime sayısını tutturan kurala uygun bir segment üretir."""
+    concept = _field(user, "Kavram", "Kavram")
+    depth = _field(user, "Derinlik", "standard")
+    words = int(re.sub(r"\D", "", _field(user, "Hedef kelime sayısı", "40")) or 40)
+    theme = _field(user, "Tema", "yok")
+    theme = None if theme == "yok" else theme
+    chunk_ids = re.findall(r"^\[(ch_\d+)\]", user, re.M)[:2]
+
+    def obj(id, type, region, text=None, bullet=None, image_prompt=None, alt=None):
+        return ObjOut(
+            id=id,
+            type=type,
+            region=region,
+            text=text,
+            bullet=bullet,
+            image_prompt=image_prompt,
+            alt=alt,
+        )
+
+    def step(action, spoken, object=None, target=None, emphasis=None):
+        return StepOut(
+            action=action, object=object, target=target, emphasis=emphasis, spoken=spoken
+        )
+
+    initial = [obj("baslik", "text", "title", text=concept)]
+    if depth == "detailed":
+        initial.append(
+            obj(
+                "gorsel",
+                "image",
+                "visual",
+                image_prompt=f"{concept} için sade bir illüstrasyon",
+                alt=concept,
+            )
+        )
+    scenes = [
+        SceneOut(
+            kind="concept",
+            initial=initial,
+            steps=[
+                step("wait", f"Şimdi {concept} kavramına bakalım."),
+                step(
+                    "create",
+                    f"{concept} bu konunun önemli bir parçası.",
+                    object=obj("m1", "text", "body", text=f"{concept}: temel fikir", bullet=True),
+                ),
+                step("highlight", "Bu noktayı aklında tut.", target="m1", emphasis="focus"),
+            ],
+        )
+    ]
+    if depth == "detailed":
+        example = f"{theme} ile bir örnek" if theme else "Bir örnek"
+        scenes.append(
+            SceneOut(
+                kind="worked_example",
+                initial=[
+                    obj("baslik", "text", "title", text=example),
+                    obj("soru", "text", "body", text=f"{concept} burada nasıl işler?"),
+                ],
+                steps=[
+                    step(
+                        "create",
+                        "Önce durumu inceleyelim.",
+                        object=obj("a1", "text", "work", text="1. Durumu incele"),
+                    ),
+                    step(
+                        "create",
+                        "Sonra sonucu yazalım.",
+                        object=obj("a2", "text", "work", text="2. Sonucu bul"),
+                    ),
+                    step("highlight", "İşte sonuç.", target="a2", emphasis="correct"),
+                ],
+            )
+        )
+    # Hedef kelime sayısını tutturmak için son adımı doldur ya da kısalt.
+    spoken_steps = [st for sc in scenes for st in sc.steps if st.spoken]
+    total = sum(len(st.spoken.split()) for st in spoken_steps)
+    last = spoken_steps[-1]
+    if total < words:
+        filler = "bunu birlikte adım adım düşünelim".split()
+        extra = [filler[i % len(filler)] for i in range(words - total)]
+        last.spoken = f"{last.spoken} {' '.join(extra)}."
+    elif total > words:
+        keep = max(1, len(last.spoken.split()) - (total - words))
+        last.spoken = " ".join(last.spoken.split()[:keep])
+    return SegmentOut(
+        scenes=scenes,
+        interest_theme_used=theme if depth == "detailed" else None,
+        chunk_ids=chunk_ids,
+        uses_external=False,
+    )
+
+
+RESPONDERS: dict[type[BaseModel], object] = {
+    ConceptsAndTestsOut: concepts_and_tests,
+    SegmentOut: segment,
+}
