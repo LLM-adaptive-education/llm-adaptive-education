@@ -28,7 +28,8 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 
 - `backend/src/tutor/` — Python paketi
     - `schemas/` sözleşme şemaları · `providers/` LLM, TTS ve görsel istemcileri · `prompts/<dil>/` prompt şablonları
-    - `pipeline/` aşamalar: `ingest → concepts → planner (kod) → writer → media` · `jobs/` iş kuyruğu ve ilerleme olayları
+    - `pipeline/` aşamalar. Hedef yapı (Mimari kararlar 3–5): Agent 1 `ingest → topic (konu_bilgisi.md + kavram haritası) → testler`; ders: `planner (kod) → storyboard (Agent 2) → writer (Agent 3) → media`. Şu anki kod henüz eski yapıda (`concepts`, `writer`); geçiş sırada.
+    - `jobs/` iş kuyruğu ve ilerleme olayları
     - `api/` FastAPI (`/jobs/{id}/events` SSE akışı) · `config.py` ayarlar
 - `frontend/` — Vite + React + TypeScript
     - `src/engine/` framework'ten bağımsız ders motoru (`LessonEngine`, ses portları); testler Vitest ile, sahte ses portuyla
@@ -79,5 +80,6 @@ Faz 0 (12–25 Ekim) sürüyor.
 - **Sıradakiler:**
     - API anahtarları gelince `backend/scripts/probe_structured_output.py` denemesi
     - TTS denemesi ve gerçek TTS/görsel sağlayıcıları
-    - Mod B araştırma agent'ı (web arama servisi seçilmeli), değerlendirme seti
+    - Üç agent'lı yapıya geçiş: Agent 1 (`konu_bilgisi.md` + kavram haritası, ardından testler), Agent 2 (ders mimarı, `LessonStoryboard`), Agent 3'ün senaryoya ve md'ye geçmesi
+    - Mod B araştırması (LLM'in yerleşik web arama aracı), değerlendirme seti
     - soru kaynak kontrolü (P7, ucuz model)
