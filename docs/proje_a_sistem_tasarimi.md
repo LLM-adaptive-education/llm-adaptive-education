@@ -18,6 +18,7 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | Konu | Karar |
 | --- | --- |
 | Araştırma agent'ının yetkisi (Mod B) | Kaç kaynak aranacağına ve hangi kaynakların kullanılacağına LLM karar verir. Bulunan kaynaklar kayıt altına alınır. |
+| Mod B web araması | LLM sağlayıcısının yerleşik arama aracı kullanılır (OpenAI web search ya da Gemini Google Search grounding). Arayüz sağlayıcıdan bağımsız yazılır; yetersiz kalırsa ayrı bir arama API'sine geçilebilir. |
 | Mod A'da dış bilgi | Aksi belirtilmedikçe agent verilen kaynakların dışından da bilgi kullanabilir. Kullanıcı isterse "sadece verilen kaynaklar" seçeneğiyle bu kapatılır. |
 | Ön test formatı | Sabit bir soru sayısı yok. LLM'den yalnızca 5 dakikada çözülebilecek çoktan seçmeli sorular hazırlaması istenir. |
 | Tanıma testinin kapsamı | İlk taslak bu dokümanda (Modül 3). Üzerinde birlikte değişiklik yapılacak. |
