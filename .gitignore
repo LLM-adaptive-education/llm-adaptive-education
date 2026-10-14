@@ -20,3 +20,6 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# araç önbellekleri
+.ruff_cache/

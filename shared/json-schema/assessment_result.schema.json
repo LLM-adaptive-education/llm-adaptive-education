@@ -1,0 +1,80 @@
+{
+  "$defs": {
+    "Answer": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Question Id",
+          "type": "string"
+        },
+        "option_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None: boş bırakıldı.",
+          "title": "Option Index"
+        },
+        "response_ms": {
+          "minimum": 0,
+          "title": "Response Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "question_id",
+        "response_ms"
+      ],
+      "title": "Answer",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "assessment_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Assessment Id",
+      "type": "string"
+    },
+    "learner_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Learner Id",
+      "type": "string"
+    },
+    "answers": {
+      "items": {
+        "$ref": "#/$defs/Answer"
+      },
+      "title": "Answers",
+      "type": "array"
+    },
+    "concept_scores": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Kavram id → doğru oranı (0–1). Kodla hesaplanır.",
+      "title": "Concept Scores",
+      "type": "object"
+    }
+  },
+  "required": [
+    "assessment_id",
+    "learner_id",
+    "answers"
+  ],
+  "title": "AssessmentResult",
+  "type": "object"
+}

@@ -1,0 +1,936 @@
+{
+  "lesson_id": "ls_demo",
+  "learner_id": "lr_demo",
+  "topic": "Fotosentez",
+  "language": "tr",
+  "avatar_id": "av_default",
+  "source_mode": "A",
+  "pre_test_id": "as_pre_fotosentez",
+  "post_test_id": "as_post_fotosentez",
+  "segments": [
+    {
+      "segment_id": "seg_00",
+      "concept_id": "c_fotosentez",
+      "order": 0,
+      "depth": "recap",
+      "target_duration_sec": 10,
+      "interest_theme_used": null,
+      "source_refs": [
+        {
+          "chunk_id": "ch_01"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "sc_00_a",
+          "kind": "concept",
+          "initial": [
+            {
+              "id": "baslik",
+              "type": "text",
+              "region": "title",
+              "text": "Hatırlayalım: Fotosentez"
+            }
+          ],
+          "steps": [
+            {
+              "action": "create",
+              "object": {
+                "id": "tanim",
+                "type": "text",
+                "region": "body",
+                "text": "Işık + CO₂ + su → glikoz + oksijen"
+              },
+              "say": {
+                "spoken": "Ece, fotosentezi zaten biliyorsun. Kısaca hatırlayalım: bitkiler ışık enerjisini kullanarak karbondioksit ve sudan glikoz ve oksijen üretir."
+              },
+              "audio": {
+                "src": "assets/sc_00_a_00.mp3",
+                "duration_ms": 6800,
+                "words": [
+                  {
+                    "word": "Ece,",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "fotosentezi",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "zaten",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "biliyorsun.",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "Kısaca",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "hatırlayalım:",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "bitkiler",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  },
+                  {
+                    "word": "ışık",
+                    "start_ms": 2800,
+                    "end_ms": 3200
+                  },
+                  {
+                    "word": "enerjisini",
+                    "start_ms": 3200,
+                    "end_ms": 3600
+                  },
+                  {
+                    "word": "kullanarak",
+                    "start_ms": 3600,
+                    "end_ms": 4000
+                  },
+                  {
+                    "word": "karbondioksit",
+                    "start_ms": 4000,
+                    "end_ms": 4400
+                  },
+                  {
+                    "word": "ve",
+                    "start_ms": 4400,
+                    "end_ms": 4800
+                  },
+                  {
+                    "word": "sudan",
+                    "start_ms": 4800,
+                    "end_ms": 5200
+                  },
+                  {
+                    "word": "glikoz",
+                    "start_ms": 5200,
+                    "end_ms": 5600
+                  },
+                  {
+                    "word": "ve",
+                    "start_ms": 5600,
+                    "end_ms": 6000
+                  },
+                  {
+                    "word": "oksijen",
+                    "start_ms": 6000,
+                    "end_ms": 6400
+                  },
+                  {
+                    "word": "üretir.",
+                    "start_ms": 6400,
+                    "end_ms": 6800
+                  }
+                ],
+                "visemes": []
+              }
+            },
+            {
+              "action": "highlight",
+              "target": "tanim",
+              "emphasis": "focus",
+              "say": {
+                "spoken": "Şimdi bu sürecin kalbindeki maddeye, klorofile bakalım."
+              },
+              "audio": {
+                "src": "assets/sc_00_a_01.mp3",
+                "duration_ms": 2800,
+                "words": [
+                  {
+                    "word": "Şimdi",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "bu",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "sürecin",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "kalbindeki",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "maddeye,",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "klorofile",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "bakalım.",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  }
+                ],
+                "visemes": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "segment_id": "seg_01",
+      "concept_id": "c_klorofil",
+      "order": 1,
+      "depth": "detailed",
+      "target_duration_sec": 45,
+      "interest_theme_used": "futbol",
+      "source_refs": [
+        {
+          "chunk_id": "ch_02"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "sc_01_a",
+          "kind": "concept",
+          "initial": [
+            {
+              "id": "baslik",
+              "type": "text",
+              "region": "title",
+              "text": "Klorofil"
+            },
+            {
+              "id": "gorsel",
+              "type": "image",
+              "region": "visual",
+              "image_prompt": "Bir yaprak hücresindeki yeşil kloroplastların sade, etiketsiz eğitim illüstrasyonu",
+              "alt": "Yaprak hücresindeki kloroplastlar",
+              "src": "assets/sc_01_a_gorsel.png"
+            }
+          ],
+          "steps": [
+            {
+              "action": "wait",
+              "say": {
+                "spoken": "Klorofil, yaprak hücrelerindeki kloroplastlarda bulunan yeşil bir pigmenttir. Görevi ışığı yakalamaktır."
+              },
+              "audio": {
+                "src": "assets/sc_01_a_00.mp3",
+                "duration_ms": 4400,
+                "words": [
+                  {
+                    "word": "Klorofil,",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "yaprak",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "hücrelerindeki",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "kloroplastlarda",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "bulunan",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "yeşil",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "bir",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  },
+                  {
+                    "word": "pigmenttir.",
+                    "start_ms": 2800,
+                    "end_ms": 3200
+                  },
+                  {
+                    "word": "Görevi",
+                    "start_ms": 3200,
+                    "end_ms": 3600
+                  },
+                  {
+                    "word": "ışığı",
+                    "start_ms": 3600,
+                    "end_ms": 4000
+                  },
+                  {
+                    "word": "yakalamaktır.",
+                    "start_ms": 4000,
+                    "end_ms": 4400
+                  }
+                ],
+                "visemes": []
+              }
+            },
+            {
+              "action": "create",
+              "object": {
+                "id": "m1",
+                "type": "text",
+                "region": "body",
+                "text": "Kırmızı ve mavi ışığı soğurur",
+                "bullet": true
+              },
+              "say": {
+                "spoken": "Klorofil güneş ışığındaki kırmızı ve mavi ışığı soğurur, yani içine alıp enerji olarak kullanır."
+              },
+              "audio": {
+                "src": "assets/sc_01_a_01.mp3",
+                "duration_ms": 5600,
+                "words": [
+                  {
+                    "word": "Klorofil",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "güneş",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "ışığındaki",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "kırmızı",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "ve",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "mavi",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "ışığı",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  },
+                  {
+                    "word": "soğurur,",
+                    "start_ms": 2800,
+                    "end_ms": 3200
+                  },
+                  {
+                    "word": "yani",
+                    "start_ms": 3200,
+                    "end_ms": 3600
+                  },
+                  {
+                    "word": "içine",
+                    "start_ms": 3600,
+                    "end_ms": 4000
+                  },
+                  {
+                    "word": "alıp",
+                    "start_ms": 4000,
+                    "end_ms": 4400
+                  },
+                  {
+                    "word": "enerji",
+                    "start_ms": 4400,
+                    "end_ms": 4800
+                  },
+                  {
+                    "word": "olarak",
+                    "start_ms": 4800,
+                    "end_ms": 5200
+                  },
+                  {
+                    "word": "kullanır.",
+                    "start_ms": 5200,
+                    "end_ms": 5600
+                  }
+                ],
+                "visemes": []
+              }
+            },
+            {
+              "action": "create",
+              "object": {
+                "id": "m2",
+                "type": "text",
+                "region": "body",
+                "text": "Yeşil ışığı yansıtır",
+                "bullet": true
+              },
+              "say": {
+                "spoken": "Yeşil ışığı ise kullanmaz ve geri yansıtır. Gözümüze ulaşan bu yansıyan ışık olduğu için yaprakları yeşil görürüz."
+              },
+              "audio": {
+                "src": "assets/sc_01_a_02.mp3",
+                "duration_ms": 6800,
+                "words": [
+                  {
+                    "word": "Yeşil",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "ışığı",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "ise",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "kullanmaz",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "ve",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "geri",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "yansıtır.",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  },
+                  {
+                    "word": "Gözümüze",
+                    "start_ms": 2800,
+                    "end_ms": 3200
+                  },
+                  {
+                    "word": "ulaşan",
+                    "start_ms": 3200,
+                    "end_ms": 3600
+                  },
+                  {
+                    "word": "bu",
+                    "start_ms": 3600,
+                    "end_ms": 4000
+                  },
+                  {
+                    "word": "yansıyan",
+                    "start_ms": 4000,
+                    "end_ms": 4400
+                  },
+                  {
+                    "word": "ışık",
+                    "start_ms": 4400,
+                    "end_ms": 4800
+                  },
+                  {
+                    "word": "olduğu",
+                    "start_ms": 4800,
+                    "end_ms": 5200
+                  },
+                  {
+                    "word": "için",
+                    "start_ms": 5200,
+                    "end_ms": 5600
+                  },
+                  {
+                    "word": "yaprakları",
+                    "start_ms": 5600,
+                    "end_ms": 6000
+                  },
+                  {
+                    "word": "yeşil",
+                    "start_ms": 6000,
+                    "end_ms": 6400
+                  },
+                  {
+                    "word": "görürüz.",
+                    "start_ms": 6400,
+                    "end_ms": 6800
+                  }
+                ],
+                "visemes": []
+              }
+            },
+            {
+              "action": "create",
+              "object": {
+                "id": "uyari",
+                "type": "text",
+                "region": "aside",
+                "text": "Dikkat: yeşili soğurmaz, yansıtır."
+              },
+              "say": {
+                "spoken": "Burası sık karıştırılır: klorofil yeşil ışığı soğurduğu için değil, yansıttığı için yeşil görünür."
+              },
+              "audio": {
+                "src": "assets/sc_01_a_03.mp3",
+                "duration_ms": 5200,
+                "words": [
+                  {
+                    "word": "Burası",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "sık",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "karıştırılır:",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "klorofil",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "yeşil",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "ışığı",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "soğurduğu",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  },
+                  {
+                    "word": "için",
+                    "start_ms": 2800,
+                    "end_ms": 3200
+                  },
+                  {
+                    "word": "değil,",
+                    "start_ms": 3200,
+                    "end_ms": 3600
+                  },
+                  {
+                    "word": "yansıttığı",
+                    "start_ms": 3600,
+                    "end_ms": 4000
+                  },
+                  {
+                    "word": "için",
+                    "start_ms": 4000,
+                    "end_ms": 4400
+                  },
+                  {
+                    "word": "yeşil",
+                    "start_ms": 4400,
+                    "end_ms": 4800
+                  },
+                  {
+                    "word": "görünür.",
+                    "start_ms": 4800,
+                    "end_ms": 5200
+                  }
+                ],
+                "visemes": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "sc_01_b",
+          "kind": "worked_example",
+          "initial": [
+            {
+              "id": "baslik",
+              "type": "text",
+              "region": "title",
+              "text": "Futbol sahası neden yeşil?"
+            },
+            {
+              "id": "soru",
+              "type": "text",
+              "region": "body",
+              "text": "Çim sahayı yeşil gösteren nedir?"
+            }
+          ],
+          "steps": [
+            {
+              "action": "highlight",
+              "target": "soru",
+              "emphasis": "focus",
+              "say": {
+                "spoken": "Maç izlerken hiç düşündün mü, futbol sahasındaki çimler neden yeşil?"
+              },
+              "audio": {
+                "src": "assets/sc_01_b_00.mp3",
+                "duration_ms": 4000,
+                "words": [
+                  {
+                    "word": "Maç",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "izlerken",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "hiç",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "düşündün",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "mü,",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "futbol",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "sahasındaki",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  },
+                  {
+                    "word": "çimler",
+                    "start_ms": 2800,
+                    "end_ms": 3200
+                  },
+                  {
+                    "word": "neden",
+                    "start_ms": 3200,
+                    "end_ms": 3600
+                  },
+                  {
+                    "word": "yeşil?",
+                    "start_ms": 3600,
+                    "end_ms": 4000
+                  }
+                ],
+                "visemes": []
+              }
+            },
+            {
+              "action": "create",
+              "object": {
+                "id": "a1",
+                "type": "text",
+                "region": "work",
+                "text": "Çim yapraklarında klorofil var"
+              },
+              "say": {
+                "spoken": "Çim de bir bitki ve yapraklarında bol miktarda klorofil bulunuyor."
+              },
+              "audio": {
+                "src": "assets/sc_01_b_01.mp3",
+                "duration_ms": 4000,
+                "words": [
+                  {
+                    "word": "Çim",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "de",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "bir",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "bitki",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "ve",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "yapraklarında",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "bol",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  },
+                  {
+                    "word": "miktarda",
+                    "start_ms": 2800,
+                    "end_ms": 3200
+                  },
+                  {
+                    "word": "klorofil",
+                    "start_ms": 3200,
+                    "end_ms": 3600
+                  },
+                  {
+                    "word": "bulunuyor.",
+                    "start_ms": 3600,
+                    "end_ms": 4000
+                  }
+                ],
+                "visemes": []
+              }
+            },
+            {
+              "action": "create",
+              "object": {
+                "id": "a2",
+                "type": "text",
+                "region": "work",
+                "text": "Kırmızı ve mavi ışık soğrulur"
+              },
+              "say": {
+                "spoken": "Stadyuma düşen güneş ışığının kırmızı ve mavi kısmını çimdeki klorofil soğuruyor."
+              },
+              "audio": {
+                "src": "assets/sc_01_b_02.mp3",
+                "duration_ms": 4400,
+                "words": [
+                  {
+                    "word": "Stadyuma",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "düşen",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "güneş",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "ışığının",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "kırmızı",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "ve",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "mavi",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  },
+                  {
+                    "word": "kısmını",
+                    "start_ms": 2800,
+                    "end_ms": 3200
+                  },
+                  {
+                    "word": "çimdeki",
+                    "start_ms": 3200,
+                    "end_ms": 3600
+                  },
+                  {
+                    "word": "klorofil",
+                    "start_ms": 3600,
+                    "end_ms": 4000
+                  },
+                  {
+                    "word": "soğuruyor.",
+                    "start_ms": 4000,
+                    "end_ms": 4400
+                  }
+                ],
+                "visemes": []
+              }
+            },
+            {
+              "action": "create",
+              "object": {
+                "id": "sonuc",
+                "type": "text",
+                "region": "work",
+                "text": "Yeşil ışık yansır → saha yeşil görünür"
+              },
+              "say": {
+                "spoken": "Yeşil ışık ise yansıyıp gözümüze ulaşıyor. Saha bu yüzden yeşil görünüyor."
+              },
+              "audio": {
+                "src": "assets/sc_01_b_03.mp3",
+                "duration_ms": 4400,
+                "words": [
+                  {
+                    "word": "Yeşil",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "ışık",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "ise",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "yansıyıp",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "gözümüze",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "ulaşıyor.",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "Saha",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  },
+                  {
+                    "word": "bu",
+                    "start_ms": 2800,
+                    "end_ms": 3200
+                  },
+                  {
+                    "word": "yüzden",
+                    "start_ms": 3200,
+                    "end_ms": 3600
+                  },
+                  {
+                    "word": "yeşil",
+                    "start_ms": 3600,
+                    "end_ms": 4000
+                  },
+                  {
+                    "word": "görünüyor.",
+                    "start_ms": 4000,
+                    "end_ms": 4400
+                  }
+                ],
+                "visemes": []
+              }
+            },
+            {
+              "action": "highlight",
+              "target": "sonuc",
+              "emphasis": "correct",
+              "say": {
+                "spoken": "Yani sahanın rengi, klorofilin hangi ışığı kullanmadığını gösteriyor."
+              },
+              "audio": {
+                "src": "assets/sc_01_b_04.mp3",
+                "duration_ms": 3200,
+                "words": [
+                  {
+                    "word": "Yani",
+                    "start_ms": 0,
+                    "end_ms": 400
+                  },
+                  {
+                    "word": "sahanın",
+                    "start_ms": 400,
+                    "end_ms": 800
+                  },
+                  {
+                    "word": "rengi,",
+                    "start_ms": 800,
+                    "end_ms": 1200
+                  },
+                  {
+                    "word": "klorofilin",
+                    "start_ms": 1200,
+                    "end_ms": 1600
+                  },
+                  {
+                    "word": "hangi",
+                    "start_ms": 1600,
+                    "end_ms": 2000
+                  },
+                  {
+                    "word": "ışığı",
+                    "start_ms": 2000,
+                    "end_ms": 2400
+                  },
+                  {
+                    "word": "kullanmadığını",
+                    "start_ms": 2400,
+                    "end_ms": 2800
+                  },
+                  {
+                    "word": "gösteriyor.",
+                    "start_ms": 2800,
+                    "end_ms": 3200
+                  }
+                ],
+                "visemes": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

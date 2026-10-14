@@ -1,0 +1,17 @@
+{
+  "topic": "Fotosentez",
+  "language": "tr",
+  "mode": "A",
+  "strict_sources": false,
+  "sources": [
+    { "id": "src_notlar", "kind": "text", "title": "Fotosentez ders notları" }
+  ],
+  "chunks": [
+    { "id": "ch_01", "source_id": "src_notlar", "order": 0,
+      "text": "Fotosentez, bitkilerin ışık enerjisini kullanarak karbondioksit ve sudan glikoz ve oksijen üretmesidir." },
+    { "id": "ch_02", "source_id": "src_notlar", "order": 1,
+      "text": "Klorofil, kloroplastlarda bulunan yeşil pigmenttir. Kırmızı ve mavi ışığı soğurur, yeşil ışığı yansıtır." },
+    { "id": "ch_03", "source_id": "src_notlar", "order": 2,
+      "text": "Fotosentezin genel denklemi: 6CO2 + 6H2O + ışık enerjisi → C6H12O6 + 6O2." }
+  ]
+}

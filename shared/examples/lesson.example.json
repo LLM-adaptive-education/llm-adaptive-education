@@ -1,0 +1,83 @@
+{
+  "lesson_id": "ls_demo",
+  "learner_id": "lr_demo",
+  "topic": "Fotosentez",
+  "language": "tr",
+  "avatar_id": "av_default",
+  "source_mode": "A",
+  "pre_test_id": "as_pre_fotosentez",
+  "post_test_id": "as_post_fotosentez",
+  "segments": [
+    {
+      "segment_id": "seg_00", "concept_id": "c_fotosentez", "order": 0, "depth": "recap",
+      "target_duration_sec": 10, "interest_theme_used": null,
+      "source_refs": [ { "chunk_id": "ch_01" } ],
+      "scenes": [
+        {
+          "id": "sc_00_a", "kind": "concept",
+          "initial": [
+            { "id": "baslik", "type": "text", "region": "title", "text": "Hatırlayalım: Fotosentez" }
+          ],
+          "steps": [
+            { "action": "create",
+              "object": { "id": "tanim", "type": "text", "region": "body", "text": "Işık + CO₂ + su → glikoz + oksijen" },
+              "say": { "spoken": "Ece, fotosentezi zaten biliyorsun. Kısaca hatırlayalım: bitkiler ışık enerjisini kullanarak karbondioksit ve sudan glikoz ve oksijen üretir." } },
+            { "action": "highlight", "target": "tanim", "emphasis": "focus",
+              "say": { "spoken": "Şimdi bu sürecin kalbindeki maddeye, klorofile bakalım." } }
+          ]
+        }
+      ]
+    },
+    {
+      "segment_id": "seg_01", "concept_id": "c_klorofil", "order": 1, "depth": "detailed",
+      "target_duration_sec": 45, "interest_theme_used": "futbol",
+      "source_refs": [ { "chunk_id": "ch_02" } ],
+      "scenes": [
+        {
+          "id": "sc_01_a", "kind": "concept",
+          "initial": [
+            { "id": "baslik", "type": "text", "region": "title", "text": "Klorofil" },
+            { "id": "gorsel", "type": "image", "region": "visual",
+              "image_prompt": "Bir yaprak hücresindeki yeşil kloroplastların sade, etiketsiz eğitim illüstrasyonu",
+              "alt": "Yaprak hücresindeki kloroplastlar" }
+          ],
+          "steps": [
+            { "action": "wait",
+              "say": { "spoken": "Klorofil, yaprak hücrelerindeki kloroplastlarda bulunan yeşil bir pigmenttir. Görevi ışığı yakalamaktır." } },
+            { "action": "create",
+              "object": { "id": "m1", "type": "text", "region": "body", "text": "Kırmızı ve mavi ışığı soğurur", "bullet": true },
+              "say": { "spoken": "Klorofil güneş ışığındaki kırmızı ve mavi ışığı soğurur, yani içine alıp enerji olarak kullanır." } },
+            { "action": "create",
+              "object": { "id": "m2", "type": "text", "region": "body", "text": "Yeşil ışığı yansıtır", "bullet": true },
+              "say": { "spoken": "Yeşil ışığı ise kullanmaz ve geri yansıtır. Gözümüze ulaşan bu yansıyan ışık olduğu için yaprakları yeşil görürüz." } },
+            { "action": "create",
+              "object": { "id": "uyari", "type": "text", "region": "aside", "text": "Dikkat: yeşili soğurmaz, yansıtır." },
+              "say": { "spoken": "Burası sık karıştırılır: klorofil yeşil ışığı soğurduğu için değil, yansıttığı için yeşil görünür." } }
+          ]
+        },
+        {
+          "id": "sc_01_b", "kind": "worked_example",
+          "initial": [
+            { "id": "baslik", "type": "text", "region": "title", "text": "Futbol sahası neden yeşil?" },
+            { "id": "soru", "type": "text", "region": "body", "text": "Çim sahayı yeşil gösteren nedir?" }
+          ],
+          "steps": [
+            { "action": "highlight", "target": "soru", "emphasis": "focus",
+              "say": { "spoken": "Maç izlerken hiç düşündün mü, futbol sahasındaki çimler neden yeşil?" } },
+            { "action": "create",
+              "object": { "id": "a1", "type": "text", "region": "work", "text": "Çim yapraklarında klorofil var" },
+              "say": { "spoken": "Çim de bir bitki ve yapraklarında bol miktarda klorofil bulunuyor." } },
+            { "action": "create",
+              "object": { "id": "a2", "type": "text", "region": "work", "text": "Kırmızı ve mavi ışık soğrulur" },
+              "say": { "spoken": "Stadyuma düşen güneş ışığının kırmızı ve mavi kısmını çimdeki klorofil soğuruyor." } },
+            { "action": "create",
+              "object": { "id": "sonuc", "type": "text", "region": "work", "text": "Yeşil ışık yansır → saha yeşil görünür" },
+              "say": { "spoken": "Yeşil ışık ise yansıyıp gözümüze ulaşıyor. Saha bu yüzden yeşil görünüyor." } },
+            { "action": "highlight", "target": "sonuc", "emphasis": "correct",
+              "say": { "spoken": "Yani sahanın rengi, klorofilin hangi ışığı kullanmadığını gösteriyor." } }
+          ]
+        }
+      ]
+    }
+  ]
+}

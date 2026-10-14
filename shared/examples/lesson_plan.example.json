@@ -1,0 +1,24 @@
+{
+  "lesson_id": "ls_demo",
+  "learner_id": "lr_demo",
+  "topic": "Fotosentez",
+  "language": "tr",
+  "avatar_id": "av_default",
+  "nickname": "Ece",
+  "tone": "friendly_serious",
+  "pace": "medium",
+  "glossary": [
+    { "term": "Fotosentez", "definition": "Bitkilerin ışık enerjisiyle glikoz ve oksijen üretmesi." },
+    { "term": "Klorofil", "definition": "Işığı soğuran yeşil pigment." },
+    { "term": "Glikoz", "definition": "Bitkinin ürettiği şeker." }
+  ],
+  "segments": [
+    { "segment_id": "seg_00", "concept_id": "c_fotosentez", "order": 0, "depth": "recap",
+      "target_duration_sec": 10, "goal": "Fotosentezin tanımını kısaca hatırlatmak.",
+      "interest_theme": null },
+    { "segment_id": "seg_01", "concept_id": "c_klorofil", "order": 1, "depth": "detailed",
+      "target_duration_sec": 45, "goal": "Klorofilin ışığı nasıl soğurduğunu ve yaprakların neden yeşil göründüğünü açıklamak.",
+      "interest_theme": "futbol",
+      "target_misconceptions": ["sogurma-yansitma-karisikligi"] }
+  ]
+}

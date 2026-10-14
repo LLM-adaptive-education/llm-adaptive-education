@@ -1,0 +1,598 @@
+{
+  "$defs": {
+    "ImageObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "image",
+          "default": "image",
+          "title": "Type",
+          "type": "string"
+        },
+        "region": {
+          "const": "visual",
+          "default": "visual",
+          "title": "Region",
+          "type": "string"
+        },
+        "image_prompt": {
+          "description": "Görsel üretim API'sine gidecek kısa tarif.",
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Image Prompt",
+          "type": "string"
+        },
+        "alt": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Alt",
+          "type": "string"
+        },
+        "src": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Üretilen dosyanın yolu. Lesson'da boş, BuiltLesson'da dolu.",
+          "title": "Src"
+        }
+      },
+      "required": [
+        "id",
+        "image_prompt",
+        "alt"
+      ],
+      "title": "ImageObject",
+      "type": "object"
+    },
+    "LatexObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "latex",
+          "default": "latex",
+          "title": "Type",
+          "type": "string"
+        },
+        "region": {
+          "enum": [
+            "body",
+            "work",
+            "aside"
+          ],
+          "title": "Region",
+          "type": "string"
+        },
+        "text": {
+          "description": "KaTeX ile basılacak ifade.",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "region",
+        "text"
+      ],
+      "title": "LatexObject",
+      "type": "object"
+    },
+    "Say": {
+      "additionalProperties": false,
+      "properties": {
+        "spoken": {
+          "description": "Seslendirilecek düz metin. LaTeX ya da sembol içermez.",
+          "minLength": 1,
+          "title": "Spoken",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spoken"
+      ],
+      "title": "Say",
+      "type": "object"
+    },
+    "Scene": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "title",
+            "concept",
+            "worked_example",
+            "summary"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "initial": {
+          "description": "Tahta boş açılmaz.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "image": "#/$defs/ImageObject",
+                "latex": "#/$defs/LatexObject",
+                "text": "#/$defs/TextObject"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextObject"
+              },
+              {
+                "$ref": "#/$defs/LatexObject"
+              },
+              {
+                "$ref": "#/$defs/ImageObject"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Initial",
+          "type": "array"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "initial",
+        "steps"
+      ],
+      "title": "Scene",
+      "type": "object"
+    },
+    "Segment": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "concept_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "order": {
+          "minimum": 0,
+          "title": "Order",
+          "type": "integer"
+        },
+        "depth": {
+          "enum": [
+            "recap",
+            "standard",
+            "detailed"
+          ],
+          "title": "Depth",
+          "type": "string"
+        },
+        "target_duration_sec": {
+          "maximum": 600,
+          "minimum": 10,
+          "title": "Target Duration Sec",
+          "type": "integer"
+        },
+        "interest_theme_used": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Örnekte gerçekten kullanılan ilgi alanı; kullanılmadıysa boş.",
+          "title": "Interest Theme Used"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "scenes": {
+          "items": {
+            "$ref": "#/$defs/Scene"
+          },
+          "minItems": 1,
+          "title": "Scenes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "segment_id",
+        "concept_id",
+        "order",
+        "depth",
+        "target_duration_sec",
+        "scenes"
+      ],
+      "title": "Segment",
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "description": "İçeriğin dayandığı kaynak parçası. `external=True` ise içerik dış bilgiden gelir.",
+      "properties": {
+        "chunk_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chunk Id"
+        },
+        "external": {
+          "default": false,
+          "title": "External",
+          "type": "boolean"
+        }
+      },
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "create",
+            "highlight",
+            "fadeOut",
+            "wait"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "object": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "image": "#/$defs/ImageObject",
+                  "latex": "#/$defs/LatexObject",
+                  "text": "#/$defs/TextObject"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/TextObject"
+                },
+                {
+                  "$ref": "#/$defs/LatexObject"
+                },
+                {
+                  "$ref": "#/$defs/ImageObject"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Yalnızca create.",
+          "title": "Object"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "highlight / fadeOut hedefi.",
+          "title": "Target"
+        },
+        "emphasis": {
+          "anyOf": [
+            {
+              "enum": [
+                "focus",
+                "correct",
+                "error"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Yalnızca highlight.",
+          "title": "Emphasis"
+        },
+        "say": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Say"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "audio": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StepAudio"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "StepAudio": {
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "title": "Src",
+          "type": "string"
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/WordTiming"
+          },
+          "title": "Words",
+          "type": "array"
+        },
+        "visemes": {
+          "items": {
+            "$ref": "#/$defs/VisemeEvent"
+          },
+          "title": "Visemes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "src",
+        "duration_ms"
+      ],
+      "title": "StepAudio",
+      "type": "object"
+    },
+    "TextObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "text",
+          "default": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "region": {
+          "enum": [
+            "title",
+            "body",
+            "work",
+            "aside"
+          ],
+          "title": "Region",
+          "type": "string"
+        },
+        "text": {
+          "description": "Kısa; konuşulanı tekrarlamaz.",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "bullet": {
+          "default": false,
+          "title": "Bullet",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "region",
+        "text"
+      ],
+      "title": "TextObject",
+      "type": "object"
+    },
+    "VisemeEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "viseme": {
+          "description": "Normalize viseme etiketi (bkz. docs/tts_arastirmasi.md).",
+          "title": "Viseme",
+          "type": "string"
+        },
+        "start_ms": {
+          "minimum": 0,
+          "title": "Start Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "viseme",
+        "start_ms"
+      ],
+      "title": "VisemeEvent",
+      "type": "object"
+    },
+    "WordTiming": {
+      "additionalProperties": false,
+      "properties": {
+        "word": {
+          "title": "Word",
+          "type": "string"
+        },
+        "start_ms": {
+          "minimum": 0,
+          "title": "Start Ms",
+          "type": "integer"
+        },
+        "end_ms": {
+          "minimum": 0,
+          "title": "End Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "word",
+        "start_ms",
+        "end_ms"
+      ],
+      "title": "WordTiming",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "lesson_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Lesson Id",
+      "type": "string"
+    },
+    "learner_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Learner Id",
+      "type": "string"
+    },
+    "topic": {
+      "title": "Topic",
+      "type": "string"
+    },
+    "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+    },
+    "avatar_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Avatar Id",
+      "type": "string"
+    },
+    "source_mode": {
+      "enum": [
+        "A",
+        "B"
+      ],
+      "title": "Source Mode",
+      "type": "string"
+    },
+    "pre_test_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Pre Test Id",
+      "type": "string"
+    },
+    "post_test_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Post Test Id",
+      "type": "string"
+    },
+    "segments": {
+      "items": {
+        "$ref": "#/$defs/Segment"
+      },
+      "minItems": 1,
+      "title": "Segments",
+      "type": "array"
+    }
+  },
+  "required": [
+    "lesson_id",
+    "learner_id",
+    "topic",
+    "language",
+    "avatar_id",
+    "source_mode",
+    "pre_test_id",
+    "post_test_id",
+    "segments"
+  ],
+  "title": "Lesson",
+  "type": "object"
+}

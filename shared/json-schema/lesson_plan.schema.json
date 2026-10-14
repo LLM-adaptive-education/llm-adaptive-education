@@ -1,0 +1,181 @@
+{
+  "$defs": {
+    "GlossaryTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "title": "Term",
+          "type": "string"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "definition"
+      ],
+      "title": "GlossaryTerm",
+      "type": "object"
+    },
+    "PlannedSegment": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "concept_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "order": {
+          "minimum": 0,
+          "title": "Order",
+          "type": "integer"
+        },
+        "depth": {
+          "enum": [
+            "recap",
+            "standard",
+            "detailed"
+          ],
+          "title": "Depth",
+          "type": "string"
+        },
+        "target_duration_sec": {
+          "maximum": 600,
+          "minimum": 10,
+          "title": "Target Duration Sec",
+          "type": "integer"
+        },
+        "goal": {
+          "description": "Bu segmentin öğrenme hedefi; yazıcı yalnızca bunu anlatır.",
+          "title": "Goal",
+          "type": "string"
+        },
+        "interest_theme": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Örnek için önerilen ilgi alanı teması; uymuyorsa kullanılmaz.",
+          "title": "Interest Theme"
+        },
+        "target_misconceptions": {
+          "description": "Ön testte görülen, bu segmentin hedeflemesi gereken yanılgılar.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Target Misconceptions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "segment_id",
+        "concept_id",
+        "order",
+        "depth",
+        "target_duration_sec",
+        "goal"
+      ],
+      "title": "PlannedSegment",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "lesson_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Lesson Id",
+      "type": "string"
+    },
+    "learner_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Learner Id",
+      "type": "string"
+    },
+    "topic": {
+      "title": "Topic",
+      "type": "string"
+    },
+    "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+    },
+    "avatar_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Avatar Id",
+      "type": "string"
+    },
+    "nickname": {
+      "title": "Nickname",
+      "type": "string"
+    },
+    "tone": {
+      "enum": [
+        "friendly_humorous",
+        "friendly_serious",
+        "formal"
+      ],
+      "title": "Tone",
+      "type": "string"
+    },
+    "pace": {
+      "enum": [
+        "slow_detailed",
+        "medium",
+        "fast_summary"
+      ],
+      "title": "Pace",
+      "type": "string"
+    },
+    "glossary": {
+      "items": {
+        "$ref": "#/$defs/GlossaryTerm"
+      },
+      "title": "Glossary",
+      "type": "array"
+    },
+    "segments": {
+      "items": {
+        "$ref": "#/$defs/PlannedSegment"
+      },
+      "minItems": 1,
+      "title": "Segments",
+      "type": "array"
+    }
+  },
+  "required": [
+    "lesson_id",
+    "learner_id",
+    "topic",
+    "language",
+    "avatar_id",
+    "nickname",
+    "tone",
+    "pace",
+    "segments"
+  ],
+  "title": "LessonPlan",
+  "type": "object"
+}

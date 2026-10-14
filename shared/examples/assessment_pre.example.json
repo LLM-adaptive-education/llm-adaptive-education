@@ -1,0 +1,28 @@
+{
+  "id": "as_pre_fotosentez",
+  "kind": "pre",
+  "language": "tr",
+  "questions": [
+    { "id": "q_pre_01", "concept_ids": ["c_fotosentez"], "est_seconds": 30,
+      "stem": "Fotosentezde bitki hangi enerjiyi kullanır?",
+      "options": [
+        { "text": "Işık enerjisi", "correct": true },
+        { "text": "Topraktaki ısı enerjisi", "misconception": "enerjiyi-topraktan-alir" },
+        { "text": "Rüzgâr enerjisi", "misconception": "enerji-kaynagini-karistirir" }
+      ] },
+    { "id": "q_pre_02", "concept_ids": ["c_klorofil"], "est_seconds": 40,
+      "stem": "Yapraklar neden yeşil görünür?",
+      "options": [
+        { "text": "Klorofil yeşil ışığı yansıttığı için", "correct": true },
+        { "text": "Klorofil yeşil ışığı soğurduğu için", "misconception": "sogurma-yansitma-karisikligi" },
+        { "text": "Yapraklarda yeşil renkli su bulunduğu için", "misconception": "rengi-suya-baglar" }
+      ] },
+    { "id": "q_pre_03", "concept_ids": ["c_denklem"], "est_seconds": 45,
+      "stem": "Fotosentezin ürünleri hangileridir?",
+      "options": [
+        { "text": "Glikoz ve oksijen", "correct": true },
+        { "text": "Karbondioksit ve su", "misconception": "girdi-cikti-karisikligi" },
+        { "text": "Glikoz ve karbondioksit", "misconception": "oksijeni-girdi-sanir" }
+      ] }
+  ]
+}

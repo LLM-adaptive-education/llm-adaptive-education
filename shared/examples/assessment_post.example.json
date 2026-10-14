@@ -1,0 +1,27 @@
+{
+  "id": "as_post_fotosentez",
+  "kind": "post",
+  "language": "tr",
+  "questions": [
+    { "id": "q_post_01", "concept_ids": ["c_fotosentez"], "est_seconds": 30,
+      "stem": "Aşağıdakilerden hangisi fotosentez için gereklidir?",
+      "options": [
+        { "text": "Işık", "correct": true },
+        { "text": "Oksijen", "misconception": "oksijeni-girdi-sanir" },
+        { "text": "Glikoz", "misconception": "girdi-cikti-karisikligi" }
+      ] },
+    { "id": "q_post_02", "concept_ids": ["c_klorofil"], "est_seconds": 40,
+      "stem": "Klorofil en az hangi renk ışığı soğurur?",
+      "options": [
+        { "text": "Yeşil", "correct": true },
+        { "text": "Kırmızı", "misconception": "sogurma-yansitma-karisikligi" },
+        { "text": "Mavi", "misconception": "sogurma-yansitma-karisikligi" }
+      ] },
+    { "id": "q_post_03", "concept_ids": ["c_denklem"], "est_seconds": 45,
+      "stem": "Fotosentezde karbondioksit ne olarak yer alır?",
+      "options": [
+        { "text": "Girdi (tepkimeye giren madde)", "correct": true },
+        { "text": "Ürün (tepkimeden çıkan madde)", "misconception": "girdi-cikti-karisikligi" }
+      ] }
+  ]
+}

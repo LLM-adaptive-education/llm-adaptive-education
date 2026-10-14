@@ -1,0 +1,14 @@
+{
+  "learner_id": "lr_demo",
+  "nickname": "Ece",
+  "language": "tr",
+  "age_range": "13-17",
+  "education": "high_school",
+  "field": null,
+  "hobbies": ["spor", "müzik"],
+  "favorite_interests": "Futbol oynuyorum ve maçları takip ediyorum.",
+  "learning_preference": "examples",
+  "tone": "friendly_serious",
+  "pace": "medium",
+  "learning_style": "fast_if_known"
+}

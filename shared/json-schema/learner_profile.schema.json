@@ -1,0 +1,126 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "learner_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Learner Id",
+      "type": "string"
+    },
+    "nickname": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Nickname",
+      "type": "string"
+    },
+    "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+    },
+    "age_range": {
+      "enum": [
+        "13-17",
+        "18-22",
+        "23-30",
+        "31+"
+      ],
+      "title": "Age Range",
+      "type": "string"
+    },
+    "education": {
+      "enum": [
+        "high_school",
+        "associate",
+        "bachelor",
+        "graduate",
+        "working"
+      ],
+      "title": "Education",
+      "type": "string"
+    },
+    "field": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Field"
+    },
+    "hobbies": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Hobbies",
+      "type": "array"
+    },
+    "favorite_interests": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Serbest metin: en sevdiği 1–2 şeyin açıklaması.",
+      "title": "Favorite Interests"
+    },
+    "learning_preference": {
+      "enum": [
+        "examples",
+        "visuals",
+        "step_by_step",
+        "big_picture"
+      ],
+      "title": "Learning Preference",
+      "type": "string"
+    },
+    "tone": {
+      "enum": [
+        "friendly_humorous",
+        "friendly_serious",
+        "formal"
+      ],
+      "title": "Tone",
+      "type": "string"
+    },
+    "pace": {
+      "enum": [
+        "slow_detailed",
+        "medium",
+        "fast_summary"
+      ],
+      "title": "Pace",
+      "type": "string"
+    },
+    "learning_style": {
+      "enum": [
+        "from_basics",
+        "fast_if_known",
+        "key_points_only"
+      ],
+      "title": "Learning Style",
+      "type": "string"
+    }
+  },
+  "required": [
+    "learner_id",
+    "nickname",
+    "language",
+    "age_range",
+    "education",
+    "learning_preference",
+    "tone",
+    "pace",
+    "learning_style"
+  ],
+  "title": "LearnerProfile",
+  "type": "object"
+}
