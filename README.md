@@ -13,7 +13,17 @@ kaynak / konu → kavram haritası → ön test ve son test → kişiye özel de
 - `shared/` — JSON Schema dosyaları ve örnek ders JSON'ları
 - `docs/` — tasarım dokümanları
 
-Klasörlerin bir kısmı henüz kurulmadı.
+## Kurulum
+
+```bash
+cp .env.example .env      # anahtarlar boşsa sağlayıcılar mock modunda çalışır
+make install
+make test && make lint
+make dev-backend          # http://localhost:8000/health
+make dev-frontend         # http://localhost:5173
+```
+
+Agent'larla çalışırken önce [CLAUDE.md](CLAUDE.md) okunur.
 
 ## Dokümanlar
 

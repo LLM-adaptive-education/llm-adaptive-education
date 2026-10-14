@@ -1,0 +1,63 @@
+# CLAUDE.md
+
+Proje A — kişiselleştirilmiş ders üreten sistem. Kullanıcı bir konu ya da kaynak verir; sistem kısa bir ön testle ne bildiğini ölçer, ona özel bir ders üretir ve dersi tarayıcıda avatarla oynatır; ders sonunda kısa bir son test yapar.
+
+## Önce oku
+
+- [docs/proje_a_sistem_tasarimi.md](docs/proje_a_sistem_tasarimi.md) — tek doğruluk kaynağı. Özellikle **Alınan kararlar** ve **Mimari kararlar** bölümleri.
+- Bu iki bölümdeki kararlar **veridir, yeniden tartışılmaz.** Bir kararın değişmesi gerektiğini düşünüyorsan kodu değiştirme; dur ve kullanıcıya sor. Karar değişirse önce doküman güncellenir.
+- Diğer dokümanlar: [docs/demo_incelemesi.md](docs/demo_incelemesi.md), [docs/tts_arastirmasi.md](docs/tts_arastirmasi.md).
+
+## Komutlar (repo kökünden)
+
+| Komut | Ne yapar |
+| --- | --- |
+| `make install` | Backend (`uv sync`) ve frontend (`npm install`) bağımlılıkları |
+| `make schemas` | Pydantic → `shared/json-schema/` → `frontend/src/types/generated/schemas.ts` |
+| `make schemas-check` | Üretilen dosyalar commit edilenle aynı mı |
+| `make test` | Backend testleri (pytest) |
+| `make lint` | ruff + TypeScript typecheck |
+| `make dev-backend` / `make dev-frontend` | FastAPI (:8000) / Vite (:5173) |
+| `make services` | Postgres ve Redis (docker compose) |
+
+Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
+
+## Yapı
+
+- `backend/src/tutor/` — Python paketi
+    - `schemas/` sözleşme şemaları · `providers/` LLM, TTS ve görsel istemcileri · `prompts/<dil>/` prompt şablonları
+    - `pipeline/` aşamalar: `ingest → concepts → planner (kod) → writer → media` · `api/` FastAPI · `config.py` ayarlar
+- `frontend/` — Vite + React + TypeScript: `TestRunner`, `LessonPlayer`, `Avatar`
+- `shared/json-schema/` (üretilir) · `shared/examples/` (elle yazılmış örnekler)
+- `runs/` — pipeline ara çıktıları, git'e girmez
+
+## Kurallar
+
+1. **Şema tek doğruluk kaynağıdır:** `backend/src/tutor/schemas/`. Şemayı değiştirdikten sonra:
+    - `make schemas` çalıştır.
+    - Etkilenen `shared/examples/` dosyalarını güncelle.
+    - Testleri geçir.
+2. **Üretilen dosyalar elle düzenlenmez:** `shared/json-schema/*`, `frontend/src/types/generated/*`.
+3. **`built_lesson.example.json` sunucunun gerçek çıktısıdır:** Bütün alanlar dolu olmalı (`model_dump(mode="json")` ile yazılır). Diğer örnekler elle yazılır ve kendi kurallarımıza uymalıdır; örneğin süre kuralı.
+4. **Pipeline aşamaları:** Her aşama JSON alır, JSON verir ve çıktısını `runs/<id>/` altına yazar. Aşamalar birbirinin iç yapısına dokunmaz; yalnızca şemalar üzerinden konuşur.
+5. **LLM çağrıları:**
+    - Sadece `providers/` üzerinden yapılır. Her çağrı yapılandırılmış çıktı (JSON Schema) kullanır ve sonuç Pydantic ile doğrulanır.
+    - Kodun zaten bildiği alanları (id'ler, sıralar, süreler, dosya yolları) LLM'e ürettirme; kod doldurur.
+6. **Prompt'lar koda gömülmez:** `backend/src/tutor/prompts/<dil>/` altında dosya olarak durur. Kullanıcıya görünen metinler de koda gömülmez; frontend'de `i18n/` kullanılır. Kodda Türkçeye özel varsayım yapma, dil `language` alanından gelir.
+7. **Anahtarsız çalışma:**
+    - Her sağlayıcı istemcisinin bir mock modu vardır. Anahtar yoksa sistem mock'la uçtan uca çalışabilmelidir.
+    - Testler gerçek API çağırmaz.
+    - API anahtarları yalnızca `.env` dosyasında durur ve asla commit edilmez.
+8. **Görseller:** LLM sadece JSON'a `image_prompt` yazar. Görseli `media` aşaması `ImageClient` ile üretir, `runs/<id>/assets/` altına kaydeder ve yolunu `src` alanına yazar.
+9. **Ders formatı:**
+    - LLM koordinat üretmez; nesneler `region` ile yerleşir.
+    - Seslendirme metni (`say.spoken`) LaTeX ya da sembol içermez.
+    - Süre kelime sayısından hesaplanır (`settings.words_per_second`).
+10. **Dil:** Kod yorumları, docstring'ler, dokümanlar ve kullanıcıya dönük hata mesajları Türkçe; tanımlayıcılar (değişken, fonksiyon, alan adları) İngilizce.
+
+## Durum
+
+Faz 0 (12–25 Ekim) sürüyor.
+
+- **Bitti:** repo iskeleti, şemalar, örnekler, tip üretimi.
+- **Sıradakiler:** sağlayıcı katmanı ve OpenAI/Gemini yapılandırılmış çıktı testi, iş kuyruğu ve SSE, pedagoji kuralları taslağı, TTS denemesi.

@@ -154,7 +154,7 @@ flowchart LR
 
 - **Çok dillilik:** İlk sürüm Türkçe, ama sisteme dil gömülmeyecek.
     - Bütün şemalarda `language` alanı bulunur.
-    - LLM prompt'ları dil bazında ayrı şablon dosyalarında tutulur (`prompts/tr/`, sonra `prompts/en/`).
+    - LLM prompt'ları dil bazında ayrı şablon dosyalarında tutulur (`backend/src/tutor/prompts/tr/`, sonra `prompts/en/`).
     - Arayüz metinleri çeviri dosyalarından okunur (i18n).
     - TTS sesi dile ve avatara göre bir yapılandırma dosyasından seçilir.
     - Yeni bir dil eklemek için prompt şablonlarını, çeviri dosyasını ve ses ayarını eklemek yeterli olmalı.
@@ -208,21 +208,23 @@ Sistem, ders JSON'unun iki yanında ikiye ayrılır: Python ile yazılan bir ür
 
 ```
 llm-adaptive-education/
-├── backend/                     # Python (uv), FastAPI
-│   ├── schemas/                 # Pydantic modelleri — tek doğruluk kaynağı
-│   ├── models/                  # LLMClient, TTSClient, ImageClient (API / açık kaynak)
-│   ├── prompts/
-│   │   └── tr/                  # dil bazında prompt şablonları
-│   ├── pipeline/
-│   │   ├── runner.py            # aşamaları sırayla çalıştırır, runs/ altına yazar
-│   │   ├── ingest/              # Mod A / Mod B, RAG indeksi
-│   │   ├── concepts/            # kavram haritası + ön/son test (tek LLM çağrısı; Ali'nin modülüyle değiştirilebilir)
-│   │   ├── assessment/          # soru kontrolleri (kod + ucuz LLM), puanlama
-│   │   ├── profile/             # tanıma testi tanımı ve LearnerProfile
-│   │   ├── planner/             # kod: kavramlar, sıra, derinlik, süre, tema
-│   │   ├── writer/              # LLM: segment metinleri ve görsel prompt'ları
-│   │   └── media/               # TTS, zamanlamalar, görsel API'si, dosya kaydı → BuiltLesson
-│   ├── api/                     # FastAPI uç noktaları
+├── backend/                     # Python (uv), FastAPI — paket: tutor
+│   ├── src/tutor/
+│   │   ├── schemas/             # Pydantic modelleri — tek doğruluk kaynağı
+│   │   ├── providers/           # LLMClient, TTSClient, ImageClient (API / açık kaynak)
+│   │   ├── prompts/
+│   │   │   └── tr/              # dil bazında prompt şablonları
+│   │   ├── pipeline/
+│   │   │   ├── runner.py        # aşamaları sırayla çalıştırır, runs/ altına yazar
+│   │   │   ├── ingest/          # Mod A / Mod B, RAG indeksi
+│   │   │   ├── concepts/        # kavram haritası + ön/son test (tek LLM çağrısı; Ali'nin modülüyle değiştirilebilir)
+│   │   │   ├── assessment/      # soru kontrolleri (kod + ucuz LLM), puanlama
+│   │   │   ├── profile/         # tanıma testi tanımı ve LearnerProfile
+│   │   │   ├── planner/         # kod: kavramlar, sıra, derinlik, süre, tema
+│   │   │   ├── writer/          # LLM: segment metinleri ve görsel prompt'ları
+│   │   │   └── media/           # TTS, zamanlamalar, görsel API'si, dosya kaydı → BuiltLesson
+│   │   ├── api/                 # FastAPI uç noktaları
+│   │   └── config.py            # ayarlar (.env)
 │   └── tests/
 ├── frontend/                    # TypeScript (Vite + React)
 │   └── src/
@@ -240,6 +242,7 @@ llm-adaptive-education/
 ├── docs/
 │   ├── proje_a_sistem_tasarimi.md
 │   └── pedagoji_kurallari.md   # prompt'ların ve validator'ın dayandığı kurallar
+├── CLAUDE.md                    # agent'lar için çalışma kuralları
 ├── docker-compose.yml
 └── Makefile                     # make schemas, make dev, make test
 ```
@@ -248,7 +251,7 @@ llm-adaptive-education/
 
 - **Şema akışı tek yönlüdür:** `make schemas` komutu Pydantic modellerinden `shared/json-schema/` dosyalarını, onlardan da `frontend/src/types/generated/` tiplerini üretir. CI'da bu komut çalıştırılır; üretilen dosyalar commit edilenle aynı değilse build kırılır.
 - **`shared/examples/` iki iş akışının buluşma noktasıdır:** Motor bu örneklerle geliştirilir, pipeline'ın bitmesini beklemez. Pipeline da çıktısını bu örneklerle karşılaştırır.
-- **İnceleme:** Ortak çalıştığımız için klasör sahipliği yok. `backend/schemas/` değişiklikleri her iki tarafın da gözünden geçer, çünkü iki iş akışını birden etkiler.
+- **İnceleme:** Ortak çalıştığımız için klasör sahipliği yok. `backend/src/tutor/schemas/` değişiklikleri her iki tarafın da gözünden geçer, çünkü iki iş akışını birden etkiler.
 - **Gizli bilgiler:** API anahtarları `.env` dosyasında tutulur ve repoya girmez. Repoda yalnızca örnek bir `.env.example` bulunur.
 
 ## Mimari kararlar
@@ -260,7 +263,7 @@ Bu bölümdeki kararların hepsi onaylandı. Agent'larla implementasyon sırası
 ```
 Tarayıcı ──HTTP──▶ API (FastAPI) ──▶ İş kuyruğu ──▶ Worker (pipeline runner)
    ▲                  │                                 │
-   └──── SSE ─────────┘                                 ├──▶ Dış API'ler (models/ katmanı): LLM, embedding, web arama, TTS, görsel
+   └──── SSE ─────────┘                                 ├──▶ Dış API'ler (providers/ katmanı): LLM, embedding, web arama, TTS, görsel
      ilerleme ve                                        └──▶ Depolama: Postgres, runs/, ses ve görsel dosyaları
      "segment N hazır"
 ```
