@@ -68,7 +68,7 @@ flowchart LR
 ```
 
 1. **Kaynak girişi:** Mod A'da kaynaklar kullanıcıdan alınır. Mod B'de yalnızca konu alınır ve Agent 1 web'de araştırma yapar.
-2. **Agent 1 — Konu hazırlığı:** Kaynaklardan `konu_bilgisi.md` dosyasını ve kavram haritasını, ardından bunlardan ön testi ve son testi üretir. İşi burada biter.
+2. **Agent 1 — Konu hazırlığı:** Kaynaklardan tek bir LLM çağrısıyla `konu_bilgisi.md` dosyasını, kavram haritasını, ön testi ve son testi birlikte üretir. İşi burada biter.
 3. **Tanıma testi:** Öğrenci sisteme ilk girişinde bir kez yapar.
 4. **Ön test:** Öğrenci 5 dakikada çözülebilecek çoktan seçmeli testi çözer. Sonuç öğrenciye gösterilmez.
 5. **Planlayıcı (kod):** Ön test sonucu, kavram haritası ve profilden hangi kavramların, hangi sırayla, hangi derinlikte ve ne kadar sürede anlatılacağını hesaplar.
@@ -124,9 +124,11 @@ Konunun kısa özeti, neden önemli olduğu, kavramların birbiriyle ilişkisi.
 
 **3. Ön test ve son test.** Bkz. Modül 4.
 
-Üretim iki LLM çağrısında yapılır:
-1. Kaynaklar bir kez okunur: `konu_bilgisi.md` ve kavram haritası birlikte üretilir.
-2. Testler, md dosyası ve kavram haritasından üretilir. md ham kaynaktan çok daha kısa olduğu için bu çağrı ucuzdur. Testlerin ayrı üretilmesi, uzun tek bir çıktının bozulma riskini ve hata halinde her şeyin yeniden üretilmesi maliyetini önler.
+Üç çıktı **tek bir LLM çağrısında** birlikte üretilir (karar). Kaynaklar bir kez okunur; testler, aynı çağrıda kurulan kavram haritasına ve md'deki "sık yanılgılar" bölümlerine dayanır.
+
+Tek çağrının çıktısı uzun olduğu için iki önlem alınır:
+- md kısa ve öz tutulur: kavram başına birkaç madde; uzun paragraflar değil.
+- Çıktının hangi kısmında hata olursa olsun, yeniden denemede LLM'e yalnızca hata listesi verilir. Yine de bütün paket yeniden üretilir; bu maliyet ölçülecek.
 
 Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlenir (map-reduce), md bu özetlerden yazılır.
 
@@ -153,7 +155,7 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 
 ### 4. Ön test ve son test (ders öncesinde birlikte üretilir)
 
-- İkisi de **ders başlamadan, aynı anda** üretilir. Agent 1, `konu_bilgisi.md` ve kavram haritasından tek bir çağrıyla üretir.
+- İkisi de **ders başlamadan, aynı anda** üretilir; Agent 1'in tek çağrısında, `konu_bilgisi.md` ve kavram haritasıyla birlikte.
 - Her soru bir veya birkaç kavrama bağlıdır (`concept_ids`). Böylece sonuçlar kavram bazında okunabilir.
 - **Ön test:** Sabit bir soru sayısı yoktur. LLM'den yalnızca 5 dakikada çözülebilecek, temel düzeyde çoktan seçmeli sorular hazırlaması istenir. LLM her soru için tahmini çözüm süresini de verir; toplamın 5 dakikayı aşmadığı kod tarafında kontrol edilir. Testin amacı, hangi kavramların bilindiğini tespit etmektir. Sonuç öğrenciye gösterilmez; doğrudan ders hazırlığına geçilir.
 - **Son test:** Aynı yaklaşımla kısa, çoktan seçmeli bir test olarak hazırlanır. Dersin sonunda öğrenmenin gerçekleşip gerçekleşmediğini ölçer.
@@ -223,7 +225,7 @@ Sistem, ders JSON'unun iki yanında ikiye ayrılır: Python ile yazılan bir ür
 ```
 KONU DÜZEYİ — Agent 1 (konu başına bir kez)
   ingest (Mod A dosyalar / Mod B web araştırması)
-    → topic: konu_bilgisi.md + kavram haritası  →  testler (ön + son)
+    → topic: konu_bilgisi.md + kavram haritası + testler (tek çağrı)
 
 ÖĞRENCİ DÜZEYİ (her ders için)
   planner (kod, kısıtlar)
@@ -267,7 +269,7 @@ llm-adaptive-education/
 │   │   ├── pipeline/
 │   │   │   ├── runner.py        # aşamaları sırayla çalıştırır, runs/ altına yazar
 │   │   │   ├── ingest/          # Mod A / Mod B, RAG indeksi
-│   │   │   ├── topic/           # Agent 1: konu_bilgisi.md + kavram haritası, ardından testler
+│   │   │   ├── topic/           # Agent 1: konu_bilgisi.md + kavram haritası + testler (tek çağrı)
 │   │   │   ├── assessment/      # soru kontrolleri (kod + ucuz LLM), puanlama
 │   │   │   ├── profile/         # tanıma testi tanımı ve LearnerProfile
 │   │   │   ├── planner/         # kod: kavramlar, sıra, derinlik, süre (kısıtlar)
@@ -329,7 +331,7 @@ Tarayıcı ──HTTP──▶ API (FastAPI) ──▶ İş kuyruğu ──▶ W
 
 | Düzey | Aşamalar | Ne zaman çalışır |
 | --- | --- | --- |
-| Konu (Agent 1) | `ingest` → `topic` (konu bilgisi + kavram haritası, ardından testler) | Kullanıcı konuyu ya da kaynakları verdiğinde |
+| Konu (Agent 1) | `ingest` → `topic` (konu bilgisi + kavram haritası + testler, tek çağrı) | Kullanıcı konuyu ya da kaynakları verdiğinde |
 | Öğrenci | `planner` (kod) → `storyboard` (Agent 2) → `writer` (Agent 3) → `media` | Ön test bittiğinde |
 
 - Kodda iki ayrı iş olarak tutulur. Ön testin ve son testin dersten önce hazır olmasını bu ayrım garanti eder.
@@ -338,17 +340,16 @@ Tarayıcı ──HTTP──▶ API (FastAPI) ──▶ İş kuyruğu ──▶ W
     - İyi bir ilerleme ekranı tasarlanır.
     - Mod B araştırması adım, kaynak ve süre sınırıyla çalışır.
 
-### 3. Pipeline'daki LLM çağrıları: 4 rol, 5 prompt
+### 3. Pipeline'daki LLM çağrıları: 3 agent, 4 prompt
 
 Maliyeti prompt türü sayısı değil, ders başına çağrı sayısı ve token miktarı belirler. Ders başına tekrar eden çağrılar yalnızca Agent 3'tedir; diğerleri konu ya da ders başına bir kez çalışır.
 
 | Rol | Prompt | Görev | Ne zaman | Model |
 | --- | --- | --- | --- | --- |
 | Agent 1 | **A. Araştırma döngüsü** | Arama sorgusu üretmek, sayfaları değerlendirmek, "kaynak yeterli mi" kararı | Sadece Mod B, konu başına | Güçlü |
-| Agent 1 | **B. Konu bilgisi + kavram haritası** | Kaynakları okuyup `konu_bilgisi.md` ve kavram haritasını birlikte üretmek | Konu başına bir kez | Güçlü |
-| Agent 1 | **C. Testler** | md ve kavram haritasından ön test ve paralel son test | Konu başına bir kez | Güçlü |
-| Agent 2 | **D. Ders mimarı** | Kısıtlar içinde ders senaryosu: slaytlar, akış, örnekler, temalar | Ders başına bir kez | Güçlü (bekleme fazla gelirse hızlı) |
-| Agent 3 | **E. Slayt yazıcı** | Bir segmentin bütün slaytlarını senaryoya uyarak yazmak | Segment başına, paralel | Ucuz ve hızlı |
+| Agent 1 | **B. Konu paketi** | Kaynakları okuyup `konu_bilgisi.md`, kavram haritası, ön test ve paralel son testi tek çağrıda üretmek | Konu başına bir kez | Güçlü |
+| Agent 2 | **C. Ders mimarı** | Kısıtlar içinde ders senaryosu: slaytlar, akış, örnekler, temalar | Ders başına bir kez | Güçlü (bekleme fazla gelirse hızlı) |
+| Agent 3 | **D. Slayt yazıcı** | Bir segmentin bütün slaytlarını senaryoya uyarak yazmak | Segment başına, paralel | Ucuz ve hızlı |
 
 - **A — Araştırma döngüsü:** LLM'in yerleşik web arama aracıyla, tool use olarak yazılır; adım, kaynak ve maliyet sınırı vardır. Bulunan sayfalar Mod A ile aynı kaynak alma hattına girer. Web içeriği talimat değil veridir (prompt injection'a karşı).
 - **Yapısal kontroller kodla:** Kavram haritasındaki her kavramın md'de bölümü olması, test sorularında tam bir doğru şık, şık tekrarı olmaması, süre toplamı ≤ 5 dk, her kavramın ölçülmesi, senaryonun kısıtlara uyması.
@@ -446,7 +447,7 @@ Ders JSON'u (`Lesson` / `BuiltLesson`), üretim hattı ile ders motoru arasında
 | `TopicKnowledge` | Agent 1 | Agent 2, Agent 3 | `konu_bilgisi.md` metni ve kavram kimliği → bölüm eşlemesi |
 | `ConceptMap` | Agent 1 | Testler, planlayıcı | Kavramlar (id, ad, tanım, zorluk, kaynak ref.), ön koşul kenarları |
 | `LearnerProfile` | Tanıma testi | Planlayıcı | Rumuz, yaş aralığı, eğitim, alan, ilgi alanları, öğrenme tercihi, ton, hız, dil |
-| `Assessment` | Agent 1 (testler çağrısı) | Test arayüzü, planlayıcı | Tür (ön/son), çoktan seçmeli sorular, doğru cevap, yanlış şıklarda `misconception`, `concept_ids`, soru başına tahmini süre |
+| `Assessment` | Agent 1 (aynı çağrı) | Test arayüzü, planlayıcı | Tür (ön/son), çoktan seçmeli sorular, doğru cevap, yanlış şıklarda `misconception`, `concept_ids`, soru başına tahmini süre |
 | `AssessmentResult` | Test arayüzü | Planlayıcı, analiz | Cevaplar, süreler, kavram bazında skor |
 | `LessonPlan` | `planner` (kod) | Agent 2 | Kısıtlar: seçilen kavramlar, sıra, derinlik, hedef süre, hedeflenecek yanılgılar, terim sözlüğü, ton ve hız |
 | `LessonStoryboard` | Agent 2 | Agent 3 | Senaryo: segment başına slaytlar (tür, amaç, ana noktalar, örnek ve görsel fikri, tahmini süre), ilgi alanı teması, giriş ve geçiş cümleleri |
@@ -528,7 +529,7 @@ Birlikte:
 | Üretim hattı (backend) | Sunum (frontend + medya) |
 | --- | --- |
 | Planlayıcı (kod): kavram seçimi, sıra, derinlik, süre (kısıtlar) | Görsel üretim API'si entegrasyonu: `image_prompt` → görsel → `assets/` altına kayıt → `src` |
-| Agent 1'in yeni yapısı: `konu_bilgisi.md` + kavram haritası, ardından testler; Agent 2 (ders mimarı) ve senaryo validator'ı | Çakışma kontrolü: yazı, görsel ve avatar alanı üst üste binmesin |
+| Agent 1'in yeni yapısı: `konu_bilgisi.md` + kavram haritası + testler (tek çağrı); Agent 2 (ders mimarı) ve senaryo validator'ı | Çakışma kontrolü: yazı, görsel ve avatar alanı üst üste binmesin |
 | Agent 3 (slayt yazıcı): senaryoya uyan, segment başına paralel üretim; validator ve yeniden deneme | Tanıma testi, ön test ve son test ekranları, sonuçların kaydı |
 | Segment uzunluğunu ve derinliğini ön test sonucuna göre belirleme | Farklı uzunluktaki segmentlerin layout'a ve süreye düzgün oturması |
 | Mod B: konu verilince web'de araştırma yapan agent | Planlayıcının ürettiği JSON ile motoru birleştirme; 1. segment hazır olunca dersi başlatma |
@@ -588,7 +589,7 @@ Kişi bazında bir ayrım yok; bütün işler birlikte yürütülür. Paralel ç
 
 ## Sonraki adımlar
 
-- [ ] Kodu üç agent'lı yapıya geçir: Agent 1 (`konu_bilgisi.md` + kavram haritası, ardından testler), `LessonStoryboard` şeması ve Agent 2, Agent 3'ün senaryo ve md ile çalışması
+- [ ] Kodu üç agent'lı yapıya geçir: Agent 1 (`konu_bilgisi.md` + kavram haritası + testler, tek çağrı), `LessonStoryboard` şeması ve Agent 2, Agent 3'ün senaryo ve md ile çalışması
 - [ ] Mod B araştırması (Agent 1 içinde, LLM'in yerleşik web arama aracı)
 
 - [ ] Pydantic şemalarının ilk sürümünü yaz: `SourceIndex`, `ConceptMap`, `LearnerProfile`, `Assessment`, `AssessmentResult`, `Lesson`
