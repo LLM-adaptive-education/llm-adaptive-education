@@ -12,9 +12,13 @@ Language = Annotated[str, Field(pattern=r"^[a-z]{2}$")]
 
 
 class Strict(BaseModel):
-    """Bütün sözleşme modellerinin tabanı: şemada olmayan alan kabul edilmez."""
+    """Bütün sözleşme modellerinin tabanı: şemada olmayan alan kabul edilmez.
 
-    model_config = ConfigDict(extra="forbid")
+    Serileştirme şemasında varsayılan değerli alanlar da zorunlu görünür, çünkü sunucunun
+    gönderdiği JSON'da her zaman bulunurlar. Böylece TypeScript tipleri kesin olur
+    (ör. `type: "image"` ayırt edici alanı opsiyonel çıkmaz)."""
+
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
 
 class SourceRef(Strict):

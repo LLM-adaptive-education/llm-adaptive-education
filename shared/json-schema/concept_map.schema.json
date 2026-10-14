@@ -40,7 +40,8 @@
         "id",
         "name",
         "definition",
-        "difficulty"
+        "difficulty",
+        "source_refs"
       ],
       "title": "Concept",
       "type": "object"
@@ -96,6 +97,10 @@
           "type": "boolean"
         }
       },
+      "required": [
+        "chunk_id",
+        "external"
+      ],
       "title": "SourceRef",
       "type": "object"
     }
@@ -130,7 +135,8 @@
   "required": [
     "topic",
     "language",
-    "concepts"
+    "concepts",
+    "prerequisites"
   ],
   "title": "ConceptMap",
   "type": "object"

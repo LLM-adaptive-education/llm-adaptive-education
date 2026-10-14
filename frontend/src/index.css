@@ -1,0 +1,11 @@
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1f2328;
+  background: #ffffff;
+}
+
+.app {
+  max-width: 720px;
+  margin: 48px auto;
+  padding: 0 16px;
+}

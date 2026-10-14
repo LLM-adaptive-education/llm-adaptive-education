@@ -89,7 +89,9 @@
         "order",
         "depth",
         "target_duration_sec",
-        "goal"
+        "goal",
+        "interest_theme",
+        "target_misconceptions"
       ],
       "title": "PlannedSegment",
       "type": "object"
@@ -174,6 +176,7 @@
     "nickname",
     "tone",
     "pace",
+    "glossary",
     "segments"
   ],
   "title": "LessonPlan",

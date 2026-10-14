@@ -32,6 +32,7 @@
       },
       "required": [
         "question_id",
+        "option_index",
         "response_ms"
       ],
       "title": "Answer",
@@ -73,7 +74,8 @@
   "required": [
     "assessment_id",
     "learner_id",
-    "answers"
+    "answers",
+    "concept_scores"
   ],
   "title": "AssessmentResult",
   "type": "object"

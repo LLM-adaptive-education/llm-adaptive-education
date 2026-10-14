@@ -1,0 +1,429 @@
+/* Otomatik üretildi: shared/json-schema → `make schemas`. Elle düzenlemeyin. */
+
+export interface Schemas {
+  assessment?: Assessment;
+  assessment_result?: AssessmentResult;
+  built_lesson?: BuiltLesson;
+  concept_map?: ConceptMap;
+  learner_profile?: LearnerProfile;
+  lesson?: Lesson;
+  lesson_plan?: LessonPlan;
+  source_index?: SourceIndex;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Assessment".
+ */
+export interface Assessment {
+  id: string;
+  kind: "pre" | "post";
+  language: string;
+  /**
+   * @minItems 1
+   */
+  questions: [Question, ...Question[]];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Question".
+ */
+export interface Question {
+  id: string;
+  stem: string;
+  /**
+   * @minItems 2
+   * @maxItems 5
+   */
+  options:
+    | [Option, Option]
+    | [Option, Option, Option]
+    | [Option, Option, Option, Option]
+    | [Option, Option, Option, Option, Option];
+  /**
+   * @minItems 1
+   */
+  concept_ids: [string, ...string[]];
+  /**
+   * Tahmini çözüm süresi.
+   */
+  est_seconds: number;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Option".
+ */
+export interface Option {
+  text: string;
+  correct: boolean;
+  /**
+   * Yanlış şık hangi kavram yanılgısını temsil ediyor (kısa etiket).
+   */
+  misconception: string | null;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "AssessmentResult".
+ */
+export interface AssessmentResult {
+  assessment_id: string;
+  learner_id: string;
+  answers: Answer[];
+  /**
+   * Kavram id → doğru oranı (0–1). Kodla hesaplanır.
+   */
+  concept_scores: {
+    [k: string]: number;
+  };
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Answer".
+ */
+export interface Answer {
+  question_id: string;
+  /**
+   * None: boş bırakıldı.
+   */
+  option_index: number | null;
+  response_ms: number;
+}
+/**
+ * Motorun girdisi. Her seslendirmenin sesi ve her görselin dosyası hazırdır.
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "BuiltLesson".
+ */
+export interface BuiltLesson {
+  lesson_id: string;
+  learner_id: string;
+  topic: string;
+  language: string;
+  avatar_id: string;
+  source_mode: "A" | "B";
+  pre_test_id: string;
+  post_test_id: string;
+  /**
+   * @minItems 1
+   */
+  segments: [Segment, ...Segment[]];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Segment".
+ */
+export interface Segment {
+  segment_id: string;
+  concept_id: string;
+  order: number;
+  depth: "recap" | "standard" | "detailed";
+  target_duration_sec: number;
+  /**
+   * Örnekte gerçekten kullanılan ilgi alanı; kullanılmadıysa boş.
+   */
+  interest_theme_used: string | null;
+  source_refs: SourceRef[];
+  /**
+   * @minItems 1
+   */
+  scenes: [Scene, ...Scene[]];
+}
+/**
+ * İçeriğin dayandığı kaynak parçası. `external=True` ise içerik dış bilgiden gelir.
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "SourceRef".
+ */
+export interface SourceRef {
+  chunk_id: string | null;
+  external: boolean;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Scene".
+ */
+export interface Scene {
+  id: string;
+  kind: "title" | "concept" | "worked_example" | "summary";
+  /**
+   * Tahta boş açılmaz.
+   *
+   * @minItems 1
+   */
+  initial: [TextObject | LatexObject | ImageObject, ...(TextObject | LatexObject | ImageObject)[]];
+  /**
+   * @minItems 1
+   */
+  steps: [Step, ...Step[]];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "TextObject".
+ */
+export interface TextObject {
+  id: string;
+  type: "text";
+  region: "title" | "body" | "work" | "aside";
+  /**
+   * Kısa; konuşulanı tekrarlamaz.
+   */
+  text: string;
+  bullet: boolean;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "LatexObject".
+ */
+export interface LatexObject {
+  id: string;
+  type: "latex";
+  region: "body" | "work" | "aside";
+  /**
+   * KaTeX ile basılacak ifade.
+   */
+  text: string;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "ImageObject".
+ */
+export interface ImageObject {
+  id: string;
+  type: "image";
+  region: "visual";
+  /**
+   * Görsel üretim API'sine gidecek kısa tarif.
+   */
+  image_prompt: string;
+  alt: string;
+  /**
+   * Üretilen dosyanın yolu. Lesson'da boş, BuiltLesson'da dolu.
+   */
+  src: string | null;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Step".
+ */
+export interface Step {
+  action: "create" | "highlight" | "fadeOut" | "wait";
+  /**
+   * Yalnızca create.
+   */
+  object: (TextObject | LatexObject | ImageObject) | null;
+  /**
+   * highlight / fadeOut hedefi.
+   */
+  target: string | null;
+  /**
+   * Yalnızca highlight.
+   */
+  emphasis: ("focus" | "correct" | "error") | null;
+  say: Say | null;
+  audio: StepAudio | null;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Say".
+ */
+export interface Say {
+  /**
+   * Seslendirilecek düz metin. LaTeX ya da sembol içermez.
+   */
+  spoken: string;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "StepAudio".
+ */
+export interface StepAudio {
+  src: string;
+  duration_ms: number;
+  words: WordTiming[];
+  visemes: VisemeEvent[];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "WordTiming".
+ */
+export interface WordTiming {
+  word: string;
+  start_ms: number;
+  end_ms: number;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "VisemeEvent".
+ */
+export interface VisemeEvent {
+  /**
+   * Normalize viseme etiketi (bkz. docs/tts_arastirmasi.md).
+   */
+  viseme: string;
+  start_ms: number;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "ConceptMap".
+ */
+export interface ConceptMap {
+  topic: string;
+  language: string;
+  /**
+   * @minItems 1
+   */
+  concepts: [Concept, ...Concept[]];
+  prerequisites: Prerequisite[];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Concept".
+ */
+export interface Concept {
+  id: string;
+  name: string;
+  /**
+   * Bir-iki cümlelik kısa tanım.
+   */
+  definition: string;
+  difficulty: "basic" | "intermediate" | "advanced";
+  source_refs: SourceRef[];
+}
+/**
+ * `prerequisite_id` bilinmeden `concept_id` anlaşılamaz.
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Prerequisite".
+ */
+export interface Prerequisite {
+  prerequisite_id: string;
+  concept_id: string;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "LearnerProfile".
+ */
+export interface LearnerProfile {
+  learner_id: string;
+  nickname: string;
+  language: string;
+  age_range: "13-17" | "18-22" | "23-30" | "31+";
+  education: "high_school" | "associate" | "bachelor" | "graduate" | "working";
+  field: string | null;
+  hobbies: string[];
+  /**
+   * Serbest metin: en sevdiği 1–2 şeyin açıklaması.
+   */
+  favorite_interests: string | null;
+  learning_preference: "examples" | "visuals" | "step_by_step" | "big_picture";
+  tone: "friendly_humorous" | "friendly_serious" | "formal";
+  pace: "slow_detailed" | "medium" | "fast_summary";
+  learning_style: "from_basics" | "fast_if_known" | "key_points_only";
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Lesson".
+ */
+export interface Lesson {
+  lesson_id: string;
+  learner_id: string;
+  topic: string;
+  language: string;
+  avatar_id: string;
+  source_mode: "A" | "B";
+  pre_test_id: string;
+  post_test_id: string;
+  /**
+   * @minItems 1
+   */
+  segments: [Segment, ...Segment[]];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "LessonPlan".
+ */
+export interface LessonPlan {
+  lesson_id: string;
+  learner_id: string;
+  topic: string;
+  language: string;
+  avatar_id: string;
+  nickname: string;
+  tone: "friendly_humorous" | "friendly_serious" | "formal";
+  pace: "slow_detailed" | "medium" | "fast_summary";
+  glossary: GlossaryTerm[];
+  /**
+   * @minItems 1
+   */
+  segments: [PlannedSegment, ...PlannedSegment[]];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "GlossaryTerm".
+ */
+export interface GlossaryTerm {
+  term: string;
+  definition: string;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "PlannedSegment".
+ */
+export interface PlannedSegment {
+  segment_id: string;
+  concept_id: string;
+  order: number;
+  depth: "recap" | "standard" | "detailed";
+  target_duration_sec: number;
+  /**
+   * Bu segmentin öğrenme hedefi; yazıcı yalnızca bunu anlatır.
+   */
+  goal: string;
+  /**
+   * Örnek için önerilen ilgi alanı teması; uymuyorsa kullanılmaz.
+   */
+  interest_theme: string | null;
+  /**
+   * Ön testte görülen, bu segmentin hedeflemesi gereken yanılgılar.
+   */
+  target_misconceptions: string[];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "SourceIndex".
+ */
+export interface SourceIndex {
+  topic: string;
+  language: string;
+  mode: "A" | "B";
+  /**
+   * True ise içerik yalnızca verilen kaynaklara dayanır.
+   */
+  strict_sources: boolean;
+  sources: Source[];
+  chunks: Chunk[];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Source".
+ */
+export interface Source {
+  id: string;
+  kind: "pdf" | "slides" | "text" | "transcript" | "web";
+  uri: string | null;
+  accessed_at: string | null;
+  /**
+   * Mod B: agent bu kaynağı neden seçti (kısa not).
+   */
+  reason: string | null;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Chunk".
+ */
+export interface Chunk {
+  id: string;
+  source_id: string;
+  order: number;
+  text: string;
+  page: number | null;
+}

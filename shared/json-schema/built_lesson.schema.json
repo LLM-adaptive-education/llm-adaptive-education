@@ -51,8 +51,11 @@
       },
       "required": [
         "id",
+        "type",
+        "region",
         "image_prompt",
-        "alt"
+        "alt",
+        "src"
       ],
       "title": "ImageObject",
       "type": "object"
@@ -91,6 +94,7 @@
       },
       "required": [
         "id",
+        "type",
         "region",
         "text"
       ],
@@ -250,6 +254,8 @@
         "order",
         "depth",
         "target_duration_sec",
+        "interest_theme_used",
+        "source_refs",
         "scenes"
       ],
       "title": "Segment",
@@ -280,6 +286,10 @@
           "type": "boolean"
         }
       },
+      "required": [
+        "chunk_id",
+        "external"
+      ],
       "title": "SourceRef",
       "type": "object"
     },
@@ -385,7 +395,12 @@
         }
       },
       "required": [
-        "action"
+        "action",
+        "object",
+        "target",
+        "emphasis",
+        "say",
+        "audio"
       ],
       "title": "Step",
       "type": "object"
@@ -419,7 +434,9 @@
       },
       "required": [
         "src",
-        "duration_ms"
+        "duration_ms",
+        "words",
+        "visemes"
       ],
       "title": "StepAudio",
       "type": "object"
@@ -465,8 +482,10 @@
       },
       "required": [
         "id",
+        "type",
         "region",
-        "text"
+        "text",
+        "bullet"
       ],
       "title": "TextObject",
       "type": "object"

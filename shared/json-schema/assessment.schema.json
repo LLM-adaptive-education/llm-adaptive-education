@@ -28,7 +28,9 @@
         }
       },
       "required": [
-        "text"
+        "text",
+        "correct",
+        "misconception"
       ],
       "title": "Option",
       "type": "object"

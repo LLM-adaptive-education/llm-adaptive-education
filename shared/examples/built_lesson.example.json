@@ -17,7 +17,8 @@
       "interest_theme_used": null,
       "source_refs": [
         {
-          "chunk_id": "ch_01"
+          "chunk_id": "ch_01",
+          "external": false
         }
       ],
       "scenes": [
@@ -29,7 +30,8 @@
               "id": "baslik",
               "type": "text",
               "region": "title",
-              "text": "Hatırlayalım: Fotosentez"
+              "text": "Hatırlayalım: Fotosentez",
+              "bullet": false
             }
           ],
           "steps": [
@@ -39,8 +41,11 @@
                 "id": "tanim",
                 "type": "text",
                 "region": "body",
-                "text": "Işık + CO₂ + su → glikoz + oksijen"
+                "text": "Işık + CO₂ + su → glikoz + oksijen",
+                "bullet": false
               },
+              "target": null,
+              "emphasis": null,
               "say": {
                 "spoken": "Ece, fotosentezi zaten biliyorsun. Kısaca hatırlayalım: bitkiler ışık enerjisini kullanarak karbondioksit ve sudan glikoz ve oksijen üretir."
               },
@@ -139,6 +144,7 @@
             },
             {
               "action": "highlight",
+              "object": null,
               "target": "tanim",
               "emphasis": "focus",
               "say": {
@@ -200,7 +206,8 @@
       "interest_theme_used": "futbol",
       "source_refs": [
         {
-          "chunk_id": "ch_02"
+          "chunk_id": "ch_02",
+          "external": false
         }
       ],
       "scenes": [
@@ -212,7 +219,8 @@
               "id": "baslik",
               "type": "text",
               "region": "title",
-              "text": "Klorofil"
+              "text": "Klorofil",
+              "bullet": false
             },
             {
               "id": "gorsel",
@@ -226,6 +234,9 @@
           "steps": [
             {
               "action": "wait",
+              "object": null,
+              "target": null,
+              "emphasis": null,
               "say": {
                 "spoken": "Klorofil, yaprak hücrelerindeki kloroplastlarda bulunan yeşil bir pigmenttir. Görevi ışığı yakalamaktır."
               },
@@ -301,6 +312,8 @@
                 "text": "Kırmızı ve mavi ışığı soğurur",
                 "bullet": true
               },
+              "target": null,
+              "emphasis": null,
               "say": {
                 "spoken": "Klorofil güneş ışığındaki kırmızı ve mavi ışığı soğurur, yani içine alıp enerji olarak kullanır."
               },
@@ -391,6 +404,8 @@
                 "text": "Yeşil ışığı yansıtır",
                 "bullet": true
               },
+              "target": null,
+              "emphasis": null,
               "say": {
                 "spoken": "Yeşil ışığı ise kullanmaz ve geri yansıtır. Gözümüze ulaşan bu yansıyan ışık olduğu için yaprakları yeşil görürüz."
               },
@@ -493,8 +508,11 @@
                 "id": "uyari",
                 "type": "text",
                 "region": "aside",
-                "text": "Dikkat: yeşili soğurmaz, yansıtır."
+                "text": "Dikkat: yeşili soğurmaz, yansıtır.",
+                "bullet": false
               },
+              "target": null,
+              "emphasis": null,
               "say": {
                 "spoken": "Burası sık karıştırılır: klorofil yeşil ışığı soğurduğu için değil, yansıttığı için yeşil görünür."
               },
@@ -581,18 +599,21 @@
               "id": "baslik",
               "type": "text",
               "region": "title",
-              "text": "Futbol sahası neden yeşil?"
+              "text": "Futbol sahası neden yeşil?",
+              "bullet": false
             },
             {
               "id": "soru",
               "type": "text",
               "region": "body",
-              "text": "Çim sahayı yeşil gösteren nedir?"
+              "text": "Çim sahayı yeşil gösteren nedir?",
+              "bullet": false
             }
           ],
           "steps": [
             {
               "action": "highlight",
+              "object": null,
               "target": "soru",
               "emphasis": "focus",
               "say": {
@@ -662,8 +683,11 @@
                 "id": "a1",
                 "type": "text",
                 "region": "work",
-                "text": "Çim yapraklarında klorofil var"
+                "text": "Çim yapraklarında klorofil var",
+                "bullet": false
               },
+              "target": null,
+              "emphasis": null,
               "say": {
                 "spoken": "Çim de bir bitki ve yapraklarında bol miktarda klorofil bulunuyor."
               },
@@ -731,8 +755,11 @@
                 "id": "a2",
                 "type": "text",
                 "region": "work",
-                "text": "Kırmızı ve mavi ışık soğrulur"
+                "text": "Kırmızı ve mavi ışık soğrulur",
+                "bullet": false
               },
+              "target": null,
+              "emphasis": null,
               "say": {
                 "spoken": "Stadyuma düşen güneş ışığının kırmızı ve mavi kısmını çimdeki klorofil soğuruyor."
               },
@@ -805,8 +832,11 @@
                 "id": "sonuc",
                 "type": "text",
                 "region": "work",
-                "text": "Yeşil ışık yansır → saha yeşil görünür"
+                "text": "Yeşil ışık yansır → saha yeşil görünür",
+                "bullet": false
               },
+              "target": null,
+              "emphasis": null,
               "say": {
                 "spoken": "Yeşil ışık ise yansıyıp gözümüze ulaşıyor. Saha bu yüzden yeşil görünüyor."
               },
@@ -875,6 +905,7 @@
             },
             {
               "action": "highlight",
+              "object": null,
               "target": "sonuc",
               "emphasis": "correct",
               "say": {

@@ -44,7 +44,8 @@
         "id",
         "source_id",
         "order",
-        "text"
+        "text",
+        "page"
       ],
       "title": "Chunk",
       "type": "object"
@@ -116,7 +117,10 @@
       "required": [
         "id",
         "kind",
-        "title"
+        "title",
+        "uri",
+        "accessed_at",
+        "reason"
       ],
       "title": "Source",
       "type": "object"
@@ -166,6 +170,7 @@
     "topic",
     "language",
     "mode",
+    "strict_sources",
     "sources",
     "chunks"
   ],
