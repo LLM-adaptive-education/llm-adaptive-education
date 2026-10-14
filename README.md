@@ -18,6 +18,8 @@ Klasörlerin bir kısmı henüz kurulmadı.
 ## Dokümanlar
 
 - [Sistem tasarımı ve 1. dönem planı](docs/proje_a_sistem_tasarimi.md)
+- [Demo incelemesi — önceki demodan aktarılabilecekler](docs/demo_incelemesi.md)
+- [TTS araştırması — Türkçe ve avatar senkronu](docs/tts_arastirmasi.md)
 
 ## Ekip
 
