@@ -18,7 +18,8 @@ Proje A — kişiselleştirilmiş ders üreten sistem. Kullanıcı bir konu ya d
 | `make test` | Backend testleri (pytest) |
 | `make lint` | ruff + TypeScript typecheck |
 | `make dev-backend` / `make dev-frontend` | FastAPI (:8000) / Vite (:5173) |
-| `make services` | Postgres ve Redis (docker compose) |
+| `make services` | Postgres ve Redis (docker compose; kod henüz kullanmıyor) |
+| `docker compose -f docker-compose.prod.yml up -d --build` | Üretim/pilot kurulumu: backend + Caddy (frontend ve `/api` yönlendirmesi) |
 
 Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 

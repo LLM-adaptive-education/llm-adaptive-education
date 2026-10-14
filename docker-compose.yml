@@ -1,4 +1,6 @@
-# Yerel geliştirme servisleri. Başlatma: `make services`.
+# Yerel geliştirme servisleri (Postgres, Redis). Başlatma: `make services`.
+# Kod henüz bunları kullanmıyor; veritabanı ve arq kuyruğu eklendiğinde devreye girecek.
+# Üretim kurulumu için: docker-compose.prod.yml
 services:
   db:
     image: postgres:16

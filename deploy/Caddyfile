@@ -1,0 +1,19 @@
+# SITE_ADDRESS: alan adı verilirse Caddy otomatik HTTPS sertifikası alır (ör. ders.ornek.edu.tr).
+# Verilmezse yerelde düz HTTP ile :80 portundan sunar.
+{$SITE_ADDRESS::80} {
+	encode gzip
+
+	# /api/* → backend ( /api öneki atılır ). SSE olayları tamponlanmadan iletilir.
+	handle_path /api/* {
+		reverse_proxy backend:8000 {
+			flush_interval -1
+		}
+	}
+
+	# Tek sayfalık uygulama: bilinmeyen yollar index.html'e düşer.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

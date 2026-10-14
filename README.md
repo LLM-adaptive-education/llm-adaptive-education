@@ -23,6 +23,15 @@ make dev-backend          # http://localhost:8000/health
 make dev-frontend         # http://localhost:5173
 ```
 
+## Üretim / pilot kurulumu
+
+```bash
+cp .env.example .env      # anahtarları ve SITE_ADDRESS'i (alan adı) doldurun
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+Caddy frontend'i sunar, `/api` isteklerini backend'e yönlendirir; alan adı verilirse otomatik HTTPS alır. Backend tek süreç çalışır (iş kuyruğu bellekte). Dersler `runs` volume'unda kalıcıdır.
+
 Agent'larla çalışırken önce [CLAUDE.md](CLAUDE.md) okunur.
 
 ## Dokümanlar
