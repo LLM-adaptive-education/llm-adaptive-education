@@ -3,7 +3,15 @@
 Değişiklik sonrası `make schemas` çalıştırılır: JSON Schema ve TypeScript tipleri buradan üretilir.
 """
 
-from .assessment import Answer, Assessment, AssessmentResult, Option, Question
+from .assessment import (
+    Answer,
+    Assessment,
+    AssessmentResult,
+    Option,
+    PublicAssessment,
+    PublicQuestion,
+    Question,
+)
 from .common import SourceRef
 from .concept import Concept, ConceptMap, Prerequisite
 from .lesson import (
@@ -31,6 +39,7 @@ EXPORTED = {
     "learner_profile": LearnerProfile,
     "assessment": Assessment,
     "assessment_result": AssessmentResult,
+    "public_assessment": PublicAssessment,
     "lesson_plan": LessonPlan,
     "lesson": Lesson,
     "built_lesson": BuiltLesson,
@@ -53,6 +62,8 @@ __all__ = [
     "LessonPlan",
     "Option",
     "PlannedSegment",
+    "PublicAssessment",
+    "PublicQuestion",
     "Prerequisite",
     "Question",
     "Say",

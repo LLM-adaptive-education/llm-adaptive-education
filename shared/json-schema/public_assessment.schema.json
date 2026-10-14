@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "PublicQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "stem": {
+          "title": "Stem",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "est_seconds": {
+          "title": "Est Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "stem",
+        "options",
+        "est_seconds"
+      ],
+      "title": "PublicQuestion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "pre",
+        "post"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/PublicQuestion"
+      },
+      "title": "Questions",
+      "type": "array"
+    },
+    "total_seconds": {
+      "title": "Total Seconds",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "language",
+    "questions",
+    "total_seconds"
+  ],
+  "title": "PublicAssessment",
+  "type": "object"
+}

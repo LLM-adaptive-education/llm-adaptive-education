@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     openai_default_model: str = "gpt-5-mini"
     gemini_default_model: str = "gemini-2.5-flash"
 
+    # Prompt → model yönlendirmesi ("sağlayıcı:model"). Güçlü model ders başına bir kez
+    # (kavram haritası + testler), hızlı model çok sayıda çağrıda (segment yazıcı, kontroller).
+    llm_strong: str = "openai:gpt-5-mini"
+    llm_fast: str = "gemini:gemini-2.5-flash"
+    llm_max_attempts: int = 3
+
     # Konuşma hızı: seslendirme süresini kelime sayısından hesaplamak için.
     # Seçilen TTS sağlayıcısına göre ölçülüp güncellenecek (bkz. docs/tts_arastirmasi.md).
     words_per_second: float = 2.5

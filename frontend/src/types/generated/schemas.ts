@@ -8,6 +8,7 @@ export interface Schemas {
   learner_profile?: LearnerProfile;
   lesson?: Lesson;
   lesson_plan?: LessonPlan;
+  public_assessment?: PublicAssessment;
   source_index?: SourceIndex;
 }
 /**
@@ -73,6 +74,12 @@ export interface AssessmentResult {
    */
   concept_scores: {
     [k: string]: number;
+  };
+  /**
+   * Kavram id → öğrencinin seçtiği yanlış şıkların yanılgı etiketleri.
+   */
+  misconceptions: {
+    [k: string]: string[];
   };
 }
 /**
@@ -386,6 +393,27 @@ export interface PlannedSegment {
    * Ön testte görülen, bu segmentin hedeflemesi gereken yanılgılar.
    */
   target_misconceptions: string[];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "PublicAssessment".
+ */
+export interface PublicAssessment {
+  id: string;
+  kind: "pre" | "post";
+  language: string;
+  questions: PublicQuestion[];
+  total_seconds: number;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "PublicQuestion".
+ */
+export interface PublicQuestion {
+  id: string;
+  stem: string;
+  options: string[];
+  est_seconds: number;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema

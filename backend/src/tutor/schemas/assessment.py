@@ -80,3 +80,43 @@ class AssessmentResult(Strict):
     concept_scores: dict[str, float] = Field(
         default_factory=dict, description="Kavram id → doğru oranı (0–1). Kodla hesaplanır."
     )
+    misconceptions: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description="Kavram id → öğrencinin seçtiği yanlış şıkların yanılgı etiketleri.",
+    )
+
+
+# --- Tarayıcıya giden şekil: doğru cevap ve yanılgı etiketi içermez ----------------
+
+
+class PublicQuestion(Strict):
+    id: Id
+    stem: str
+    options: list[str]
+    est_seconds: int
+
+
+class PublicAssessment(Strict):
+    id: Id
+    kind: AssessmentKind
+    language: Language
+    questions: list[PublicQuestion]
+    total_seconds: int
+
+    @classmethod
+    def from_assessment(cls, a: Assessment) -> "PublicAssessment":
+        return cls(
+            id=a.id,
+            kind=a.kind,
+            language=a.language,
+            total_seconds=a.total_seconds,
+            questions=[
+                PublicQuestion(
+                    id=q.id,
+                    stem=q.stem,
+                    options=[o.text for o in q.options],
+                    est_seconds=q.est_seconds,
+                )
+                for q in a.questions
+            ],
+        )
