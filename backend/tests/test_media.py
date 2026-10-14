@@ -1,0 +1,90 @@
+import httpx
+import pytest
+
+from tutor.api.main import app
+from tutor.config import settings
+from tutor.jobs import InProcessJobQueue
+from tutor.pipeline.media import MediaBuilder
+from tutor.providers.image import ImageClient
+from tutor.providers.tts import MockTTSClient, estimate_word_timings, visemes_from_words
+from tutor.providers.tts.visemes import letter_viseme
+from tutor.schemas import BuiltLesson, Lesson
+
+
+@pytest.fixture(autouse=True)
+def tmp_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "runs_dir", tmp_path)
+    app.state.queue = InProcessJobQueue()
+
+
+def test_turkish_letter_visemes():
+    assert [letter_viseme(c) for c in "Iİöüm,"] == ["I", "I", "O", "U", "MBP", None]
+
+
+def test_estimated_timings_and_visemes():
+    words = estimate_word_timings("Merhaba Ece", 1000)
+    assert words[0].start_ms == 0 and words[-1].end_ms <= 1000
+    assert words[0].end_ms > words[1].end_ms - words[1].start_ms  # uzun kelime daha uzun
+    visemes = visemes_from_words(words)
+    assert visemes[0].viseme == "MBP" and visemes[-1].viseme == "rest"
+    starts = [v.start_ms for v in visemes]
+    assert starts == sorted(starts)
+    assert all(a.viseme != b.viseme for a, b in zip(visemes, visemes[1:], strict=False))
+
+
+class CountingTTS(MockTTSClient):
+    calls = 0
+
+    async def synthesize(self, text, *, voice, language):
+        CountingTTS.calls += 1
+        return await super().synthesize(text, voice=voice, language=language)
+
+
+class BrokenImages(ImageClient):
+    provider = "broken"
+
+    async def generate(self, prompt):
+        raise RuntimeError("servis yok")
+
+
+async def test_build_lesson_writes_assets_and_uses_cache(example, tmp_path):
+    lesson = Lesson.model_validate(example("lesson"))
+    steps_with_say = sum(1 for s in lesson.segments for sc in s.scenes for st in sc.steps if st.say)
+    CountingTTS.calls = 0
+    built = await MediaBuilder(tmp_path / "r1", tts=CountingTTS()).build_lesson(lesson)
+    assert isinstance(built, BuiltLesson) and CountingTTS.calls == steps_with_say
+    for seg in built.segments:
+        for sc in seg.scenes:
+            for st in sc.steps:
+                if st.audio:
+                    assert (tmp_path / "r1" / st.audio.src).is_file() and st.audio.visemes
+    await MediaBuilder(tmp_path / "r2", tts=CountingTTS()).build_lesson(lesson)
+    assert CountingTTS.calls == steps_with_say  # ikinci ders cache'ten
+
+
+async def test_image_failure_falls_back_to_placeholder(example, tmp_path):
+    lesson = Lesson.model_validate(example("lesson"))
+    built = await MediaBuilder(tmp_path / "r", images=BrokenImages()).build_lesson(lesson)
+    image = built.segments[1].scenes[0].initial[1]
+    assert image.src and (tmp_path / "r" / image.src).read_bytes().startswith(b"<svg")
+
+
+@pytest.fixture
+async def client():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+        yield c
+
+
+async def test_example_lesson_api(client):
+    job = (await client.post("/lessons/example")).json()
+    stream = (await client.get(f"/jobs/{job['id']}/events")).text
+    assert stream.count("event: segment_ready") == 2 and "event: done" in stream
+    seg = (await client.get(f"/lessons/{job['id']}/segments/0")).json()
+    src = seg["scenes"][0]["steps"][0]["audio"]["src"]
+    audio = await client.get(f"/lessons/{job['id']}/{src}")
+    assert audio.status_code == 200 and audio.content[:4] == b"RIFF"
+    lesson = (await client.get(f"/lessons/{job['id']}")).json()
+    BuiltLesson.model_validate(lesson)
+    assert (await client.get(f"/lessons/{job['id']}/assets/..%2F00_input.json")).status_code == 404
+    assert (await client.get(f"/lessons/{job['id']}/segments/9")).status_code == 409

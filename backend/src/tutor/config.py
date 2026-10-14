@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     llm_fast: str = "gemini:gemini-2.5-flash"
     llm_max_attempts: int = 3
 
+    # Medya sağlayıcıları; gerçek sağlayıcılar Faz 0 denemesinden sonra eklenecek.
+    tts_provider: str = "mock"
+    tts_voice: str = "default"
+    image_provider: str = "mock"
+
     # Konuşma hızı: seslendirme süresini kelime sayısından hesaplamak için.
     # Seçilen TTS sağlayıcısına göre ölçülüp güncellenecek (bkz. docs/tts_arastirmasi.md).
     words_per_second: float = 2.5
