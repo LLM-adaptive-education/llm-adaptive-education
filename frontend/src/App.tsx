@@ -1,27 +1,65 @@
-import builtLesson from "../../shared/examples/built_lesson.example.json";
-import type { BuiltLesson } from "./types/generated/schemas";
+import { useCallback, useEffect, useState } from "react";
+import { assetUrl, buildExampleLesson, getSegment, subscribeJob } from "./api/client";
+import { LessonPlayer } from "./components/LessonPlayer/LessonPlayer";
+import { t } from "./i18n";
+import type { Segment } from "./types/generated/schemas";
 
-// Faz 0 yer tutucu: örnek BuiltLesson'ı üretilen tiplerle okur.
-// LessonPlayer, TestRunner ve Avatar bileşenleri Faz 1'de eklenecek.
-// JSON importu literal tipleri genişlettiği için `unknown` üzerinden çevrilir; örnek dosya
-// backend testlerinde Pydantic ile doğrulanıyor.
-const lesson = builtLesson as unknown as BuiltLesson;
+// Geliştirme sayfası: örnek dersi backend'de segment segment hazırlatır ve hazır olan
+// segmentleri oynatır. Gerçek akış (tanıma testi → konu → ön test → ders → son test)
+// sonraki adımlarda bu sayfanın yerini alacak.
+const EXAMPLE_SEGMENT_COUNT = 2;
+const PARAMS = new URLSearchParams(window.location.search);
+const AUTOPLAY = PARAMS.get("autoplay") === "1";
+const FAST = PARAMS.get("fast") === "1";
 
 export default function App() {
+  const [lessonId, setLessonId] = useState<string | null>(null);
+  const [segments, setSegments] = useState<Segment[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const build = async () => {
+    setError(null);
+    setSegments([]);
+    try {
+      const job = await buildExampleLesson();
+      setLessonId(job.id);
+      subscribeJob(job.id, (e) => {
+        if (e.type === "segment_ready") {
+          const index = Number(e.data.segment_index);
+          void getSegment(job.id, index).then((seg) =>
+            setSegments((prev) => [...prev, seg].sort((a, b) => a.order - b.order)),
+          );
+        }
+        if (e.type === "error") setError(e.message);
+      });
+    } catch (err) {
+      setError(String(err));
+    }
+  };
+
+  useEffect(() => {
+    if (AUTOPLAY) void build();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnızca ilk açılışta
+  }, []);
+
+  const resolveSrc = useCallback((src: string) => assetUrl(lessonId ?? "", src), [lessonId]);
+
   return (
     <main className="app">
-      <h1>{lesson.topic}</h1>
-      <p>
-        {lesson.segments.length} segment ·{" "}
-        {lesson.segments.reduce((n, s) => n + s.scenes.length, 0)} sahne
-      </p>
-      <ol>
-        {lesson.segments.map((s) => (
-          <li key={s.segment_id}>
-            {s.concept_id} — {s.depth}, hedef {s.target_duration_sec} sn
-          </li>
-        ))}
-      </ol>
+      <h1>{t("app.title")}</h1>
+      {!lessonId && <button onClick={build}>{t("dev.buildExample")}</button>}
+      {lessonId && segments.length === 0 && <p>{t("dev.preparing")}</p>}
+      {error && <p role="alert">{t("error.generic", { message: error })}</p>}
+      {lessonId && (
+        <LessonPlayer
+          key={lessonId}
+          totalSegments={EXAMPLE_SEGMENT_COUNT}
+          segments={segments}
+          resolveSrc={resolveSrc}
+          autoStart={AUTOPLAY}
+          fast={FAST}
+        />
+      )}
     </main>
   );
 }

@@ -1,11 +1,24 @@
 :root {
+  --text: #1f2328;
+  --muted: #59636e;
+  --line: #d0d7de;
+  --board: #fbfaf6;
+  --card: #eef3f8;
+  --note: #fff4cc;
+  --accent: #2f6fdb;
+  --focus: #dbe8ff;
+  --correct: #d4f4dd;
+  --error: #ffdede;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #1f2328;
+  color: var(--text);
   background: #ffffff;
 }
 
 .app {
-  max-width: 720px;
-  margin: 48px auto;
+  max-width: 1080px;
+  margin: 32px auto;
   padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }

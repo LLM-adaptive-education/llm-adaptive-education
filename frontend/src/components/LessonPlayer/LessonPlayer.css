@@ -1,0 +1,80 @@
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Sahne 16:9; nesneler bölgelere akar. Her kind bir grid şablonu seçer. */
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: var(--board);
+  border-radius: 16px;
+  padding: 24px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 16px 24px;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr minmax(96px, auto);
+  grid-template-areas:
+    "title title"
+    "body visual"
+    "aside avatar";
+  overflow: hidden;
+}
+.stage.kind-worked_example {
+  grid-template-areas:
+    "title title"
+    "body work"
+    "aside avatar";
+}
+.stage.kind-title {
+  grid-template-columns: 1fr 160px;
+  grid-template-rows: 1fr auto minmax(96px, auto);
+  grid-template-areas:
+    "title title"
+    "body body"
+    "aside avatar";
+}
+.stage.kind-summary {
+  grid-template-areas:
+    "title title"
+    "body body"
+    "aside avatar";
+}
+
+.region { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.region-title { grid-area: title; }
+.region-body { grid-area: body; }
+.region-work { grid-area: work; border-left: 2px dashed var(--line); padding-left: 16px; }
+.region-visual { grid-area: visual; align-items: center; justify-content: center; }
+.region-aside { grid-area: aside; justify-content: flex-end; }
+.region-avatar { grid-area: avatar; display: flex; align-items: flex-end; justify-content: flex-end; }
+/* worked_example'da görsel ayrı alan almaz, gövdenin üstüne yerleşir. */
+.stage.kind-worked_example .region-visual { grid-area: body; }
+
+.obj { animation: appear 0.35s ease-out; transition: background 0.2s, box-shadow 0.2s, opacity 0.3s; border-radius: 8px; }
+.obj-text { font-size: clamp(14px, 1.6vw, 22px); line-height: 1.4; }
+.region-title .obj-text { font-size: clamp(20px, 2.6vw, 36px); font-weight: 700; }
+.stage.kind-title .region-title { align-self: center; text-align: center; }
+.obj.bullet::before { content: "• "; color: var(--accent); }
+.region-aside .obj-text { font-size: clamp(12px, 1.3vw, 17px); background: var(--note); padding: 8px 12px; }
+.stage.kind-summary .region-body .obj { background: var(--card); padding: 12px 16px; }
+.obj-image { max-width: 100%; max-height: 100%; object-fit: contain; }
+.obj-latex { font-size: clamp(14px, 1.6vw, 22px); }
+.obj.leaving { opacity: 0; }
+
+.emphasis-focus { background: var(--focus); box-shadow: 0 0 0 4px var(--focus); }
+.emphasis-correct { background: var(--correct); box-shadow: 0 0 0 4px var(--correct); }
+.emphasis-error { background: var(--error); box-shadow: 0 0 0 4px var(--error); }
+
+.player-notice { text-align: center; color: var(--muted); }
+.subtitle { min-height: 3em; font-size: 18px; line-height: 1.5; color: var(--muted); }
+.subtitle .word.current { color: var(--text); font-weight: 600; }
+.controls { display: flex; gap: 12px; align-items: center; }
+.controls button { font: inherit; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--accent); color: white; cursor: pointer; }
+.controls button:disabled { opacity: 0.5; cursor: default; }
+.progress { color: var(--muted); }
+
+@keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

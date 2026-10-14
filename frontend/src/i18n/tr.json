@@ -1,0 +1,12 @@
+{
+  "app.title": "Kişiselleştirilmiş Ders",
+  "dev.buildExample": "Örnek dersi hazırla ve oynat",
+  "dev.preparing": "Ders hazırlanıyor…",
+  "player.play": "Başlat",
+  "player.pause": "Durdur",
+  "player.resume": "Devam et",
+  "player.waiting": "Bir sonraki konu hazırlanıyor…",
+  "player.finished": "Ders bitti",
+  "player.segment": "Konu {current}/{total}",
+  "error.generic": "Bir hata oluştu: {message}"
+}
