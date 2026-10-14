@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "ConceptResult": {
+      "additionalProperties": false,
+      "properties": {
+        "concept_id": {
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "pre": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pre"
+        },
+        "post": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Post"
+        }
+      },
+      "required": [
+        "concept_id",
+        "name",
+        "pre",
+        "post"
+      ],
+      "title": "ConceptResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "topic": {
+      "title": "Topic",
+      "type": "string"
+    },
+    "concepts": {
+      "items": {
+        "$ref": "#/$defs/ConceptResult"
+      },
+      "title": "Concepts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "topic",
+    "concepts"
+  ],
+  "title": "Results",
+  "type": "object"
+}

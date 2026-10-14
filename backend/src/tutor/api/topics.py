@@ -4,14 +4,22 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from pydantic import BaseModel
 
 from tutor.config import settings
 from tutor.jobs import Job, JobContext
 from tutor.pipeline.assessment import AnswerError, score
 from tutor.pipeline.ingest import SUPPORTED_SUFFIXES
 from tutor.pipeline.runner import RunStore, TopicInput, prepare_topic
-from tutor.schemas import Answer, Assessment, ConceptMap, PublicAssessment
+from tutor.schemas import (
+    AnswersIn,
+    Assessment,
+    AssessmentResult,
+    ConceptMap,
+    ConceptResult,
+    PublicAssessment,
+    Results,
+    TopicSummary,
+)
 from tutor.schemas.common import Id
 
 router = APIRouter(prefix="/topics", tags=["topics"])
@@ -60,13 +68,6 @@ def _store(topic_id: str) -> RunStore:
     return RunStore(run_dir)
 
 
-class TopicSummary(BaseModel):
-    id: str
-    ready: bool
-    topic: str | None = None
-    concepts: list[str] = []
-
-
 @router.get("/{topic_id}", response_model=TopicSummary)
 def get_topic(topic_id: str) -> TopicSummary:
     store = _store(topic_id)
@@ -87,19 +88,62 @@ def get_pre_test(topic_id: str) -> PublicAssessment:
     return PublicAssessment.from_assessment(store.load("03_pre_test", Assessment))
 
 
-class AnswersIn(BaseModel):
-    learner_id: Id  # dosya adına yazılır; güvenli kimlik deseni zorunlu
-    answers: list[Answer]
+def _score_and_save(store: RunStore, kind: str, body: AnswersIn) -> AssessmentResult:
+    if not store.has("02_concept_map"):
+        raise HTTPException(409, "test henüz hazır değil")
+    try:
+        result = score(store.load(f"03_{kind}_test", Assessment), body.learner_id, body.answers)
+    except AnswerError as e:
+        raise HTTPException(422, str(e)) from e
+    prefix = "04" if kind == "pre" else "06"
+    store.save(f"{prefix}_{kind}_result_{body.learner_id}", result)
+    return result
 
 
 @router.post("/{topic_id}/pre-test/answers", status_code=204)
 def submit_pre_test(topic_id: str, body: AnswersIn) -> None:
     """Cevapları puanlayıp kaydeder. Sonuç öğrenciye gösterilmez (karar); yanıt boştur."""
+    _score_and_save(_store(topic_id), "pre", body)
+
+
+@router.get("/{topic_id}/post-test", response_model=PublicAssessment)
+def get_post_test(topic_id: str) -> PublicAssessment:
     store = _store(topic_id)
     if not store.has("02_concept_map"):
-        raise HTTPException(409, "ön test henüz hazır değil")
-    try:
-        result = score(store.load("03_pre_test", Assessment), body.learner_id, body.answers)
-    except AnswerError as e:
-        raise HTTPException(422, str(e)) from e
-    store.save(f"04_pre_result_{body.learner_id}", result)
+        raise HTTPException(409, "son test henüz hazır değil")
+    return PublicAssessment.from_assessment(store.load("03_post_test", Assessment))
+
+
+def _results(store: RunStore, learner_id: str) -> Results:
+    cmap = store.load("02_concept_map", ConceptMap)
+
+    def scores(name: str) -> dict[str, float]:
+        if not store.has(name):
+            return {}
+        return store.load(name, AssessmentResult).concept_scores
+
+    pre = scores(f"04_pre_result_{learner_id}")
+    post = scores(f"06_post_result_{learner_id}")
+    return Results(
+        topic=cmap.topic,
+        concepts=[
+            ConceptResult(concept_id=c.id, name=c.name, pre=pre.get(c.id), post=post.get(c.id))
+            for c in cmap.concepts
+        ],
+    )
+
+
+@router.post("/{topic_id}/post-test/answers", response_model=Results)
+def submit_post_test(topic_id: str, body: AnswersIn) -> Results:
+    """Son testi puanlar ve ön test ile kavram bazında karşılaştırmayı döner (sonuç ekranı)."""
+    store = _store(topic_id)
+    _score_and_save(store, "post", body)
+    return _results(store, body.learner_id)
+
+
+@router.get("/{topic_id}/results/{learner_id}", response_model=Results)
+def get_results(topic_id: str, learner_id: Id) -> Results:
+    store = _store(topic_id)
+    if not store.has("02_concept_map"):
+        raise HTTPException(409, "konu hazır değil")
+    return _results(store, learner_id)

@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "total_segments": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Total Segments"
+    },
+    "ready_segments": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Ready Segments",
+      "type": "array"
+    },
+    "finished": {
+      "title": "Finished",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "total_segments",
+    "ready_segments",
+    "finished"
+  ],
+  "title": "LessonInfo",
+  "type": "object"
+}

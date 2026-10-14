@@ -1,15 +1,43 @@
 /* Otomatik üretildi: shared/json-schema → `make schemas`. Elle düzenlemeyin. */
 
 export interface Schemas {
+  answers_in?: AnswersIn;
   assessment?: Assessment;
   assessment_result?: AssessmentResult;
   built_lesson?: BuiltLesson;
   concept_map?: ConceptMap;
+  job_event?: JobEventOut;
+  job_ref?: JobRef;
   learner_profile?: LearnerProfile;
   lesson?: Lesson;
+  lesson_info?: LessonInfo;
   lesson_plan?: LessonPlan;
+  lesson_request?: LessonRequest;
+  profile_in?: ProfileIn;
   public_assessment?: PublicAssessment;
+  results?: Results;
   source_index?: SourceIndex;
+  topic_summary?: TopicSummary;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "AnswersIn".
+ */
+export interface AnswersIn {
+  learner_id: string;
+  answers: Answer[];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Answer".
+ */
+export interface Answer {
+  question_id: string;
+  /**
+   * None: boş bırakıldı.
+   */
+  option_index: number | null;
+  response_ms: number;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
@@ -81,18 +109,6 @@ export interface AssessmentResult {
   misconceptions: {
     [k: string]: string[];
   };
-}
-/**
- * This interface was referenced by `Schemas`'s JSON-Schema
- * via the `definition` "Answer".
- */
-export interface Answer {
-  question_id: string;
-  /**
-   * None: boş bırakıldı.
-   */
-  option_index: number | null;
-  response_ms: number;
 }
 /**
  * Motorun girdisi. Her seslendirmenin sesi ve her görselin dosyası hazırdır.
@@ -306,6 +322,32 @@ export interface Prerequisite {
   concept_id: string;
 }
 /**
+ * SSE ile gelen olayın `data` alanı.
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "JobEventOut".
+ */
+export interface JobEventOut {
+  seq: number;
+  type: "status" | "progress" | "segment_ready" | "done" | "error";
+  message: string;
+  data: {
+    [k: string]: unknown;
+  };
+  at: string;
+}
+/**
+ * İş oluşturan uç noktaların cevabı (ayrıntılı durum: GET /jobs/{id}).
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "JobRef".
+ */
+export interface JobRef {
+  id: string;
+  kind: string;
+  status: "queued" | "running" | "done" | "failed";
+}
+/**
  * This interface was referenced by `Schemas`'s JSON-Schema
  * via the `definition` "LearnerProfile".
  */
@@ -343,6 +385,16 @@ export interface Lesson {
    * @minItems 1
    */
   segments: [Segment, ...Segment[]];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "LessonInfo".
+ */
+export interface LessonInfo {
+  id: string;
+  total_segments: number | null;
+  ready_segments: number[];
+  finished: boolean;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
@@ -396,6 +448,32 @@ export interface PlannedSegment {
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "LessonRequest".
+ */
+export interface LessonRequest {
+  topic_id: string;
+  learner_id: string;
+}
+/**
+ * Tanıma testinin cevapları; `learner_id` ve `language` sunucu tarafından eklenir.
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "ProfileIn".
+ */
+export interface ProfileIn {
+  nickname: string;
+  age_range: "13-17" | "18-22" | "23-30" | "31+";
+  education: "high_school" | "associate" | "bachelor" | "graduate" | "working";
+  field: string | null;
+  hobbies: string[];
+  favorite_interests: string | null;
+  learning_preference: "examples" | "visuals" | "step_by_step" | "big_picture";
+  tone: "friendly_humorous" | "friendly_serious" | "formal";
+  pace: "slow_detailed" | "medium" | "fast_summary";
+  learning_style: "from_basics" | "fast_if_known" | "key_points_only";
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
  * via the `definition` "PublicAssessment".
  */
 export interface PublicAssessment {
@@ -414,6 +492,24 @@ export interface PublicQuestion {
   stem: string;
   options: string[];
   est_seconds: number;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "Results".
+ */
+export interface Results {
+  topic: string;
+  concepts: ConceptResult[];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "ConceptResult".
+ */
+export interface ConceptResult {
+  concept_id: string;
+  name: string;
+  pre: number | null;
+  post: number | null;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
@@ -454,4 +550,14 @@ export interface Chunk {
   order: number;
   text: string;
   page: number | null;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "TopicSummary".
+ */
+export interface TopicSummary {
+  id: string;
+  ready: boolean;
+  topic: string | null;
+  concepts: string[];
 }

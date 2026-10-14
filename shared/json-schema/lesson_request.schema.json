@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "topic_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Topic Id",
+      "type": "string"
+    },
+    "learner_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Learner Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "topic_id",
+    "learner_id"
+  ],
+  "title": "LessonRequest",
+  "type": "object"
+}

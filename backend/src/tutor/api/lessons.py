@@ -1,8 +1,7 @@
-"""Ders uç noktaları: dersin JSON'u, medya dosyaları ve geliştirme için örnek ders.
+"""Ders uç noktaları: ders üretimi, segmentler, medya dosyaları.
 
-Ders üretimi (planlayıcı + segment yazıcı) Faz 2'de eklenecek. Şimdilik
-`POST /lessons/example` elle yazılmış örnek `Lesson`'ı medya aşamasından geçirir; böylece
-ders motoru gerçek akışla (iş → SSE → segmentler → ses dosyaları) geliştirilebilir."""
+`POST /lessons` gerçek akıştır (planlayıcı → segment yazıcı → medya). `POST /lessons/example`
+elle yazılmış örnek dersi yalnızca medya aşamasından geçirir; ders motorunu geliştirmek içindir."""
 
 import json
 
@@ -12,31 +11,53 @@ from fastapi.responses import FileResponse
 from tutor.config import REPO_ROOT, settings
 from tutor.jobs import Job, JobContext
 from tutor.pipeline.media import MediaBuilder
-from tutor.pipeline.runner import RunStore
-from tutor.schemas import BuiltLesson, Lesson
+from tutor.pipeline.runner import LessonInput, RunStore, prepare_lesson
+from tutor.schemas import BuiltLesson, Lesson, LessonInfo, LessonPlan, LessonRequest
 
 router = APIRouter(prefix="/lessons", tags=["lessons"])
 
 EXAMPLE_LESSON = REPO_ROOT / "shared" / "examples" / "lesson.example.json"
 
 
+@router.post("", response_model=Job, status_code=202)
+async def create_lesson(body: LessonRequest, request: Request) -> Job:
+    """Ön testi çözülmüş bir konu için öğrenciye özel ders üretir.
+
+    İlerleme: GET /jobs/{id}/events. Önce `progress` (stage=plan, total_segments),
+    ardından her segment için `segment_ready`."""
+    topic = settings.runs_dir / body.topic_id
+    if not body.topic_id.startswith("topic_") or not (topic / "02_concept_map.json").exists():
+        raise HTTPException(404, "konu bulunamadı ya da hazır değil")
+    if not (topic / f"04_pre_result_{body.learner_id}.json").exists():
+        raise HTTPException(409, "bu öğrenci için ön test sonucu yok")
+    if not (settings.runs_dir / "learners" / f"{body.learner_id}.json").exists():
+        raise HTTPException(404, "öğrenci bulunamadı")
+    inp = LessonInput(topic_id=body.topic_id, learner_id=body.learner_id)
+
+    async def run(ctx: JobContext) -> None:
+        await prepare_lesson(ctx, inp)
+
+    return request.app.state.queue.submit("lesson", run)
+
+
 @router.post("/example", response_model=Job, status_code=202)
 async def build_example_lesson(request: Request) -> Job:
-    """Örnek dersi segment segment üretir; her segment hazır olunca `segment_ready` olayı gelir."""
+    """Örnek dersi segment segment hazırlar; her segment hazır olunca `segment_ready` gelir."""
     lesson = Lesson.model_validate(json.loads(EXAMPLE_LESSON.read_text(encoding="utf-8")))
+    total = len(lesson.segments)
 
     async def run(ctx: JobContext) -> None:
         store = RunStore(ctx.run_dir)
         builder = MediaBuilder(ctx.run_dir)
+        ctx.emit("progress", "Ders planlandı", stage="plan", total_segments=total)
         built_segments = []
         for seg in lesson.segments:
-            ctx.emit("progress", f"segment {seg.order + 1} hazırlanıyor", stage="media")
             built = await builder.build_segment(seg, lesson.language)
             built_segments.append(built)
-            (ctx.run_dir / f"segment_{seg.order:02d}.json").write_text(
-                built.model_dump_json(indent=2), encoding="utf-8"
+            store.save(f"segment_{seg.order:02d}", built)
+            ctx.emit(
+                "segment_ready", "segment hazır", segment_index=seg.order, total_segments=total
             )
-            ctx.emit("segment_ready", "segment hazır", segment_index=seg.order)
         built_lesson = BuiltLesson.model_validate(
             lesson.model_copy(update={"segments": built_segments}).model_dump()
         )
@@ -50,6 +71,17 @@ def _run_dir(lesson_id: str):
     if not lesson_id.startswith("lesson_") or not run_dir.is_dir():
         raise HTTPException(404, "ders bulunamadı")
     return run_dir
+
+
+@router.get("/{lesson_id}/info", response_model=LessonInfo)
+def get_lesson_info(lesson_id: str) -> LessonInfo:
+    """Sayfa yenilenince durumu toparlamak için: kaç segment var, hangileri hazır."""
+    store = RunStore(_run_dir(lesson_id))
+    total = len(store.load("05_plan", LessonPlan).segments) if store.has("05_plan") else None
+    ready = sorted(int(p.stem.split("_")[1]) for p in store.dir.glob("segment_[0-9][0-9].json"))
+    return LessonInfo(
+        id=lesson_id, total_segments=total, ready_segments=ready, finished=store.has("built_lesson")
+    )
 
 
 @router.get("/{lesson_id}/segments/{index}")

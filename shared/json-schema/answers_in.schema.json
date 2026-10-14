@@ -1,0 +1,65 @@
+{
+  "$defs": {
+    "Answer": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Question Id",
+          "type": "string"
+        },
+        "option_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None: boş bırakıldı.",
+          "title": "Option Index"
+        },
+        "response_ms": {
+          "minimum": 0,
+          "title": "Response Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "question_id",
+        "option_index",
+        "response_ms"
+      ],
+      "title": "Answer",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "learner_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Learner Id",
+      "type": "string"
+    },
+    "answers": {
+      "items": {
+        "$ref": "#/$defs/Answer"
+      },
+      "title": "Answers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "learner_id",
+    "answers"
+  ],
+  "title": "AnswersIn",
+  "type": "object"
+}

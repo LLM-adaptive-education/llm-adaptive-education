@@ -1,0 +1,115 @@
+{
+  "additionalProperties": false,
+  "description": "Tanıma testinin cevapları; `learner_id` ve `language` sunucu tarafından eklenir.",
+  "properties": {
+    "nickname": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Nickname",
+      "type": "string"
+    },
+    "age_range": {
+      "enum": [
+        "13-17",
+        "18-22",
+        "23-30",
+        "31+"
+      ],
+      "title": "Age Range",
+      "type": "string"
+    },
+    "education": {
+      "enum": [
+        "high_school",
+        "associate",
+        "bachelor",
+        "graduate",
+        "working"
+      ],
+      "title": "Education",
+      "type": "string"
+    },
+    "field": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Field"
+    },
+    "hobbies": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Hobbies",
+      "type": "array"
+    },
+    "favorite_interests": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Favorite Interests"
+    },
+    "learning_preference": {
+      "enum": [
+        "examples",
+        "visuals",
+        "step_by_step",
+        "big_picture"
+      ],
+      "title": "Learning Preference",
+      "type": "string"
+    },
+    "tone": {
+      "enum": [
+        "friendly_humorous",
+        "friendly_serious",
+        "formal"
+      ],
+      "title": "Tone",
+      "type": "string"
+    },
+    "pace": {
+      "enum": [
+        "slow_detailed",
+        "medium",
+        "fast_summary"
+      ],
+      "title": "Pace",
+      "type": "string"
+    },
+    "learning_style": {
+      "enum": [
+        "from_basics",
+        "fast_if_known",
+        "key_points_only"
+      ],
+      "title": "Learning Style",
+      "type": "string"
+    }
+  },
+  "required": [
+    "nickname",
+    "age_range",
+    "education",
+    "field",
+    "hobbies",
+    "favorite_interests",
+    "learning_preference",
+    "tone",
+    "pace",
+    "learning_style"
+  ],
+  "title": "ProfileIn",
+  "type": "object"
+}

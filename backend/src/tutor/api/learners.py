@@ -5,19 +5,9 @@ Veritabanı henüz yok; profiller `runs/learners/<id>.json` dosyalarında tutulu
 import uuid
 
 from fastapi import APIRouter, HTTPException
-from pydantic import Field
 
 from tutor.config import settings
-from tutor.schemas import LearnerProfile
-from tutor.schemas.common import Strict
-from tutor.schemas.profile import (
-    AgeRange,
-    Education,
-    LearningPreference,
-    LearningStyle,
-    Pace,
-    Tone,
-)
+from tutor.schemas import LearnerProfile, ProfileIn
 
 router = APIRouter(prefix="/learners", tags=["learners"])
 
@@ -26,21 +16,6 @@ def _path(learner_id: str):
     d = settings.runs_dir / "learners"
     d.mkdir(parents=True, exist_ok=True)
     return d / f"{learner_id}.json"
-
-
-class ProfileIn(Strict):
-    """Tanıma testinin cevapları; `learner_id` ve `language` sunucu tarafından eklenir."""
-
-    nickname: str = Field(min_length=1, max_length=40)
-    age_range: AgeRange
-    education: Education
-    field: str | None = None
-    hobbies: list[str] = Field(default_factory=list)
-    favorite_interests: str | None = None
-    learning_preference: LearningPreference
-    tone: Tone
-    pace: Pace
-    learning_style: LearningStyle
 
 
 @router.post("", response_model=LearnerProfile, status_code=201)

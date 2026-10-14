@@ -3,6 +3,17 @@
 Değişiklik sonrası `make schemas` çalıştırılır: JSON Schema ve TypeScript tipleri buradan üretilir.
 """
 
+from .api import (
+    AnswersIn,
+    ConceptResult,
+    JobEventOut,
+    JobRef,
+    LessonInfo,
+    LessonRequest,
+    ProfileIn,
+    Results,
+    TopicSummary,
+)
 from .assessment import (
     Answer,
     Assessment,
@@ -43,10 +54,28 @@ EXPORTED = {
     "lesson_plan": LessonPlan,
     "lesson": Lesson,
     "built_lesson": BuiltLesson,
+    # API giriş/çıkış modelleri
+    "profile_in": ProfileIn,
+    "answers_in": AnswersIn,
+    "lesson_request": LessonRequest,
+    "topic_summary": TopicSummary,
+    "results": Results,
+    "lesson_info": LessonInfo,
+    "job_ref": JobRef,
+    "job_event": JobEventOut,
 }
 
 __all__ = [
     "EXPORTED",
+    "AnswersIn",
+    "ConceptResult",
+    "JobEventOut",
+    "JobRef",
+    "LessonInfo",
+    "LessonRequest",
+    "ProfileIn",
+    "Results",
+    "TopicSummary",
     "Answer",
     "Assessment",
     "AssessmentResult",

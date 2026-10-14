@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "description": "İş oluşturan uç noktaların cevabı (ayrıntılı durum: GET /jobs/{id}).",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "title": "Kind",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "done",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "status"
+  ],
+  "title": "JobRef",
+  "type": "object"
+}
