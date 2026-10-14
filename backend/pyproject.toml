@@ -12,6 +12,7 @@ dependencies = [
     "openai>=3.31.0",
     "pydantic>=2.14.1",
     "pydantic-settings>=2.16.0",
+    "pypdf>=6.20.1",
     "uvicorn[standard]>=0.54.0",
 ]
 
