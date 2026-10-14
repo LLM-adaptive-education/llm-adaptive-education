@@ -28,11 +28,11 @@ test:
 	cd backend && uv run pytest -q
 
 lint:
-	cd backend && uv run ruff check src tests && uv run ruff format --check src tests
+	cd backend && uv run ruff check src tests scripts && uv run ruff format --check src tests scripts
 	cd frontend && npm run typecheck
 
 format:
-	cd backend && uv run ruff format src tests
+	cd backend && uv run ruff format src tests scripts
 
 dev-backend:
 	cd backend && uv run uvicorn tutor.api.main:app --reload --port 8000

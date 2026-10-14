@@ -1,0 +1,35 @@
+"""LLM sağlayıcı katmanı. Pipeline LLM'e yalnızca bu paket üzerinden gider."""
+
+from tutor.config import settings
+
+from .base import LLMClient, LLMError, LLMResult, LLMUsage
+from .mock_client import MockLLMClient, fake_instance
+
+PROVIDERS = ("openai", "gemini", "mock")
+
+
+def get_llm_client(provider: str) -> LLMClient:
+    """Sağlayıcı istemcisini döndürür. Anahtar tanımlı değilse mock istemci döner."""
+    if provider == "openai" and settings.openai_api_key:
+        from .openai_client import OpenAIClient
+
+        return OpenAIClient(settings.openai_api_key)
+    if provider == "gemini" and settings.gemini_api_key:
+        from .gemini_client import GeminiClient
+
+        return GeminiClient(settings.gemini_api_key)
+    if provider not in PROVIDERS:
+        raise ValueError(f"bilinmeyen LLM sağlayıcısı: {provider}")
+    return MockLLMClient()
+
+
+__all__ = [
+    "PROVIDERS",
+    "LLMClient",
+    "LLMError",
+    "LLMResult",
+    "LLMUsage",
+    "MockLLMClient",
+    "fake_instance",
+    "get_llm_client",
+]

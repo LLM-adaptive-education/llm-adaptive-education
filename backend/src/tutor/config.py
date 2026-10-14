@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     gemini_api_key: str = ""
 
+    # Varsayılan modeller. Hangi prompt'un hangi modeli kullanacağı ileride ayrı bir
+    # yapılandırmayla belirlenecek; şimdilik deneme script'leri bunları kullanır.
+    openai_default_model: str = "gpt-5-mini"
+    gemini_default_model: str = "gemini-2.5-flash"
+
     # Konuşma hızı: seslendirme süresini kelime sayısından hesaplamak için.
     # Seçilen TTS sağlayıcısına göre ölçülüp güncellenecek (bkz. docs/tts_arastirmasi.md).
     words_per_second: float = 2.5
