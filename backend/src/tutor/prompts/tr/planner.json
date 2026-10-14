@@ -1,0 +1,7 @@
+{
+  "goal": {
+    "recap": "{name} kavramını kısaca hatırlatmak.",
+    "standard": "{name} kavramını açıklamak: {definition}",
+    "detailed": "{name} kavramını sıfırdan, adım adım ve çözümlü bir örnekle açıklamak: {definition}"
+  }
+}
