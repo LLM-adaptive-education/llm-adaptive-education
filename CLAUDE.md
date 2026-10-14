@@ -26,7 +26,8 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 
 - `backend/src/tutor/` — Python paketi
     - `schemas/` sözleşme şemaları · `providers/` LLM, TTS ve görsel istemcileri · `prompts/<dil>/` prompt şablonları
-    - `pipeline/` aşamalar: `ingest → concepts → planner (kod) → writer → media` · `api/` FastAPI · `config.py` ayarlar
+    - `pipeline/` aşamalar: `ingest → concepts → planner (kod) → writer → media` · `jobs/` iş kuyruğu ve ilerleme olayları
+    - `api/` FastAPI (`/jobs/{id}/events` SSE akışı) · `config.py` ayarlar
 - `frontend/` — Vite + React + TypeScript: `TestRunner`, `LessonPlayer`, `Avatar`
 - `shared/json-schema/` (üretilir) · `shared/examples/` (elle yazılmış örnekler)
 - `runs/` — pipeline ara çıktıları, git'e girmez
@@ -44,9 +45,10 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
     - Sadece `providers/` üzerinden yapılır. Her çağrı yapılandırılmış çıktı (JSON Schema) kullanır ve sonuç Pydantic ile doğrulanır.
     - Kodun zaten bildiği alanları (id'ler, sıralar, süreler, dosya yolları) LLM'e ürettirme; kod doldurur.
 6. **Prompt'lar koda gömülmez:** `backend/src/tutor/prompts/<dil>/` altında dosya olarak durur. Kullanıcıya görünen metinler de koda gömülmez; frontend'de `i18n/` kullanılır. Kodda Türkçeye özel varsayım yapma, dil `language` alanından gelir.
-7. **Anahtarsız çalışma:**
+7. **Anahtarsız çalışma ve testler:**
     - Her sağlayıcı istemcisinin bir mock modu vardır. Anahtar yoksa sistem mock'la uçtan uca çalışabilmelidir.
-    - Testler gerçek API çağırmaz.
+    - Testler gerçek API çağırmaz. Her testin 30 sn zaman sınırı var (`pytest-timeout`).
+    - Arka plan işi başlatan uç noktalar `async def` olmalı; kuyruk çalışan bir event loop ister.
     - API anahtarları yalnızca `.env` dosyasında durur ve asla commit edilmez.
 8. **Görseller:** LLM sadece JSON'a `image_prompt` yazar. Görseli `media` aşaması `ImageClient` ile üretir, `runs/<id>/assets/` altına kaydeder ve yolunu `src` alanına yazar.
 9. **Ders formatı:**
@@ -59,5 +61,11 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 
 Faz 0 (12–25 Ekim) sürüyor.
 
-- **Bitti:** repo iskeleti, şemalar, örnekler, tip üretimi.
-- **Sıradakiler:** sağlayıcı katmanı ve OpenAI/Gemini yapılandırılmış çıktı testi, iş kuyruğu ve SSE, pedagoji kuralları taslağı, TTS denemesi.
+- **Bitti:**
+    - repo iskeleti, şemalar, örnekler, tip üretimi
+    - LLM sağlayıcı katmanı (OpenAI, Gemini, mock)
+    - süreç içi iş kuyruğu ve SSE
+- **Sıradakiler:**
+    - API anahtarları gelince `backend/scripts/probe_structured_output.py` denemesi
+    - pedagoji kuralları taslağı
+    - TTS denemesi

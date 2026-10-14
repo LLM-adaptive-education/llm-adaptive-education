@@ -3,8 +3,13 @@
 from fastapi import FastAPI
 
 from tutor.config import settings
+from tutor.jobs import InProcessJobQueue
+
+from . import jobs
 
 app = FastAPI(title="Proje A — Kişiselleştirilmiş Ders API")
+app.state.queue = InProcessJobQueue()
+app.include_router(jobs.router)
 
 
 @app.get("/health")
