@@ -1,9 +1,9 @@
 """Planlayıcı (tamamen kod, LLM yok): ön test sonucu + kavram haritası + profil → `LessonPlan`.
 
-Uyguladığı kurallar (docs/pedagoji_kurallari.md):
+Dersin kısıtlarını üretir; anlatım tasarımı (slaytlar, örnekler, ilgi alanı temaları) ders
+mimarının (Agent 2) işidir (Mimari kararlar 4). Uyguladığı kurallar (docs/pedagoji_kurallari.md):
 - P10: segment sırası ön koşul sırasına uyar.
 - P11: derinlik ön test sonucuna göre seçilir.
-- P12: ilgi alanı temaları segmentlere dağıtılır; aynı tema art arda gelmez.
 - P13: ön testte görülen yanılgılar ilgili segmente yazılır.
 """
 
@@ -66,16 +66,6 @@ def target_seconds(depth: str, profile: LearnerProfile) -> int:
     return int(min(600, max(10, round(seconds / 5) * 5)))
 
 
-def interest_themes(profile: LearnerProfile) -> list[str]:
-    seen, themes = set(), []
-    for h in profile.hobbies:
-        key = h.strip().lower()
-        if key and key not in seen:
-            seen.add(key)
-            themes.append(h.strip())
-    return themes
-
-
 def plan_lesson(
     *,
     lesson_id: str,
@@ -86,22 +76,11 @@ def plan_lesson(
 ) -> LessonPlan:
     texts = json.loads((PROMPTS_DIR / profile.language / "planner.json").read_text("utf-8"))
     concepts = {c.id: c for c in cmap.concepts}
-    themes = interest_themes(profile)
     segments: list[PlannedSegment] = []
-    last_theme: str | None = None
-    theme_i = 0
     for d in decide_depths(cmap, result, profile):
         if d.depth is None:
             continue
         c = concepts[d.concept_id]
-        theme = None
-        if themes and d.depth != "recap":  # P12; kısa hatırlatmada örnek yok
-            theme = themes[theme_i % len(themes)]
-            if theme == last_theme and len(themes) > 1:
-                theme_i += 1
-                theme = themes[theme_i % len(themes)]
-            theme_i += 1
-            last_theme = theme
         segments.append(
             PlannedSegment(
                 segment_id=f"seg_{len(segments):02d}",
@@ -110,7 +89,6 @@ def plan_lesson(
                 depth=d.depth,
                 target_duration_sec=target_seconds(d.depth, profile),
                 goal=texts["goal"][d.depth].format(name=c.name, definition=c.definition),
-                interest_theme=theme,
                 target_misconceptions=result.misconceptions.get(c.id, []),  # P13
             )
         )

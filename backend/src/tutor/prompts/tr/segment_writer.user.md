@@ -1,4 +1,4 @@
-## Ders özeti
+## Dersin akışı
 
 $brief
 
@@ -8,6 +8,6 @@ $segment
 
 Kaynak kuralı: $source_rule
 
-## İlgili kaynak parçaları
+## Konu bilgisi
 
-$chunks
+$knowledge

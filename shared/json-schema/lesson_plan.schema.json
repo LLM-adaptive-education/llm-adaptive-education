@@ -57,22 +57,9 @@
           "type": "integer"
         },
         "goal": {
-          "description": "Bu segmentin öğrenme hedefi; yazıcı yalnızca bunu anlatır.",
+          "description": "Bu segmentin öğrenme hedefi; segment yalnızca bunu anlatır.",
           "title": "Goal",
           "type": "string"
-        },
-        "interest_theme": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Örnek için önerilen ilgi alanı teması; uymuyorsa kullanılmaz.",
-          "title": "Interest Theme"
         },
         "target_misconceptions": {
           "description": "Ön testte görülen, bu segmentin hedeflemesi gereken yanılgılar.",
@@ -90,7 +77,6 @@
         "depth",
         "target_duration_sec",
         "goal",
-        "interest_theme",
         "target_misconceptions"
       ],
       "title": "PlannedSegment",

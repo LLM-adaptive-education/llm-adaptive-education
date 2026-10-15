@@ -8,12 +8,12 @@ from tutor.config import settings
 from tutor.jobs import InProcessJobQueue
 from tutor.pipeline import mocks
 from tutor.pipeline.assessment import AnswerError, score
-from tutor.pipeline.concepts import format_chunks, slug, to_package
-from tutor.pipeline.concepts.models import ConceptsAndTestsOut
 from tutor.pipeline.llm_step import StageError, generate_validated
+from tutor.pipeline.topic import format_chunks, render_markdown, slug, to_package
+from tutor.pipeline.topic.models import TopicPackageOut
 from tutor.prompts import load_prompt
 from tutor.providers.llm import MockLLMClient
-from tutor.schemas import Answer, Assessment, SourceIndex
+from tutor.schemas import Answer, Assessment, SourceIndex, TopicKnowledge
 
 
 @pytest.fixture(autouse=True)
@@ -29,8 +29,8 @@ def index(example) -> SourceIndex:
     return SourceIndex.model_validate(example("source_index"))
 
 
-def mock_output(index: SourceIndex) -> ConceptsAndTestsOut:
-    return mocks.concepts_and_tests("", format_chunks(index))
+def mock_output(index: SourceIndex) -> TopicPackageOut:
+    return mocks.topic_package("", format_chunks(index))
 
 
 def test_slug_handles_turkish():
@@ -43,6 +43,42 @@ def test_mock_output_converts_to_valid_package(index):
     assert pkg.pre_test.kind == "pre" and pkg.pre_test.total_seconds <= 300
     assert pkg.concept_map.prerequisites  # mock zincir kurar
     assert all(r.chunk_id for c in pkg.concept_map.concepts for r in c.source_refs)
+    # Konu bilgisi: her kavramın kimliğiyle bir bölümü var (P8)
+    ids = [c.id for c in pkg.concept_map.concepts]
+    assert [s.concept_id for s in pkg.knowledge.sections] == ids
+    md = render_markdown(pkg.knowledge, index.sources)
+    for c in pkg.concept_map.concepts:
+        assert f"## {c.id} — {c.name}" in md
+    assert "Sık yanılgılar" in md and "[ch_01]" in md and "Kaynak listesi" in md
+
+
+def test_knowledge_md_example(example):
+    knowledge = TopicKnowledge.model_validate(example("topic_knowledge"))
+    md = render_markdown(knowledge)
+    assert md.startswith("# Fotosentez\n\n## Genel bakış")
+    assert "`sogurma-yansitma-karisikligi`: Yaprağın yeşil ışığı" in md
+    assert "- **Kaynaktaki örnekler:**\n    - —" in md  # boş örnek listesi
+    multi = knowledge.model_copy(deep=True)
+    multi.sections[0].explanation = "Birinci satır.\nİkinci satır."
+    assert "- **Açıklama:** Birinci satır. İkinci satır.\n" in render_markdown(multi)
+
+
+def test_section_fields_are_required(index):
+    out = mock_output(index)
+    out.concepts[0].explanation = " "
+    with pytest.raises(ValueError, match="P9"):
+        to_package(out, index, "t")
+    out = mock_output(index)
+    out.concepts[1].misconceptions = []
+    with pytest.raises(ValueError, match="P9"):
+        to_package(out, index, "t")
+
+
+def test_option_misconception_must_be_listed_in_knowledge(index):
+    out = mock_output(index)
+    out.pre_test[0].options[1].misconception = "uydurma etiket"
+    with pytest.raises(ValueError, match="P4.*uydurma_etiket"):
+        to_package(out, index, "t")
 
 
 def test_unknown_chunk_id_is_rejected(index):
@@ -78,12 +114,12 @@ async def test_generate_validated_retries_with_error_feedback(index):
             out.concepts[0].chunk_ids = ["ch_999"]  # ilk deneme hatalı
         return out
 
-    client = MockLLMClient({ConceptsAndTestsOut: responder})
+    client = MockLLMClient({TopicPackageOut: responder})
     pkg = await generate_validated(
         role="strong",
-        prompt=load_prompt("concepts_and_tests"),
+        prompt=load_prompt("topic_package"),
         variables={"topic": index.topic, "source_rule": "x", "chunks": format_chunks(index)},
-        output_type=ConceptsAndTestsOut,
+        output_type=TopicPackageOut,
         build=lambda out: to_package(out, index, "t"),
         client=client,
     )
@@ -100,11 +136,11 @@ async def test_generate_validated_gives_up(index):
     with pytest.raises(StageError, match="3 denemede"):
         await generate_validated(
             role="strong",
-            prompt=load_prompt("concepts_and_tests"),
+            prompt=load_prompt("topic_package"),
             variables={"topic": "t", "source_rule": "x", "chunks": ""},
-            output_type=ConceptsAndTestsOut,
+            output_type=TopicPackageOut,
             build=lambda out: to_package(out, index, "t"),
-            client=MockLLMClient({ConceptsAndTestsOut: responder}),
+            client=MockLLMClient({TopicPackageOut: responder}),
         )
 
 
@@ -154,7 +190,9 @@ async def test_create_topic_end_to_end_with_mock(client, tmp_path):
     saved = json.loads((tmp_path / job["id"] / "04_pre_result_lr_x.json").read_text())
     assert set(saved["concept_scores"].values()) == {1.0}
     timings = json.loads((tmp_path / job["id"] / "timings.json").read_text())
-    assert {"ingest", "concepts_and_tests"} <= timings.keys()
+    assert {"ingest", "topic"} <= timings.keys()
+    md = (tmp_path / job["id"] / "konu_bilgisi.md").read_text()
+    assert md.startswith("# Fotosentez") and "## c_" in md
 
 
 async def test_topic_errors(client):

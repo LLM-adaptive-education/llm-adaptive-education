@@ -1,4 +1,7 @@
-"""Konu hazırlığı: kavram haritası + ön test + son test (tek LLM çağrısı, güçlü model)."""
+"""Agent 1, konu paketi: konu bilgisi (`konu_bilgisi.md`) + kavram haritası + ön test + son test.
+
+Dördü tek LLM çağrısında (güçlü model) birlikte üretilir (Mimari kararlar 3). Kod kimlikleri
+üretir, md'yi yapılandırılmış çıktıdan yazar ve kuralları denetler (P2, P4, P6, P8, P9)."""
 
 import re
 import unicodedata
@@ -9,15 +12,20 @@ from tutor.schemas import (
     Assessment,
     Concept,
     ConceptMap,
+    GlossaryTerm,
+    KnowledgeSection,
+    MisconceptionNote,
     Option,
     Prerequisite,
     Question,
     SourceIndex,
     SourceRef,
+    TopicKnowledge,
 )
 
 from ..llm_step import StageError, generate_validated
-from .models import ConceptsAndTestsOut, QuestionOut
+from .markdown import concept_markdown, render_markdown
+from .models import ConceptOut, QuestionOut, TopicPackageOut
 
 MAX_SOURCE_CHARS = 200_000
 """Bundan büyük kaynaklar için parça parça çıkarma (map-reduce) gerekir; henüz yok."""
@@ -25,6 +33,7 @@ MAX_SOURCE_CHARS = 200_000
 
 @dataclass
 class TopicPackage:
+    knowledge: TopicKnowledge
     concept_map: ConceptMap
     pre_test: Assessment
     post_test: Assessment
@@ -36,7 +45,7 @@ async def build_topic_package(index: SourceIndex, topic_id: str) -> TopicPackage
         raise StageError(
             f"kaynak çok büyük ({len(text)} karakter); şimdilik en fazla {MAX_SOURCE_CHARS}"
         )
-    prompt = load_prompt("concepts_and_tests", index.language)
+    prompt = load_prompt("topic_package", index.language)
     rule = (
         "Sadece verilen kaynaklar kullanılacak; dış bilgi kullanma."
         if index.strict_sources
@@ -46,7 +55,7 @@ async def build_topic_package(index: SourceIndex, topic_id: str) -> TopicPackage
         role="strong",
         prompt=prompt,
         variables={"topic": index.topic, "source_rule": rule, "chunks": text},
-        output_type=ConceptsAndTestsOut,
+        output_type=TopicPackageOut,
         build=lambda out: to_package(out, index, topic_id),
     )
 
@@ -59,11 +68,13 @@ def format_chunks(index: SourceIndex) -> str:
     return "\n\n".join(lines)
 
 
-def to_package(out: ConceptsAndTestsOut, index: SourceIndex, topic_id: str) -> TopicPackage:
+def to_package(out: TopicPackageOut, index: SourceIndex, topic_id: str) -> TopicPackage:
     """LLM çıktısını sözleşme şemalarına çevirir; kuralları denetler (ihlalde ValueError)."""
     chunk_ids = {c.id for c in index.chunks}
     ids: dict[str, str] = {}
     concepts = []
+    sections = []
+    misconceptions: dict[str, set[str]] = {}
     for c in out.concepts:
         cid = _unique(f"c_{slug(c.key or c.name)}", ids.values())
         ids[c.key] = cid
@@ -84,6 +95,9 @@ def to_package(out: ConceptsAndTestsOut, index: SourceIndex, topic_id: str) -> T
                 source_refs=refs,
             )
         )
+        section = _section(c, cid, refs)
+        sections.append(section)
+        misconceptions[cid] = {m.label for m in section.misconceptions}
     prerequisites = [
         Prerequisite(
             prerequisite_id=_key(ids, p.prerequisite_key), concept_id=_key(ids, p.concept_key)
@@ -100,11 +114,59 @@ def to_package(out: ConceptsAndTestsOut, index: SourceIndex, topic_id: str) -> T
         missing = [c.id for c in concepts if c.id not in measured]
         if missing:
             raise ValueError(f"P2: {name} şu kavramları ölçmüyor: {missing}")
+        for q in test.questions:
+            allowed = set().union(*(misconceptions[cid] for cid in q.concept_ids))
+            for o in q.options:
+                if o.misconception and o.misconception not in allowed:
+                    raise ValueError(
+                        f"P4: {name}, '{q.stem}': yanılgı etiketi '{o.misconception}' sorunun "
+                        f"kavramlarının sık yanılgılarında yok; şu etiketlerden birini kullan: "
+                        f"{sorted(allowed)}"
+                    )
     pre_stems = {q.stem.strip().lower() for q in pre.questions}
     repeated = [q.stem for q in post.questions if q.stem.strip().lower() in pre_stems]
     if repeated:
         raise ValueError(f"P6: son test ön testteki soruları tekrar ediyor: {repeated}")
-    return TopicPackage(cmap, pre, post)
+    knowledge = TopicKnowledge(
+        topic=index.topic,
+        language=index.language,
+        strict_sources=index.strict_sources,
+        overview=out.overview,
+        sections=sections,
+        terms=[GlossaryTerm(term=t.term, definition=t.definition) for t in out.terms],
+    )
+    return TopicPackage(knowledge, cmap, pre, post)
+
+
+def _section(c: ConceptOut, cid: str, refs: list[SourceRef]) -> KnowledgeSection:
+    """P8/P9: her kavramın md'de eksiksiz bir bölümü olur."""
+    missing = [
+        label
+        for label, value in (
+            ("explanation", c.explanation.strip()),
+            ("key_points", c.key_points),
+            ("misconceptions", c.misconceptions),
+        )
+        if not value
+    ]
+    if missing:
+        raise ValueError(f"P9: kavram '{c.key}' bölümünde boş alanlar: {missing}")
+    notes: dict[str, MisconceptionNote] = {}
+    for m in c.misconceptions:
+        label = slug(m.label) or slug(m.description)
+        if not label:
+            raise ValueError(f"P4: kavram '{c.key}': yanılgı etiketi boş")
+        notes.setdefault(label, MisconceptionNote(label=label, description=m.description))
+    return KnowledgeSection(
+        concept_id=cid,
+        name=c.name,
+        definition=c.definition,
+        explanation=c.explanation,
+        key_points=[p for p in c.key_points if p.strip()],
+        examples=[e for e in c.examples if e.strip()],
+        misconceptions=list(notes.values()),
+        source_refs=refs,
+    )
 
 
 def _assessment(
@@ -154,4 +216,12 @@ def _unique(base: str, taken) -> str:
     return cand
 
 
-__all__ = ["TopicPackage", "build_topic_package", "to_package", "format_chunks", "slug"]
+__all__ = [
+    "TopicPackage",
+    "build_topic_package",
+    "concept_markdown",
+    "format_chunks",
+    "render_markdown",
+    "slug",
+    "to_package",
+]

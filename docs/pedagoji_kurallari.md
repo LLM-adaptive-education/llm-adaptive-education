@@ -15,7 +15,7 @@ Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kayna
 | P1 | Ön test en fazla 5 dakikada çözülebilir. Soru başına tahmini süre verilir, toplamı kodla kontrol edilir. | kod |
 | P2 | Her soru bir ya da birkaç kavrama bağlıdır. Kavram haritasındaki her kavram ön testte en az bir soruyla ölçülür. | kod |
 | P3 | Her sorunun tam bir doğru şıkkı vardır. Şıklar birbirini tekrar etmez. | kod |
-| P4 | Yanlış şıklar rastgele değil, o kavramdaki gerçek yanılgıları temsil eder ve kısa bir yanılgı etiketi taşır (`misconception`). | prompt (etiketin varlığı: kod) |
+| P4 | Yanlış şıklar rastgele değil, o kavramdaki gerçek yanılgıları temsil eder ve kısa bir yanılgı etiketi taşır (`misconception`). Etiket, `konu_bilgisi.md`'de o kavramın "sık yanılgılar" listesindeki etiketlerden biridir. | prompt (etiketin listede olması: kod) |
 | P5 | Sorular tahminle ya da sorunun kendisinden çıkarılabilecek ipuçlarıyla doğru cevaplanamaz. En uzun ya da en ayrıntılı şık sistematik olarak doğru şık olmaz. | prompt |
 | P6 | Son test ön testle aynı kavramları ölçer ama aynı soruları içermez (paralel form). | prompt (kavram kapsamı: kod) |
 | P7 | Sorular kaynakla tutarlıdır; doğru şık kaynağa dayanır. | ucuz modelle kontrol |
@@ -24,8 +24,8 @@ Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kayna
 
 | Kimlik | Kural | Zorlama |
 | --- | --- | --- |
-| P8 | `konu_bilgisi.md` kavram kavram bölümlenir; kavram haritasındaki her kavramın, kimliğiyle başlayan bir bölümü vardır (`## c_klorofil — Klorofil`). | kod |
-| P9 | Her kavram bölümü şunları içerir: tanım, açıklama, önemli noktalar, kaynaktaki örnekler, sık yanılgılar, kaynak etiketleri. Ders hazırlayan agent'lar ham kaynağı görmeyeceği için gereken her bilgi bu dosyada olmalıdır. | prompt (bölüm başlıklarının varlığı: kod) |
+| P8 | `konu_bilgisi.md` kavram kavram bölümlenir; kavram haritasındaki her kavramın, kimliğiyle başlayan bir bölümü vardır (`## c_klorofil — Klorofil`). | kod (md'yi kod yazar) |
+| P9 | Her kavram bölümü şunları içerir: tanım, açıklama, önemli noktalar, kaynaktaki örnekler, sık yanılgılar, kaynak etiketleri. Ders hazırlayan agent'lar ham kaynağı görmeyeceği için gereken her bilgi bu dosyada olmalıdır. | prompt (açıklama, önemli noktalar ve sık yanılgıların dolu olması: kod) |
 
 ## Ders planı (planlayıcı, kod)
 
@@ -33,7 +33,6 @@ Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kayna
 | --- | --- | --- |
 | P10 | Bilinmeyen bir kavramın ön koşulu da bilinmiyorsa, önce ön koşulu anlatılır. Segment sırası ön koşul sırasına uyar. | kod |
 | P11 | Derinlik ön test sonucuna göre seçilir: bilinen kavram → `recap` ya da plana hiç girmez; kısmen bilinen → `standard`; bilinmeyen → `detailed`. | kod |
-
 | P13 | Ön testte görülen yanılgılar, ilgili segmentin `target_misconceptions` alanına yazılır. | kod |
 
 ## Ders senaryosu (Agent 2)

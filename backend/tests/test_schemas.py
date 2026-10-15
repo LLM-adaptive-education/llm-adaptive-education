@@ -13,16 +13,20 @@ from tutor.schemas import (
     LearnerProfile,
     Lesson,
     LessonPlan,
+    LessonStoryboard,
     SourceIndex,
+    TopicKnowledge,
 )
 
 EXAMPLE_MODELS = {
     "source_index": SourceIndex,
+    "topic_knowledge": TopicKnowledge,
     "concept_map": ConceptMap,
     "learner_profile": LearnerProfile,
     "assessment_pre": Assessment,
     "assessment_post": Assessment,
     "lesson_plan": LessonPlan,
+    "lesson_storyboard": LessonStoryboard,
     "lesson": Lesson,
     "built_lesson": BuiltLesson,
 }
@@ -45,6 +49,17 @@ def test_examples_are_consistent(example):
     assert [s.concept_id for s in plan.segments] == [s.concept_id for s in lesson.segments]
     assert [s.depth for s in plan.segments] == [s.depth for s in lesson.segments]
     assert {s.concept_id for s in lesson.segments} <= concept_ids
+    knowledge = TopicKnowledge.model_validate(example("topic_knowledge"))
+    assert [s.concept_id for s in knowledge.sections] == [c.id for c in cmap.concepts]  # P8
+    labels = {m.label for s in knowledge.sections for m in s.misconceptions}
+    for name in ("assessment_pre", "assessment_post"):
+        a = Assessment.model_validate(example(name))
+        assert {o.misconception for q in a.questions for o in q.options} - {None} <= labels
+    board = LessonStoryboard.model_validate(example("lesson_storyboard"))
+    for planned, seg, written in zip(plan.segments, board.segments, lesson.segments, strict=True):
+        assert seg.segment_id == planned.segment_id == written.segment_id
+        assert [sl.kind for sl in seg.slides] == [sc.kind for sc in written.scenes]  # P20
+        assert seg.interest_theme == written.interest_theme_used
 
 
 def test_example_durations_match_word_count(example):

@@ -1,0 +1,34 @@
+{
+  "lesson_id": "ls_demo",
+  "language": "tr",
+  "segments": [
+    {
+      "segment_id": "seg_00",
+      "concept_id": "c_fotosentez",
+      "interest_theme": null,
+      "intro": "Fotosentezi tek cümleyle hatırlat.",
+      "transition": "Bu enerjiyi yakalayan pigmente geç.",
+      "slides": [
+        { "kind": "concept", "purpose": "Fotosentezin tanımını hatırlatmak.",
+          "key_points": ["Işık enerjisi", "Glikoz ve oksijen"], "example": null,
+          "visual_idea": null, "est_seconds": 10 }
+      ]
+    },
+    {
+      "segment_id": "seg_01",
+      "concept_id": "c_klorofil",
+      "interest_theme": "futbol",
+      "intro": "Yaprakların neden yeşil olduğunu sorarak başla.",
+      "transition": null,
+      "slides": [
+        { "kind": "concept", "purpose": "Klorofilin hangi ışığı soğurup hangisini yansıttığını göstermek.",
+          "key_points": ["Kırmızı ve mavi soğurulur", "Yeşil yansıtılır"], "example": null,
+          "visual_idea": "Yaprağa düşen ışık ve yansıyan yeşil ışık", "est_seconds": 22 },
+        { "kind": "worked_example", "purpose": "Yeşil formalı futbolcu benzetmesiyle yanılgıyı düzeltmek.",
+          "key_points": ["Görünen renk = yansıyan ışık", "Soğurma-yansıtma karışıklığı"],
+          "example": "Yeşil forma yeşil ışığı yansıttığı için yeşil görünür.",
+          "visual_idea": null, "est_seconds": 23 }
+      ]
+    }
+  ]
+}

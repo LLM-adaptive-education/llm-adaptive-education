@@ -1,6 +1,7 @@
-"""Planlayıcının (kod) çıktısı: ders özeti `LessonPlan`.
+"""Planlayıcının (kod) çıktısı: dersin kısıtları `LessonPlan`.
 
-Bütün segment yazıcı çağrılarına aynen verilir."""
+Neyin, hangi sırayla, hangi derinlikte ve ne kadar sürede anlatılacağını söyler. Ders mimarı
+(Agent 2) bu kısıtlar içinde senaryoyu yazar; ilgi alanı temalarını da o seçer."""
 
 from typing import Literal
 
@@ -25,10 +26,7 @@ class PlannedSegment(Strict):
     order: int = Field(ge=0)
     depth: Depth
     target_duration_sec: int = Field(ge=10, le=600)
-    goal: str = Field(description="Bu segmentin öğrenme hedefi; yazıcı yalnızca bunu anlatır.")
-    interest_theme: str | None = Field(
-        default=None, description="Örnek için önerilen ilgi alanı teması; uymuyorsa kullanılmaz."
-    )
+    goal: str = Field(description="Bu segmentin öğrenme hedefi; segment yalnızca bunu anlatır.")
     target_misconceptions: list[str] = Field(
         default_factory=list,
         description="Ön testte görülen, bu segmentin hedeflemesi gereken yanılgılar.",

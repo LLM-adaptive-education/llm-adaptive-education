@@ -19,14 +19,17 @@ from tutor.schemas import (
     LearnerProfile,
     Lesson,
     LessonPlan,
+    LessonStoryboard,
     Segment,
     SourceIndex,
+    TopicKnowledge,
 )
 
-from .concepts import build_topic_package
 from .ingest import ingest_files
 from .media import MediaBuilder
 from .planner import plan_lesson
+from .storyboard import build_storyboard
+from .topic import build_topic_package, render_markdown
 from .writer import write_segment
 
 SEGMENT_CONCURRENCY = 3
@@ -65,7 +68,8 @@ class TopicInput(BaseModel):
 
 
 async def prepare_topic(ctx: JobContext, inp: TopicInput) -> None:
-    """Konu düzeyi işler: kaynak alma → kavram haritası + ön test + son test."""
+    """Konu düzeyi işler (Agent 1): kaynak alma → konu bilgisi + kavram haritası + ön test +
+    son test (tek çağrı). Konu bilgisi ayrıca okunabilir md olarak `konu_bilgisi.md`'ye yazılır."""
     store = RunStore(ctx.run_dir)
     store.save("00_input", inp)
 
@@ -81,15 +85,17 @@ async def prepare_topic(ctx: JobContext, inp: TopicInput) -> None:
     index = store.load("01_sources", SourceIndex)
 
     if not store.has("02_concept_map"):
-        ctx.emit(
-            "progress", "Kavramlar çıkarılıyor ve test hazırlanıyor", stage="concepts_and_tests"
-        )
+        ctx.emit("progress", "Konu bilgisi ve testler hazırlanıyor", stage="topic")
         started = time.perf_counter()
         package = await build_topic_package(index, topic_id=ctx.job.id)
+        store.save("02_topic_knowledge", package.knowledge)
+        (ctx.run_dir / "konu_bilgisi.md").write_text(
+            render_markdown(package.knowledge, index.sources), encoding="utf-8"
+        )
         store.save("03_pre_test", package.pre_test)
         store.save("03_post_test", package.post_test)
         store.save("02_concept_map", package.concept_map)  # en son: aşamanın bitti işareti
-        store.record_timing("concepts_and_tests", time.perf_counter() - started)
+        store.record_timing("topic", time.perf_counter() - started)
 
     cmap = store.load("02_concept_map", ConceptMap)
     pre = store.load("03_pre_test", Assessment)
@@ -118,12 +124,14 @@ class LessonInput(BaseModel):
 
 
 async def prepare_lesson(ctx: JobContext, inp: LessonInput) -> None:
-    """Öğrenci düzeyi işler: planlayıcı (kod) → segment yazıcı (paralel) → medya.
-    Her segment hazır olunca `segment_ready` olayı yayınlanır (Mimari kararlar 5)."""
+    """Öğrenci düzeyi işler: planlayıcı (kod) → ders mimarı (Agent 2, senaryo) → slayt yazıcı
+    (Agent 3, segment başına, paralel) → medya. Her segment hazır olunca `segment_ready` olayı
+    yayınlanır (Mimari kararlar 5)."""
     store = RunStore(ctx.run_dir)
     store.save("00_input", inp)
     topic = topic_store(inp.topic_id)
     cmap = topic.load("02_concept_map", ConceptMap)
+    knowledge = topic.load("02_topic_knowledge", TopicKnowledge)
     index = topic.load("01_sources", SourceIndex)
     pre = topic.load("03_pre_test", Assessment)
     post = topic.load("03_post_test", Assessment)
@@ -141,6 +149,14 @@ async def prepare_lesson(ctx: JobContext, inp: LessonInput) -> None:
     total = len(plan.segments)
     ctx.emit("progress", "Ders planlandı", stage="plan", total_segments=total)
 
+    if not store.has("06_storyboard"):
+        ctx.emit("progress", "Ders senaryosu hazırlanıyor", stage="storyboard")
+        started = time.perf_counter()
+        board = await build_storyboard(plan=plan, knowledge=knowledge, profile=profile)
+        store.save("06_storyboard", board)
+        store.record_timing("storyboard", time.perf_counter() - started)
+    board = store.load("06_storyboard", LessonStoryboard)
+
     builder = MediaBuilder(ctx.run_dir)
     limit = asyncio.Semaphore(SEGMENT_CONCURRENCY)
     started = time.perf_counter()
@@ -152,7 +168,7 @@ async def prepare_lesson(ctx: JobContext, inp: LessonInput) -> None:
         else:
             async with limit:
                 written = await write_segment(
-                    plan=plan, planned=plan.segments[i], cmap=cmap, index=index
+                    plan=plan, board=board, planned=plan.segments[i], knowledge=knowledge
                 )
                 segment = await builder.build_segment(written, plan.language)
             store.save(name, segment)

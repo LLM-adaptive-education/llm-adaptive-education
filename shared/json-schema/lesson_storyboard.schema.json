@@ -1,0 +1,174 @@
+{
+  "$defs": {
+    "SlidePlan": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "title",
+            "concept",
+            "worked_example",
+            "summary"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "purpose": {
+          "description": "Slaytın amacı; tek cümle.",
+          "minLength": 1,
+          "title": "Purpose",
+          "type": "string"
+        },
+        "key_points": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Key Points",
+          "type": "array"
+        },
+        "example": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Varsa örnek fikri.",
+          "title": "Example"
+        },
+        "visual_idea": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Varsa görsel fikri.",
+          "title": "Visual Idea"
+        },
+        "est_seconds": {
+          "description": "Tahmini seslendirme süresi.",
+          "maximum": 300,
+          "minimum": 3,
+          "title": "Est Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "purpose",
+        "key_points",
+        "example",
+        "visual_idea",
+        "est_seconds"
+      ],
+      "title": "SlidePlan",
+      "type": "object"
+    },
+    "StoryboardSegment": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "concept_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "interest_theme": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Bu segmentin örneğinde kullanılacak ilgi alanı (P12).",
+          "title": "Interest Theme"
+        },
+        "intro": {
+          "description": "Segmentin açılış fikri.",
+          "minLength": 1,
+          "title": "Intro",
+          "type": "string"
+        },
+        "transition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sonraki segmente geçiş fikri.",
+          "title": "Transition"
+        },
+        "slides": {
+          "items": {
+            "$ref": "#/$defs/SlidePlan"
+          },
+          "minItems": 1,
+          "title": "Slides",
+          "type": "array"
+        }
+      },
+      "required": [
+        "segment_id",
+        "concept_id",
+        "interest_theme",
+        "intro",
+        "transition",
+        "slides"
+      ],
+      "title": "StoryboardSegment",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "lesson_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$",
+      "title": "Lesson Id",
+      "type": "string"
+    },
+    "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+    },
+    "segments": {
+      "items": {
+        "$ref": "#/$defs/StoryboardSegment"
+      },
+      "minItems": 1,
+      "title": "Segments",
+      "type": "array"
+    }
+  },
+  "required": [
+    "lesson_id",
+    "language",
+    "segments"
+  ],
+  "title": "LessonStoryboard",
+  "type": "object"
+}

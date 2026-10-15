@@ -3,7 +3,7 @@ mesajı olarak döner; mesajlar LLM'e geri verildiği için neyin düzeltileceğ
 
 import re
 
-from tutor.schemas import ImageObject, PlannedSegment, Segment
+from tutor.schemas import ImageObject, PlannedSegment, Segment, StoryboardSegment
 
 DURATION_TOLERANCE = 0.20
 
@@ -16,8 +16,23 @@ def spoken_leaks(text: str) -> list[str]:
     return sorted(set(found))
 
 
-def check_segment(segment: Segment, planned: PlannedSegment, words_per_second: float) -> list[str]:
+def check_segment(
+    segment: Segment,
+    planned: PlannedSegment,
+    words_per_second: float,
+    board_seg: StoryboardSegment | None = None,
+) -> list[str]:
     errors: list[str] = []
+
+    # P20: senaryodaki slaytlarla aynı sayıda ve türde sahne
+    if board_seg is not None:
+        wanted = [s.kind for s in board_seg.slides]
+        got = [s.kind for s in segment.scenes]
+        if got != wanted:
+            errors.append(
+                f"P20: sahneler senaryodaki slaytlarla aynı sayıda ve türde olmalı: {wanted}; "
+                f"gelen: {got}"
+            )
 
     # P28: süre
     estimated = segment.word_count() / words_per_second

@@ -1,0 +1,197 @@
+{
+  "$defs": {
+    "GlossaryTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "title": "Term",
+          "type": "string"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "definition"
+      ],
+      "title": "GlossaryTerm",
+      "type": "object"
+    },
+    "KnowledgeSection": {
+      "additionalProperties": false,
+      "properties": {
+        "concept_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "definition": {
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "explanation": {
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "key_points": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Key Points",
+          "type": "array"
+        },
+        "examples": {
+          "description": "Kaynaktaki örnekler.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Examples",
+          "type": "array"
+        },
+        "misconceptions": {
+          "items": {
+            "$ref": "#/$defs/MisconceptionNote"
+          },
+          "minItems": 1,
+          "title": "Misconceptions",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "concept_id",
+        "name",
+        "definition",
+        "explanation",
+        "key_points",
+        "examples",
+        "misconceptions",
+        "source_refs"
+      ],
+      "title": "KnowledgeSection",
+      "type": "object"
+    },
+    "MisconceptionNote": {
+      "additionalProperties": false,
+      "description": "Sık yanılgı. `label` test şıklarındaki `misconception` etiketiyle aynıdır (P4, P25).",
+      "properties": {
+        "label": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Label",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "description"
+      ],
+      "title": "MisconceptionNote",
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "description": "İçeriğin dayandığı kaynak parçası. `external=True` ise içerik dış bilgiden gelir.",
+      "properties": {
+        "chunk_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chunk Id"
+        },
+        "external": {
+          "default": false,
+          "title": "External",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "chunk_id",
+        "external"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "topic": {
+      "title": "Topic",
+      "type": "string"
+    },
+    "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+    },
+    "strict_sources": {
+      "default": false,
+      "title": "Strict Sources",
+      "type": "boolean"
+    },
+    "overview": {
+      "description": "Konunun kısa özeti ve kavramların birbiriyle ilişkisi.",
+      "minLength": 1,
+      "title": "Overview",
+      "type": "string"
+    },
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/KnowledgeSection"
+      },
+      "minItems": 1,
+      "title": "Sections",
+      "type": "array"
+    },
+    "terms": {
+      "items": {
+        "$ref": "#/$defs/GlossaryTerm"
+      },
+      "title": "Terms",
+      "type": "array"
+    }
+  },
+  "required": [
+    "topic",
+    "language",
+    "strict_sources",
+    "overview",
+    "sections",
+    "terms"
+  ],
+  "title": "TopicKnowledge",
+  "type": "object"
+}

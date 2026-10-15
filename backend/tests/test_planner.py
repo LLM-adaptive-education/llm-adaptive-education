@@ -58,7 +58,7 @@ def test_everything_known_gives_recap_lesson(cmap, profile):
     assert [s.depth for s in plan.segments] == ["recap"] * 3
 
 
-def test_plan_order_themes_and_misconceptions(cmap, profile):
+def test_plan_order_and_misconceptions(cmap, profile):
     res = result(
         {"c_fotosentez": 0.0, "c_klorofil": 0.0, "c_denklem": 0.0},
         {"c_klorofil": ["sogurma-yansitma-karisikligi"]},
@@ -66,8 +66,6 @@ def test_plan_order_themes_and_misconceptions(cmap, profile):
     plan = plan_lesson(lesson_id="ls_x", cmap=cmap, result=res, profile=profile)
     ids = [s.concept_id for s in plan.segments]
     assert ids.index("c_fotosentez") < ids.index("c_klorofil")  # P10
-    themes = [s.interest_theme for s in plan.segments]
-    assert themes == ["spor", "müzik", "spor"]  # P12: art arda aynı tema yok
     klorofil = next(s for s in plan.segments if s.concept_id == "c_klorofil")
     assert klorofil.target_misconceptions == ["sogurma-yansitma-karisikligi"]  # P13
     assert "Klorofil" in klorofil.goal and klorofil.depth == "detailed"

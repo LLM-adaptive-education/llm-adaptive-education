@@ -115,7 +115,8 @@ Konunun kısa özeti, neden önemli olduğu, kavramların birbiriyle ilişkisi.
 ## Kaynak listesi
 ```
 
-- Her kavramın bir bölümü olmalıdır; bu, kod tarafından kontrol edilir.
+- LLM md'yi serbest metin olarak değil, kavram başına yapılandırılmış alanlar olarak verir (`TopicKnowledge`); md dosyasını kod, kodun ürettiği kavram kimlikleriyle yazar. Böylece her kavramın eksiksiz bir bölümü olur (P8, P9).
+- Test şıklarındaki yanılgı etiketleri, ilgili kavramın "sık yanılgılar" listesinden seçilir; bu kodla kontrol edilir (P4).
 - **Sık yanılgılar** bölümü hem test şıklarını (P4) hem de dersteki yanılgı hedeflemeyi (P25) besler.
 - **Kaynak etiketleri** olguların nereden geldiğini izlenebilir kılar (P30). Dış bilgi ayrıca işaretlenir (P31).
 - Dosya insan tarafından okunabilir; neyin anlatılacağı ders üretilmeden kontrol edilebilir.
@@ -444,7 +445,7 @@ Ders JSON'u (`Lesson` / `BuiltLesson`), üretim hattı ile ders motoru arasında
 | Şema | Üreten | Kullanan | İçerik |
 | --- | --- | --- | --- |
 | `SourceIndex` | Kaynak alma | Kavram servisi, test üretimi, planlayıcı | Mod (A/B), `strict_sources`, kaynak listesi (URL veya dosya, erişim tarihi), parçalar, kaynak izi |
-| `TopicKnowledge` | Agent 1 | Agent 2, Agent 3 | `konu_bilgisi.md` metni ve kavram kimliği → bölüm eşlemesi |
+| `TopicKnowledge` | Agent 1 | Agent 2, Agent 3 | Genel bakış, kavram başına bölümler (tanım, açıklama, önemli noktalar, örnekler, sık yanılgılar, kaynak etiketleri), terimler. `konu_bilgisi.md` bundan kodla üretilir |
 | `ConceptMap` | Agent 1 | Testler, planlayıcı | Kavramlar (id, ad, tanım, zorluk, kaynak ref.), ön koşul kenarları |
 | `LearnerProfile` | Tanıma testi | Planlayıcı | Rumuz, yaş aralığı, eğitim, alan, ilgi alanları, öğrenme tercihi, ton, hız, dil |
 | `Assessment` | Agent 1 (aynı çağrı) | Test arayüzü, planlayıcı | Tür (ön/son), çoktan seçmeli sorular, doğru cevap, yanlış şıklarda `misconception`, `concept_ids`, soru başına tahmini süre |
@@ -589,15 +590,15 @@ Kişi bazında bir ayrım yok; bütün işler birlikte yürütülür. Paralel ç
 
 ## Sonraki adımlar
 
-- [ ] Kodu üç agent'lı yapıya geçir: Agent 1 (`konu_bilgisi.md` + kavram haritası + testler, tek çağrı), `LessonStoryboard` şeması ve Agent 2, Agent 3'ün senaryo ve md ile çalışması
+- [x] Kodu üç agent'lı yapıya geçir: Agent 1 (`konu_bilgisi.md` + kavram haritası + testler, tek çağrı), `LessonStoryboard` şeması ve Agent 2, Agent 3'ün senaryo ve md ile çalışması
 - [ ] Mod B araştırması (Agent 1 içinde, LLM'in yerleşik web arama aracı)
 
-- [ ] Pydantic şemalarının ilk sürümünü yaz: `SourceIndex`, `ConceptMap`, `LearnerProfile`, `Assessment`, `AssessmentResult`, `Lesson`
-- [ ] Elle hazırlanmış örnek bir `Lesson` JSON'u oluştur. Böylece ders motoru planlayıcıyı beklemeden geliştirilebilir.
-- [ ] Repo iskeletini Mimari ve repo yapısı bölümündeki klasör yapısına göre kur; `make schemas` akışını ekle
+- [x] Pydantic şemalarının ilk sürümünü yaz: `SourceIndex`, `ConceptMap`, `LearnerProfile`, `Assessment`, `AssessmentResult`, `Lesson`
+- [x] Elle hazırlanmış örnek bir `Lesson` JSON'u oluştur. Böylece ders motoru planlayıcıyı beklemeden geliştirilebilir.
+- [x] Repo iskeletini Mimari ve repo yapısı bölümündeki klasör yapısına göre kur; `make schemas` akışını ekle
 - [ ] Tanıma testi taslağını gözden geçir
 - [ ] OpenAI ve Gemini yapılandırılmış çıktı testini yap
-- [ ] Pedagoji kuralları dosyasının ilk taslağını yaz
+- [x] Pedagoji kuralları dosyasının ilk taslağını yaz
 - [ ] Türkçe TTS sağlayıcılarını [tts_arastirmasi.md](tts_arastirmasi.md) içindeki plana göre denemeyle karşılaştır
 - [ ] Tek bir konu üzerinden sade uçtan uca akışı çalıştır: kaynak → kavram haritası → ön test → ders JSON → tarayıcıda sesli ders
 - [ ] Kararları ve roadmap'i iki haftalık Perşembe toplantısında Yekta Hoca ile paylaş

@@ -13,10 +13,12 @@ export interface Schemas {
   lesson_info?: LessonInfo;
   lesson_plan?: LessonPlan;
   lesson_request?: LessonRequest;
+  lesson_storyboard?: LessonStoryboard;
   profile_in?: ProfileIn;
   public_assessment?: PublicAssessment;
   results?: Results;
   source_index?: SourceIndex;
+  topic_knowledge?: TopicKnowledge;
   topic_summary?: TopicSummary;
 }
 /**
@@ -434,13 +436,9 @@ export interface PlannedSegment {
   depth: "recap" | "standard" | "detailed";
   target_duration_sec: number;
   /**
-   * Bu segmentin öğrenme hedefi; yazıcı yalnızca bunu anlatır.
+   * Bu segmentin öğrenme hedefi; segment yalnızca bunu anlatır.
    */
   goal: string;
-  /**
-   * Örnek için önerilen ilgi alanı teması; uymuyorsa kullanılmaz.
-   */
-  interest_theme: string | null;
   /**
    * Ön testte görülen, bu segmentin hedeflemesi gereken yanılgılar.
    */
@@ -453,6 +451,66 @@ export interface PlannedSegment {
 export interface LessonRequest {
   topic_id: string;
   learner_id: string;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "LessonStoryboard".
+ */
+export interface LessonStoryboard {
+  lesson_id: string;
+  language: string;
+  /**
+   * @minItems 1
+   */
+  segments: [StoryboardSegment, ...StoryboardSegment[]];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "StoryboardSegment".
+ */
+export interface StoryboardSegment {
+  segment_id: string;
+  concept_id: string;
+  /**
+   * Bu segmentin örneğinde kullanılacak ilgi alanı (P12).
+   */
+  interest_theme: string | null;
+  /**
+   * Segmentin açılış fikri.
+   */
+  intro: string;
+  /**
+   * Sonraki segmente geçiş fikri.
+   */
+  transition: string | null;
+  /**
+   * @minItems 1
+   */
+  slides: [SlidePlan, ...SlidePlan[]];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "SlidePlan".
+ */
+export interface SlidePlan {
+  kind: "title" | "concept" | "worked_example" | "summary";
+  /**
+   * Slaytın amacı; tek cümle.
+   */
+  purpose: string;
+  key_points: string[];
+  /**
+   * Varsa örnek fikri.
+   */
+  example: string | null;
+  /**
+   * Varsa görsel fikri.
+   */
+  visual_idea: string | null;
+  /**
+   * Tahmini seslendirme süresi.
+   */
+  est_seconds: number;
 }
 /**
  * Tanıma testinin cevapları; `learner_id` ve `language` sunucu tarafından eklenir.
@@ -550,6 +608,60 @@ export interface Chunk {
   order: number;
   text: string;
   page: number | null;
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "TopicKnowledge".
+ */
+export interface TopicKnowledge {
+  topic: string;
+  language: string;
+  strict_sources: boolean;
+  /**
+   * Konunun kısa özeti ve kavramların birbiriyle ilişkisi.
+   */
+  overview: string;
+  /**
+   * @minItems 1
+   */
+  sections: [KnowledgeSection, ...KnowledgeSection[]];
+  terms: GlossaryTerm[];
+}
+/**
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "KnowledgeSection".
+ */
+export interface KnowledgeSection {
+  concept_id: string;
+  name: string;
+  definition: string;
+  explanation: string;
+  /**
+   * @minItems 1
+   */
+  key_points: [string, ...string[]];
+  /**
+   * Kaynaktaki örnekler.
+   */
+  examples: string[];
+  /**
+   * @minItems 1
+   */
+  misconceptions: [MisconceptionNote, ...MisconceptionNote[]];
+  /**
+   * @minItems 1
+   */
+  source_refs: [SourceRef, ...SourceRef[]];
+}
+/**
+ * Sık yanılgı. `label` test şıklarındaki `misconception` etiketiyle aynıdır (P4, P25).
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "MisconceptionNote".
+ */
+export interface MisconceptionNote {
+  label: string;
+  description: string;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
