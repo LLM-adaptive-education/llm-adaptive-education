@@ -39,11 +39,11 @@ from .lesson import (
     VisemeEvent,
     WordTiming,
 )
-from .lesson_plan import GlossaryTerm, LessonPlan, PlannedSegment
+from .lesson_plan import GlossaryTerm, LessonPlan, MissedQuestion, PlannedSegment
 from .profile import LearnerProfile
 from .source import Chunk, Source, SourceIndex
 from .storyboard import LessonStoryboard, SlidePlan, StoryboardSegment
-from .topic import KnowledgeSection, MisconceptionNote, TopicKnowledge
+from .topic import TopicKnowledge
 
 # JSON Schema olarak dışa aktarılan kök modeller (dosya adı → model).
 EXPORTED = {
@@ -89,13 +89,12 @@ __all__ = [
     "ConceptMap",
     "GlossaryTerm",
     "ImageObject",
-    "KnowledgeSection",
     "LatexObject",
     "LearnerProfile",
     "Lesson",
     "LessonPlan",
     "LessonStoryboard",
-    "MisconceptionNote",
+    "MissedQuestion",
     "Option",
     "PlannedSegment",
     "PublicAssessment",

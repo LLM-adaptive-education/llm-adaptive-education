@@ -20,16 +20,25 @@ class GlossaryTerm(Strict):
     definition: str
 
 
+class MissedQuestion(Strict):
+    """Öğrencinin ön testte yanlış cevapladığı ya da boş bıraktığı soru (P13)."""
+
+    stem: str
+    chosen: str | None = Field(description="Öğrencinin seçtiği şık; boş bıraktıysa None.")
+    correct: str
+
+
 class PlannedSegment(Strict):
     segment_id: Id
     concept_id: Id
+    concept_name: str
     order: int = Field(ge=0)
     depth: Depth
     target_duration_sec: int = Field(ge=10, le=600)
     goal: str = Field(description="Bu segmentin öğrenme hedefi; segment yalnızca bunu anlatır.")
-    target_misconceptions: list[str] = Field(
+    missed_questions: list[MissedQuestion] = Field(
         default_factory=list,
-        description="Ön testte görülen, bu segmentin hedeflemesi gereken yanılgılar.",
+        description="Bu kavramı ölçen ve ön testte yanlış cevaplanan sorular (P13, P25).",
     )
 
 

@@ -68,7 +68,7 @@
   "topic.preparing": "Konu hazırlanıyor",
 
   "test.pre.title": "Seni tanımak için birkaç soru",
-  "test.pre.intro": "Bu bir sınav değil; neyi bildiğini anlamak için. Yaklaşık {minutes} dakika sürer.",
+  "test.pre.intro": "Bu bir sınav değil; neyi bildiğini anlamak için. Birkaç kısa soru.",
   "test.post.title": "Neler öğrendin?",
   "test.post.intro": "Ders bitti. Son olarak birkaç kısa soru.",
   "test.question": "Soru {current}/{total}",

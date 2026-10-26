@@ -1,13 +1,16 @@
-"""Pipeline'daki LLM çağrılarının ortak döngüsü: üret → koda çevir ve doğrula → hata varsa
-hata listesini LLM'e geri verip tekrar dene (en fazla `settings.llm_max_attempts`).
+"""Pipeline'daki LLM çağrılarının ortak döngüsü: üret → koda çevir → gerekirse tekrar dene.
 
 Çıktıyı sözleşme şemasına çeviren `build` fonksiyonu kodun bildiği alanları (id, sıra,
-süre) kendisi doldurur ve kuralları denetler; ihlalde `ValueError` ya da Pydantic
-`ValidationError` fırlatır. Reddedilen her çıktı hata listesiyle birlikte
-`runs/llm_rejections/` altına yazılır; hangi kuralın sorun çıkardığı buradan görülür."""
+süre) kendisi doldurur ve pedagoji kurallarını denetler. Kural ihlalleri çıktıyı reddetmez:
+`warn()` ile bildirilir ve çıktıyla birlikte `runs/llm_warnings/` altına yazılır (karar,
+26 Ekim). Yeniden deneme (en fazla `settings.llm_max_attempts`) yalnızca API hatasında ya da
+çıktı sözleşme şemasına çevrilemeyecek kadar bozuksa (`ValueError` / `ValidationError`) yapılır;
+böyle her çıktı `runs/llm_rejections/` altına yazılır."""
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from typing import Literal
 
@@ -22,6 +25,27 @@ Role = Literal["strong", "fast"]
 
 class StageError(Exception):
     """Aşama, denemeler bittiği halde geçerli çıktı üretemedi."""
+
+
+_warnings: ContextVar[list[str] | None] = ContextVar("rule_warnings", default=None)
+
+
+def warn(message: str) -> None:
+    """Kural ihlalini bildirir; çıktı reddedilmez. Toplayıcı yoksa yok sayılır."""
+    sink = _warnings.get()
+    if sink is not None:
+        sink.append(message)
+
+
+@contextmanager
+def collect_warnings() -> Iterator[list[str]]:
+    """Blok içinde `warn()` ile bildirilen ihlalleri toplar."""
+    sink: list[str] = []
+    token = _warnings.set(sink)
+    try:
+        yield sink
+    finally:
+        _warnings.reset(token)
 
 
 def resolve(role: Role) -> tuple[LLMClient, str]:
@@ -64,7 +88,8 @@ async def generate_validated[O: BaseModel, R](
                 raise StageError(f"{prompt.name}: LLM hatası: {e}") from e
             continue
         try:
-            return build(result.output)
+            with collect_warnings() as found:
+                built = build(result.output)
         except (ValueError, ValidationError) as e:
             _save_rejection(prompt, model, attempt, result.output, e)
             if attempt == settings.llm_max_attempts:
@@ -74,20 +99,36 @@ async def generate_validated[O: BaseModel, R](
                 "Aşağıdaki hataları düzelterek çıktının tamamını yeniden üret:\n"
                 f"{_errors(e)}"
             )
+            continue
+        if found:
+            _save(prompt, model, attempt, result.output, "llm_warnings", "warnings", found)
+        return built
     raise StageError(f"{prompt.name}: geçerli çıktı üretilemedi")  # pragma: no cover
 
 
 def _save_rejection(
     prompt: Prompt, model: str, attempt: int, output: BaseModel, error: Exception
 ) -> None:
-    folder = settings.runs_dir / "llm_rejections"
+    _save(prompt, model, attempt, output, "llm_rejections", "errors", _errors(error))
+
+
+def _save(
+    prompt: Prompt,
+    model: str,
+    attempt: int,
+    output: BaseModel,
+    folder_name: str,
+    key: str,
+    value: object,
+) -> None:
+    folder = settings.runs_dir / folder_name
     folder.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
     record = {
         "prompt_id": prompt.id,
         "model": model,
         "attempt": attempt,
-        "errors": _errors(error),
+        key: value,
         "output": output.model_dump(mode="json"),
     }
     path = folder / f"{stamp}_{prompt.name}_{attempt}.json"

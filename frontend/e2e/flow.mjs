@@ -1,12 +1,15 @@
-// Uçtan uca akış denemesi (mock sağlayıcılarla). Makinedeki Chrome'u kullanır.
+// Uçtan uca akış denemesi. Makinedeki Chrome'u kullanır.
 // Önce iki sunucu çalışıyor olmalı: `make dev-backend` ve `make dev-frontend`.
 // Kullanım: node e2e/flow.mjs [ekran_görüntüsü_klasörü]
+// Gerçek LLM ile bekleme süreleri yetmez: E2E_TIMEOUT_SCALE=10 gibi bir çarpan verin.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:5173";
+const SCALE = Number(process.env.E2E_TIMEOUT_SCALE ?? 1);
+const wait = (ms) => ({ timeout: ms * SCALE });
 const out = process.argv[2] ?? join(tmpdir(), "proje-a-e2e");
 mkdirSync(out, { recursive: true });
 
@@ -47,7 +50,7 @@ await shot("konu");
 await page.getByRole("button", { name: "Dersi hazırla" }).click();
 
 // 3. Konu hazırlığı → ön test
-await page.getByText("Seni tanımak için birkaç soru").waitFor({ timeout: 30000 });
+await page.getByText("Seni tanımak için birkaç soru").waitFor(wait(30000));
 await shot("on_test_giris");
 await page.getByRole("button", { name: "Başla" }).click();
 let q = 0;
@@ -60,14 +63,14 @@ while (await page.locator(".option").first().isVisible().catch(() => false)) {
 console.log("ön test soruları:", q);
 
 // 4. Ders
-await page.getByRole("button", { name: "Başlat" }).waitFor({ timeout: 30000 });
+await page.getByRole("button", { name: "Başlat" }).waitFor(wait(30000));
 await shot("ders_hazir");
-await page.getByRole("button", { name: "Başlat" }).click();
+await page.getByRole("button", { name: "Başlat" }).click(wait(30000));
 await page.waitForTimeout(1500);
 await shot("ders_oynuyor");
 
 // 5. Son test
-await page.getByText("Neler öğrendin?").waitFor({ timeout: 120000 });
+await page.getByText("Neler öğrendin?").waitFor(wait(120000));
 await shot("son_test_giris");
 await page.getByRole("button", { name: "Başla" }).click();
 while (await page.locator(".option").first().isVisible().catch(() => false)) {
@@ -76,7 +79,7 @@ while (await page.locator(".option").first().isVisible().catch(() => false)) {
 }
 
 // 6. Sonuç
-await page.getByText("Sonuçların").waitFor({ timeout: 30000 });
+await page.getByText("Sonuçların").waitFor(wait(30000));
 await shot("sonuc");
 console.log("akış tamamlandı");
 await browser.close();

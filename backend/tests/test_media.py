@@ -6,7 +6,15 @@ from tutor.config import settings
 from tutor.jobs import InProcessJobQueue
 from tutor.pipeline.media import MediaBuilder
 from tutor.providers.image import ImageClient
-from tutor.providers.tts import MockTTSClient, estimate_word_timings, visemes_from_words
+from tutor.providers.tts import (
+    MockTTSClient,
+    estimate_word_timings,
+    get_tts_client,
+    normalize,
+    visemes_from_words,
+)
+from tutor.providers.tts.evren import EvrenTTSClient
+from tutor.providers.tts.mock import silent_wav
 from tutor.providers.tts.visemes import letter_viseme
 from tutor.schemas import BuiltLesson, Lesson
 
@@ -88,3 +96,31 @@ async def test_example_lesson_api(client):
     BuiltLesson.model_validate(lesson)
     assert (await client.get(f"/lessons/{job['id']}/assets/..%2F00_input.json")).status_code == 404
     assert (await client.get(f"/lessons/{job['id']}/segments/9")).status_code == 409
+
+
+def test_evren_tts_factory_needs_key(monkeypatch):
+    assert isinstance(get_tts_client("evren"), MockTTSClient)
+    monkeypatch.setattr(settings, "evren_api_key", "test-anahtari")
+    assert isinstance(get_tts_client("evren"), EvrenTTSClient)
+
+
+async def test_evren_tts_reads_duration_from_wav(monkeypatch):
+    client = EvrenTTSClient("k", "https://evren.invalid/v1", "voxcpm2")
+    sent = {}
+
+    async def create(**kwargs):
+        sent.update(kwargs)
+        return type("Response", (), {"content": silent_wav(1500)})()
+
+    monkeypatch.setattr(client._client.audio.speech, "create", create)
+    result = await client.synthesize("Merhaba Ece", voice="default", language="tr")
+    assert result.extension == "wav" and result.duration_ms == 1500
+    assert sent == {
+        "model": "voxcpm2",
+        "voice": "default",
+        "input": "Merhaba Ece",
+        "response_format": "wav",
+    }
+    words, visemes = normalize("Merhaba Ece", result)
+    assert words[-1].end_ms <= 1500 and visemes
+    assert "voxcpm2" in client.cache_key_parts("default", "tr")

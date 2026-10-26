@@ -24,7 +24,7 @@
         { "kind": "concept", "purpose": "Klorofilin hangi ışığı soğurup hangisini yansıttığını göstermek.",
           "key_points": ["Kırmızı ve mavi soğurulur", "Yeşil yansıtılır"], "example": null,
           "visual_idea": "Yaprağa düşen ışık ve yansıyan yeşil ışık", "est_seconds": 22 },
-        { "kind": "worked_example", "purpose": "Yeşil formalı futbolcu benzetmesiyle yanılgıyı düzeltmek.",
+        { "kind": "worked_example", "purpose": "Yeşil formalı futbolcu benzetmesiyle hatayı düzeltmek.",
           "key_points": ["Görünen renk = yansıyan ışık", "Soğurma-yansıtma karışıklığı"],
           "example": "Yeşil forma yeşil ışığı yansıttığı için yeşil görünür.",
           "visual_idea": null, "est_seconds": 23 }

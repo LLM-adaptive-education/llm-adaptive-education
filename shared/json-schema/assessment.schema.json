@@ -12,25 +12,11 @@
           "default": false,
           "title": "Correct",
           "type": "boolean"
-        },
-        "misconception": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Yanlış şık hangi kavram yanılgısını temsil ediyor (kısa etiket).",
-          "title": "Misconception"
         }
       },
       "required": [
         "text",
-        "correct",
-        "misconception"
+        "correct"
       ],
       "title": "Option",
       "type": "object"
@@ -69,21 +55,13 @@
           "minItems": 1,
           "title": "Concept Ids",
           "type": "array"
-        },
-        "est_seconds": {
-          "description": "Tahmini çözüm süresi.",
-          "maximum": 180,
-          "minimum": 5,
-          "title": "Est Seconds",
-          "type": "integer"
         }
       },
       "required": [
         "id",
         "stem",
         "options",
-        "concept_ids",
-        "est_seconds"
+        "concept_ids"
       ],
       "title": "Question",
       "type": "object"

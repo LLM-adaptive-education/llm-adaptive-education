@@ -23,7 +23,7 @@ export function TestRunner({
       <div className="card">
         <h2>{t(`test.${kind}.title`)}</h2>
         <p className="muted">
-          {t(`test.${kind}.intro`, { minutes: Math.max(1, Math.round(test.total_seconds / 60)) })}
+          {t(`test.${kind}.intro`)}
         </p>
         <button className="primary" onClick={() => setStarted(true)}>{t("test.start")}</button>
       </div>

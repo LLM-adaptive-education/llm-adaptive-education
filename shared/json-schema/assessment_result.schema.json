@@ -69,25 +69,13 @@
       "description": "Kavram id → doğru oranı (0–1). Kodla hesaplanır.",
       "title": "Concept Scores",
       "type": "object"
-    },
-    "misconceptions": {
-      "additionalProperties": {
-        "items": {
-          "type": "string"
-        },
-        "type": "array"
-      },
-      "description": "Kavram id → öğrencinin seçtiği yanlış şıkların yanılgı etiketleri.",
-      "title": "Misconceptions",
-      "type": "object"
     }
   },
   "required": [
     "assessment_id",
     "learner_id",
     "answers",
-    "concept_scores",
-    "misconceptions"
+    "concept_scores"
   ],
   "title": "AssessmentResult",
   "type": "object"

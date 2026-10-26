@@ -11,11 +11,9 @@ from pydantic import BaseModel
 from .storyboard.models import SlideOut, StoryboardOut, StoryboardSegmentOut
 from .topic.models import (
     ConceptOut,
-    MisconceptionOut,
     OptionOut,
     PrerequisiteOut,
     QuestionOut,
-    TermOut,
     TopicPackageOut,
 )
 from .writer.models import ObjOut, SceneOut, SegmentOut, StepOut
@@ -35,18 +33,6 @@ def topic_package(system: str, user: str) -> TopicPackageOut:
                 key=f"kavram_{n}",
                 name=name,
                 definition=definition,
-                difficulty="basic",
-                explanation=text.strip()[:400],
-                key_points=[definition or name],
-                examples=[],
-                misconceptions=[
-                    MisconceptionOut(
-                        label="ilgisiz-sanir", description=f"{name} konuyla ilgisiz sanılır."
-                    ),
-                    MisconceptionOut(
-                        label="tersini-sanir", description=f"{name} tersine işler sanılır."
-                    ),
-                ],
                 chunk_ids=[chunk_id],
                 external=False,
             )
@@ -65,23 +51,17 @@ def topic_package(system: str, user: str) -> TopicPackageOut:
         return QuestionOut(
             stem=stem,
             options=[
-                OptionOut(text=c.definition or c.name, correct=True, misconception=None),
-                OptionOut(
-                    text=f"{c.name} ile ilgisi yoktur", correct=False, misconception="ilgisiz-sanir"
-                ),
-                OptionOut(
-                    text=f"{c.name} tersine işler", correct=False, misconception="tersini-sanir"
-                ),
+                OptionOut(text=c.definition or c.name, correct=True),
+                OptionOut(text=f"{c.name} ile ilgisi yoktur", correct=False),
+                OptionOut(text=f"{c.name} tersine işler", correct=False),
             ],
             concept_keys=[c.key],
-            est_seconds=30,
         )
 
     return TopicPackageOut(
-        overview=" ".join(c.definition for c in concepts)[:500] or "Konu özeti.",
         concepts=concepts,
         prerequisites=prerequisites,
-        terms=[TermOut(term=c.name, definition=c.definition) for c in concepts[:2]],
+        knowledge="\n\n".join(text.strip()[:400] for _, text in chunks) or "Konu anlatımı.",
         pre_test=[question(c, "pre") for c in concepts],
         post_test=[question(c, "post") for c in concepts],
     )
@@ -233,7 +213,6 @@ def segment(system: str, user: str) -> SegmentOut:
     words = int(re.sub(r"\D", "", _field(user, "Hedef kelime sayısı", "40")) or 40)
     theme = _field(user, "Tema", "yok")
     theme = None if theme == "yok" else theme
-    chunk_ids = list(dict.fromkeys(re.findall(r"\[(ch_\d+)\]", user)))[:2]
     kinds = _SLIDE.findall(user) or ["concept"]
     visual = "Görsel fikri:" in user
     scenes = [_scene(kind, concept, theme, visual and n == 0) for n, kind in enumerate(kinds)]
@@ -256,8 +235,6 @@ def segment(system: str, user: str) -> SegmentOut:
     return SegmentOut(
         scenes=scenes,
         interest_theme_used=theme if "worked_example" in kinds else None,
-        chunk_ids=chunk_ids,
-        uses_external=False,
     )
 
 

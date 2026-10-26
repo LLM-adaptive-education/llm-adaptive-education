@@ -50,11 +50,7 @@ def test_examples_are_consistent(example):
     assert [s.depth for s in plan.segments] == [s.depth for s in lesson.segments]
     assert {s.concept_id for s in lesson.segments} <= concept_ids
     knowledge = TopicKnowledge.model_validate(example("topic_knowledge"))
-    assert [s.concept_id for s in knowledge.sections] == [c.id for c in cmap.concepts]  # P8
-    labels = {m.label for s in knowledge.sections for m in s.misconceptions}
-    for name in ("assessment_pre", "assessment_post"):
-        a = Assessment.model_validate(example(name))
-        assert {o.misconception for q in a.questions for o in q.options} - {None} <= labels
+    assert all(c.name.lower() in knowledge.text.lower() for c in cmap.concepts)  # P8
     board = LessonStoryboard.model_validate(example("lesson_storyboard"))
     for planned, seg, written in zip(plan.segments, board.segments, lesson.segments, strict=True):
         assert seg.segment_id == planned.segment_id == written.segment_id
@@ -73,24 +69,6 @@ def test_example_durations_match_word_count(example):
 def test_lesson_without_media_is_not_built(example):
     with pytest.raises(ValidationError, match="ses üretilmemiş"):
         BuiltLesson.model_validate(example("lesson"))
-
-
-def test_question_needs_exactly_one_correct_option(example):
-    data = example("assessment_pre")
-    data["questions"][0]["options"][1]["correct"] = True
-    data["questions"][0]["options"][1]["misconception"] = None
-    with pytest.raises(ValidationError, match="tam bir doğru şık"):
-        Assessment.model_validate(data)
-
-
-def test_pre_test_time_limit(example):
-    data = example("assessment_pre")
-    for q in data["questions"]:
-        q["est_seconds"] = 120
-    with pytest.raises(ValidationError, match="en fazla 300"):
-        Assessment.model_validate(data)
-    data["kind"] = "post"
-    Assessment.model_validate(data)  # süre sınırı yalnızca ön test için
 
 
 def test_concept_map_rejects_cycles(example):

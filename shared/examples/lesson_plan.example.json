@@ -13,10 +13,14 @@
     { "term": "Glikoz", "definition": "Bitkinin ürettiği şeker." }
   ],
   "segments": [
-    { "segment_id": "seg_00", "concept_id": "c_fotosentez", "order": 0, "depth": "recap",
+    { "segment_id": "seg_00", "concept_id": "c_fotosentez", "concept_name": "Fotosentez", "order": 0, "depth": "recap",
       "target_duration_sec": 10, "goal": "Fotosentezin tanımını kısaca hatırlatmak." },
-    { "segment_id": "seg_01", "concept_id": "c_klorofil", "order": 1, "depth": "detailed",
+    { "segment_id": "seg_01", "concept_id": "c_klorofil", "concept_name": "Klorofil", "order": 1, "depth": "detailed",
       "target_duration_sec": 45, "goal": "Klorofilin ışığı nasıl soğurduğunu ve yaprakların neden yeşil göründüğünü açıklamak.",
-      "target_misconceptions": ["sogurma-yansitma-karisikligi"] }
+      "missed_questions": [
+        { "stem": "Yapraklar neden yeşil görünür?",
+          "chosen": "Klorofil yeşil ışığı soğurduğu için",
+          "correct": "Klorofil yeşil ışığı yansıttığı için" }
+      ] }
   ]
 }

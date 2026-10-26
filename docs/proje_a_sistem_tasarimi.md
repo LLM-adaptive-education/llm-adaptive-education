@@ -19,7 +19,7 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | --- | --- |
 | Araştırma agent'ının yetkisi (Mod B) | Kaç kaynak aranacağına ve hangi kaynakların kullanılacağına LLM karar verir. Bulunan kaynaklar kayıt altına alınır. |
 | Üç agent'lı yapı | Ders üretimi üç role ayrılır: **Agent 1 (konu hazırlığı)** kaynakları okur ya da araştırır, konu bilgisi dosyası, kavram haritası ve testleri üretir; **Agent 2 (ders mimarı)** dersin senaryosunu tasarlar, içerik yazmaz; **Agent 3 (slayt yazıcı)** senaryodaki her segmentin slaytlarını yazar. Ayrıntılar: Mimari kararlar 3–5. |
-| Konu bilgisi dosyası | Agent 1, ders hazırlayan agent'ların ihtiyaç duyduğu bütün bilgiyi kavram kavram bölümlenmiş bir markdown dosyasına (`konu_bilgisi.md`) yazar. Agent 2 ve 3 ham kaynağı değil bu dosyayı okur; Mod A ve Mod B bu noktada birleşir. |
+| Konu bilgisi dosyası | Agent 1, ders hazırlayan agent'ların ihtiyaç duyduğu bütün bilgiyi tek bir serbest konu anlatımı olarak yazar (`konu_bilgisi.md`). Kod için gereken yapı (kavramlar, tanımlar, kaynaklar, ön koşullar) ayrı olarak kavram haritasındadır. Agent 2 ve 3 ham kaynağı değil bu anlatımın tamamını okur; Mod A ve Mod B bu noktada birleşir. |
 | Pedagojik kararlar | Hangi kavramların, hangi sırayla, hangi derinlikte ve ne kadar sürede anlatılacağı kodla hesaplanır (ön test sonucundan) ve Agent 2'ye kısıt olarak verilir. Agent 2 bu kısıtlar içinde nasıl anlatılacağını tasarlar. |
 | Slayt yazıcı | Agent 3 segment (kavram) başına çağrılır ve bir kavramın bütün slaytlarını birlikte yazar; segmentler paralel üretilir. |
 | Mod B web araması | LLM sağlayıcısının yerleşik arama aracı kullanılır (OpenAI web search ya da Gemini Google Search grounding). Arayüz sağlayıcıdan bağımsız yazılır; yetersiz kalırsa ayrı bir arama API'sine geçilebilir. |
@@ -28,7 +28,7 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | Tanıma testinin kapsamı | İlk taslak bu dokümanda (Modül 3). Üzerinde birlikte değişiklik yapılacak. |
 | Dil | İlk sürüm Türkçe. Başka dillerin kolayca eklenebileceği şekilde tasarlanacak. |
 | Araçlar | API'ler kullanılacak. Açık kaynak modeller de değerlendirilecek. |
-| LLM sağlayıcısı | OpenAI ve Gemini ile başlanacak. İkisi de model katmanının (`LLMClient`) arkasında, yapılandırmayla seçilir. |
+| LLM sağlayıcısı | Gemini (`gemini-2.5-flash`) kullanılır (karar, 26 Ekim). OpenAI ve EVREN istemcileri de model katmanının (`LLMClient`) arkasındadır, yapılandırmayla seçilebilir; EVREN LLM için kullanılmaz (denemede yavaş ve kurallara uyumu zayıf), yalnızca TTS için kullanılır. |
 | İş bölümü | Öğrenci 1 / Öğrenci 2 ayrımı yok; bütün modüller üzerinde birlikte çalışılacak. Roadmap'teki "Üretim hattı" ve "Sunum" sütunları kişileri değil, paralel yürüyen iş akışlarını gösterir. |
 | Deneme konusu | Sistem bitince seçilecek. Geliştirme sırasında geçici örnek konular ve kaynaklar kullanılır. |
 | Ders biçimi | Dersler JSON olarak üretilir. Motor bu JSON'u tarayıcıda canlı olarak render eder; video dosyası üretilmez. |
@@ -39,7 +39,7 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | Ön test sonucu | Öğrenciye gösterilmez. Ön testten sonra doğrudan ders hazırlığına geçilir. Kavram bazında karşılaştırma ders sonundaki sonuç ekranında gösterilir. |
 | Ders kontrolleri | Sadece durdurma ve devam ettirme var. Geri sarma ve hız ayarı yok. |
 | Ders sırasında soru sorma | 1. dönemde yok. Etkileşim (interaktivite) kapsamında 2. dönemde eklenecek; gerçek zamanlı adaptasyondaki canlı segment yeniden yazma ile aynı mekanizmayı kullanacak. |
-| TTS | Sağlayıcıdan bağımsız bir TTS katmanı kurulur. Sağlayıcı zamanlama vermiyorsa kelime zamanlamaları forced alignment ile hesaplanır, viseme'ler Türkçe harf → viseme kuralıyla türetilir. Ayrıntılar: [tts_arastirmasi.md](tts_arastirmasi.md). |
+| TTS | Sağlayıcıdan bağımsız bir TTS katmanı kurulur. Sağlayıcı zamanlama vermiyorsa kelime zamanlamaları forced alignment ile hesaplanır, viseme'ler Türkçe harf → viseme kuralıyla türetilir. Varsayılan sağlayıcı EVREN `voxcpm2` (26 Ekim denemesi); zamanlama vermediği için forced alignment eklenene kadar kelime zamanlamaları ses süresinden tahmin edilir. Ayrıntılar: [tts_arastirmasi.md](tts_arastirmasi.md). |
 | Kişisel veri | Tanıma testi, test sonuçları ve oturum kayıtları normal şekilde veritabanında saklanır. |
 
 ## Sistem akışı
@@ -50,7 +50,7 @@ Ders üretimi üç role ayrılır. Agent 1 konu başına bir kez çalışır; Ag
 flowchart LR
     A["Mod A<br/>kullanıcının kaynakları"] --> A1
     B["Mod B<br/>konu + web araştırması"] --> A1
-    A1["Agent 1 — Konu hazırlığı"] --> MD["konu_bilgisi.md<br/>kavram kavram bölümlü"]
+    A1["Agent 1 — Konu hazırlığı"] --> MD["konu_bilgisi.md<br/>serbest konu anlatımı"]
     A1 --> CM["Kavram haritası"]
     A1 --> TG["Ön test + son test"]
     TG --> PRE["Ön test<br/>5 dk, çoktan seçmeli"]
@@ -95,41 +95,31 @@ flowchart LR
 
 Agent 1 konu başına bir kez çalışır ve üç çıktı üretir. İşi bitince ders hazırlayan agent'lar yalnızca bu çıktıları kullanır.
 
-**1. `konu_bilgisi.md` — konu bilgisi dosyası.** Ders hazırlayan agent'ların okuyacağı, konuya dair bütün bilgi. Serbest metin değil, kavram kavram bölümlenmiştir; bölüm başlıkları kavram haritasındaki kimliklerle aynıdır:
+**1. `konu_bilgisi.md` — konu anlatımı.** Ders hazırlayan agent'ların okuyacağı, konuya dair bütün bilgi; Agent 1'in yazdığı tek bir serbest metin (karar, 26 Ekim). Her kavramı adıyla anlatır; tanımlar, kurallar, formüller, sayısal bilgiler, kaynaktaki örnekler ve kavramlar arasındaki ilişkiler buradadır (P8, P9). Kod başına konu başlığını, sonuna kaynak listesini ekler:
 
 ```markdown
 # Fotosentez
 
-## Genel bakış
-Konunun kısa özeti, neden önemli olduğu, kavramların birbiriyle ilişkisi.
+Fotosentez, bitkilerin ışık enerjisiyle ... Işığı yakalayan klorofildir ...
+Işık tepkimelerinde üretilen enerji bir sonraki aşamada kullanılır ...
 
-## c_klorofil — Klorofil
-- **Tanım:** ...
-- **Açıklama:** ...
-- **Önemli noktalar:** ...
-- **Kaynaktaki örnekler:** ...
-- **Sık yanılgılar:** ...
-- **Kaynaklar:** [src_01, s. 3], [ch_004]
-
-## Terimler
 ## Kaynak listesi
 ```
 
-- LLM md'yi serbest metin olarak değil, kavram başına yapılandırılmış alanlar olarak verir (`TopicKnowledge`); md dosyasını kod, kodun ürettiği kavram kimlikleriyle yazar. Böylece her kavramın eksiksiz bir bölümü olur (P8, P9).
-- Test şıklarındaki yanılgı etiketleri, ilgili kavramın "sık yanılgılar" listesinden seçilir; bu kodla kontrol edilir (P4).
-- **Sık yanılgılar** bölümü hem test şıklarını (P4) hem de dersteki yanılgı hedeflemeyi (P25) besler.
-- **Kaynak etiketleri** olguların nereden geldiğini izlenebilir kılar (P30). Dış bilgi ayrıca işaretlenir (P31).
+- Metin kavram kavram bölünmez; Agent 2 ve Agent 3 metnin tamamını okur. Agent 3'e hangi kavramı yazacağı ayrıca söylenir; ilgili kısmı metinden kendisi bulur. Böylece kavramlar arasındaki bağlar da görülür.
+- Kodun kavram bazında ihtiyaç duyduğu bilgi (ad, kısa tanım, kaynak etiketleri, dış bilgi işareti, ön koşullar) kavram haritasındadır (P30, P31).
+- Bir kavramın metinde yeterince anlatılıp anlatılmadığı kodla denetlenmez; değerlendirme setinde ölçülür.
 - Dosya insan tarafından okunabilir; neyin anlatılacağı ders üretilmeden kontrol edilebilir.
 
-**2. Kavram haritası.** Kavramlar (kimlik, ad, tanım, zorluk, kaynak referansları) ve ön koşul ilişkileri. Ayrı bir servis gibi tasarlanır: Ali'nin modülü aynı `ConceptMap` çıktısını verirse yerine geçebilir.
+**2. Kavram haritası.** Kavramlar (kimlik, ad, tanım, kaynak referansları) ve ön koşul ilişkileri. Ayrı bir servis gibi tasarlanır: Ali'nin modülü aynı `ConceptMap` çıktısını verirse yerine geçebilir.
 
 **3. Ön test ve son test.** Bkz. Modül 4.
 
-Üç çıktı **tek bir LLM çağrısında** birlikte üretilir (karar). Kaynaklar bir kez okunur; testler, aynı çağrıda kurulan kavram haritasına ve md'deki "sık yanılgılar" bölümlerine dayanır.
+Üç çıktı **tek bir LLM çağrısında** birlikte üretilir (karar). Kaynaklar bir kez okunur; testler, aynı çağrıda kurulan kavram haritasına dayanır.
 
 Tek çağrının çıktısı uzun olduğu için iki önlem alınır:
 - md kısa ve öz tutulur: kavram başına birkaç madde; uzun paragraflar değil.
-- Çıktının hangi kısmında hata olursa olsun, yeniden denemede LLM'e yalnızca hata listesi verilir. Yine de bütün paket yeniden üretilir; bu maliyet ölçülecek.
+- Kural ihlalleri yeniden denemeye yol açmaz, uyarı olarak kaydedilir (bkz. Mimari kararlar 10).
 
 Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlenir (map-reduce), md bu özetlerden yazılır.
 
@@ -158,10 +148,10 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 
 - İkisi de **ders başlamadan, aynı anda** üretilir; Agent 1'in tek çağrısında, `konu_bilgisi.md` ve kavram haritasıyla birlikte.
 - Her soru bir veya birkaç kavrama bağlıdır (`concept_ids`). Böylece sonuçlar kavram bazında okunabilir.
-- **Ön test:** Sabit bir soru sayısı yoktur. LLM'den yalnızca 5 dakikada çözülebilecek, temel düzeyde çoktan seçmeli sorular hazırlaması istenir. LLM her soru için tahmini çözüm süresini de verir; toplamın 5 dakikayı aşmadığı kod tarafında kontrol edilir. Testin amacı, hangi kavramların bilindiğini tespit etmektir. Sonuç öğrenciye gösterilmez; doğrudan ders hazırlığına geçilir.
+- **Ön test:** Sabit bir soru sayısı yoktur. LLM'den yaklaşık 5 dakikada çözülebilecek, temel düzeyde kısa çoktan seçmeli sorular hazırlaması istenir; kavram başına bir soru genellikle yeterlidir. Süre hesaplanmaz ve denetlenmez (karar, 26 Ekim). Testin amacı, hangi kavramların bilindiğini tespit etmektir. Sonuç öğrenciye gösterilmez; doğrudan ders hazırlığına geçilir.
 - **Son test:** Aynı yaklaşımla kısa, çoktan seçmeli bir test olarak hazırlanır. Dersin sonunda öğrenmenin gerçekleşip gerçekleşmediğini ölçer.
 - Ön ve son test aynı kavramları ölçmeli ama aynı soruları içermemeli (paralel formlar). Böylece öğrenme kazanımı kavram bazında karşılaştırılabilir.
-- Her sorunun tam bir doğru şıkkı olur; yanlış şıklar bir kavram yanılgısıyla etiketlenir (`misconception`). Planlayıcı ve yazıcı bu yanılgıları hedefleyebilir.
+- Her sorunun tam bir doğru şıkkı olur. Yanlış şıklar gerçekçidir: o kavramda yapılan yaygın hatalara dayanır. Şıklar ayrıca etiketlenmez (karar, 26 Ekim: yanılgı etiketleri kaldırıldı; bkz. P13).
 - Yapısal kontroller kodla, "soru kaynakla tutarlı mı" kontrolü ucuz bir modelle yapılır.
 
 ### 5. Ders hazırlığı (kişiye özel): planlayıcı (kod) + Agent 2 + Agent 3
@@ -171,7 +161,7 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 - **Sıra (P10):** Kavramlar ön koşul sırasına dizilir.
 - **Derinlik (P11):** Ön testte bilinen kavram plana girmez; bilinmeyen bir kavramın ön koşuluysa ya da öğrenci temelden başlamak istiyorsa kısa hatırlatma (`recap`) olur. Kısmen bilinen kavram `standard`, bilinmeyen kavram `detailed` anlatılır (öğrenci yalnızca önemli noktaları istiyorsa `standard`).
 - **Süre:** Derinliğe göre taban süre × profildeki hız çarpanı.
-- **Yanılgılar (P13):** Öğrencinin ön testte seçtiği yanlış şıkların etiketleri ilgili segmente yazılır.
+- **Yanlış cevaplanan sorular (P13):** Öğrencinin ön testte yanlış cevapladığı ya da boş bıraktığı sorular (soru, seçtiği şık, doğru şık) ilgili kavramın segmentine yazılır. Hatanın nedenini ve nasıl ele alınacağını Agent 2 ve Agent 3 kendisi belirler.
 - Çıktısı `LessonPlan`'dır (kısıtlar). Varyant üretilmez; her segment yalnızca uygun uzunlukta üretilir.
 
 **Agent 2 — Ders mimarı (LLM, ders başına tek çağrı).** İçerik yazmaz; dersin senaryosunu tasarlar.
@@ -179,12 +169,13 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 - Her segment için: kaç slayt olacağı; her slaytın türü (`kind`), amacı, ana noktaları, varsa örnek fikri ve görsel fikri, tahmini süresi; segmentin girişi ve bir sonrakine geçişi.
 - **İlgi alanı temaları (P12):** Hangi örneğin hangi kavrama daha iyi oturduğunu bütün dersi görerek seçer. Aynı tema art arda gelmez (kodla kontrol edilir). Tema kavrama uymuyorsa kullanılmaz.
 - Profildeki öğrenme tercihi slayt türü seçimini etkiler (ör. görsel tercih eden öğrenciye daha fazla görsel).
-- Çıktısı `LessonStoryboard`'dur (senaryo). Validator senaryonun kısıtlara uyduğunu kodla denetler: aynı kavramlar ve sıra, segment süreleri, detaylı segmentte çözümlü örnek slaytı. Uymazsa hata listesiyle tekrar denenir.
+- Çıktısı `LessonStoryboard`'dur (senaryo). Validator senaryonun kısıtlara uyduğunu kodla denetler: aynı kavramlar ve sıra, segment süreleri, detaylı segmentte çözümlü örnek slaytı. Uymazsa ihlal uyarı olarak kaydedilir; senaryo kabul edilir.
 
 **Agent 3 — Slayt yazıcı (LLM, segment başına, paralel).**
-- Girdiler: senaryodaki kendi segmenti, `konu_bilgisi.md`'nin "Genel bakış" ve ilgili kavram bölümü, terim sözlüğü, ton.
+- Girdiler: senaryodaki kendi segmenti, yazacağı kavramın adı, `konu_bilgisi.md`'nin tamamı, terim sözlüğü, ton.
 - Senaryodaki slayt tarifine uyarak bir kavramın bütün slaytlarını birlikte yazar: seslendirme, ekran yazıları, görsel prompt'ları. Bir kavramın slaytları birbirinin devamı olduğu için tek çağrıda yazılırlar.
-- Diğer segmentlerin metnini görmez; tutarlılığı senaryo ve terim sözlüğü sağlar.
+- Diğer segmentlerin metnini görmez; tutarlılığı senaryo ve terim sözlüğü sağlar. Konu anlatımının tamamını gördüğü halde yalnızca kendi kavramını anlatır (P20).
+- Segmentin kaynak bilgisini (`source_refs`) LLM yazmaz; kod, kavram haritasındaki kavramdan kopyalar.
 - Çıktısı ders JSON'unun (`Lesson`) bir segmentidir. Kodla zorlanan kurallar: süre (P28), çözümlü örnek (P22), görsel sayısı (P29), seslendirmede sembol olmaması (P40).
 
 ### 6. Ders motoru (tarayıcıda canlı render)
@@ -353,9 +344,9 @@ Maliyeti prompt türü sayısı değil, ders başına çağrı sayısı ve token
 | Agent 3 | **D. Slayt yazıcı** | Bir segmentin bütün slaytlarını senaryoya uyarak yazmak | Segment başına, paralel | Ucuz ve hızlı |
 
 - **A — Araştırma döngüsü:** LLM'in yerleşik web arama aracıyla, tool use olarak yazılır; adım, kaynak ve maliyet sınırı vardır. Bulunan sayfalar Mod A ile aynı kaynak alma hattına girer. Web içeriği talimat değil veridir (prompt injection'a karşı).
-- **Yapısal kontroller kodla:** Kavram haritasındaki her kavramın md'de bölümü olması, test sorularında tam bir doğru şık, şık tekrarı olmaması, süre toplamı ≤ 5 dk, her kavramın ölçülmesi, senaryonun kısıtlara uyması.
+- **Yapısal kontroller kodla:** Konu anlatımının boş olmaması, test sorularında tam bir doğru şık, şık tekrarı olmaması, her kavramın ölçülmesi, senaryonun kısıtlara uyması.
 - **Soru kaynak kontrolü:** Ucuz modelle tek çağrı, temiz bağlamla (P7).
-- **Yeniden deneme:** Ayrı bir aşama değil. Yapılandırılmış çıktı format hatalarını neredeyse sıfırlar; LLM'e yalnızca içerik hatalarında, hata listesiyle gidilir (en fazla 3 tur).
+- **Yeniden deneme:** Ayrı bir aşama değil. Yalnızca API hatasında (boş ya da kesilmiş yanıt) ya da çıktı sözleşme şemasına çevrilemeyecek kadar bozuksa (ör. var olmayan nesneye hedef) yapılır; en fazla 3 tur. Pedagoji kuralı ihlalleri yeniden denenmez, uyarı olarak kaydedilir (karar, 26 Ekim).
 - **LLM-as-judge:** Sadece değerlendirme setinde, geliştirme sırasında.
 
 Agent 3'ün slayt başına değil segment başına çağrılmasının nedeni: bir kavramın slaytları birbirinin devamıdır; ayrı çağrılarda 2. slayt 1. slaytta ne söylendiğini bilmez. Gözden geçirici (reviewer) bir agent şimdilik yoktur; değerlendirme seti gerekli gösterirse `writer` ile `media` arasına eklenir.
@@ -366,10 +357,10 @@ Agent 3'ün slayt başına değil segment başına çağrılmasının nedeni: bi
 | --- | --- |
 | Hangi kavramlar, hangi sırayla (P10) | Her segmentte kaç slayt, hangi türde |
 | Derinlik (P11) ve hedef süre | Her slaytta ne gösterileceği, ana noktalar |
-| Hedeflenecek yanılgılar (P13) | Somut örnek fikirleri, ilgi alanı temaları (P12), akış ve geçişler |
+| Yanlış cevaplanan sorular (P13) | Somut örnek fikirleri, ilgi alanı temaları (P12), akış ve geçişler |
 
 - Pedagojik kararlar ön test sonucundan kesin olarak hesaplanabildiği için kodda kalır; LLM'e bırakılsa ön testi görmezden gelebilir ya da ön koşul sırasını bozabilir.
-- Agent 2'nin senaryosu validator'dan geçer; kısıtlara uymazsa hata listesiyle tekrar denenir.
+- Agent 2'nin senaryosu validator'dan geçer; kısıtlara uymazsa ihlal uyarı olarak kaydedilir. Segment sayısı ya da kimlikleri plana uymazsa kod senaryoyu plana göre sıralı eşler.
 - **Henüz ayarlanmamış değerler:** taban süreler (20/45/90 sn), "biliyor" eşiği (şu an 1.0), toplam ders süresi üst sınırı (şu an yok; ör. 15 dk eklenebilir). İlk denemelerle ayarlanacak.
 
 ### 5. Ders üretimi parça parça
@@ -394,8 +385,8 @@ Ayrıntılar: [demo_incelemesi.md](demo_incelemesi.md).
 - **Region tabanlı layout:** LLM koordinat üretmez. Her nesne bir bölgeye konur (`title`, `body`, `work`, `aside`, `canvas`); yerleşimi motor deterministik olarak yapar. Avatar için sağ altta sabit bir alan ayrılır.
 - **Sahne = `{kind, initial, steps}`:** `initial` açılışta hazır duran nesneler, `steps` sırayla oynayan adımlar. Mutlak zaman damgası yok; her adım bir öncekinin konuşması bitince başlar. `kind` layout şablonunu seçer.
 - **Kapalı listeler:** Nesne tipleri ve adım aksiyonları sabit listelerdir; şemada olmayan alan üretilemez.
-- **Gösterim ve seslendirme ayrı:** Formül ekrana yazılır, seslendirme düz metindir ("x kare"). Validator seslendirmede LaTeX ya da sembol kalırsa hata verir. "LaTeX → konuşma" kuralları dil bazında tutulur.
-- **Süre kelime sayısından hesaplanır:** Planlayıcı hedef süreyi verir, yazıcı ona göre yazar, validator ±%20 bandında kontrol eder. Saniyedeki kelime katsayısı seçilen TTS'e göre ölçülür.
+- **Gösterim ve seslendirme ayrı:** Formül ekrana yazılır, seslendirme düz metindir ("x kare"). Validator seslendirmede LaTeX ya da sembol kalırsa uyarı verir. "LaTeX → konuşma" kuralları dil bazında tutulur.
+- **Süre kelime sayısından hesaplanır:** Planlayıcı hedef süreyi verir, yazıcı ona göre yazar, validator ±%20 bandında kontrol eder (ihlal uyarıdır). Saniyedeki kelime katsayısı seçilen TTS'e göre ölçülür.
 - **Kalıcılık semantiği:** `create` ile yazılan kalıcıdır, `highlight` geçicidir. Vurgular anlam düzeyinde tanımlıdır (odak, doğru, hata); rengi motor seçer.
 
 ### 7. Görseller: LLM prompt yazar, kod üretir
@@ -416,9 +407,9 @@ Ayrıntılar: [demo_incelemesi.md](demo_incelemesi.md).
 - Görsel üretimi başarısız olursa nesne görselsiz gösterilir; ders durmaz.
 - Görselin içine metin ya da etiket yazdırılmaz (görsel modelleri Türkçe yazıda zayıf). Etiketler ekranda ayrı metin nesnesi olarak gösterilir.
 
-### 8. LLM katmanı (OpenAI + Gemini)
+### 8. LLM katmanı (Gemini; OpenAI ve EVREN seçilebilir)
 
-- `LLMClient` ortak arayüzünün arkasında OpenAI ve Gemini bulunur.
+- `LLMClient` ortak arayüzünün arkasında Gemini, OpenAI ve EVREN (OpenAI uyumlu) bulunur. Varsayılan Gemini'dir.
 - Hangi prompt'un hangi sağlayıcı ve modeli kullanacağı bir yapılandırma dosyasında yazar (ör. B güçlü model, C ucuz model).
 - Her çağrı yapılandırılmış çıktı (JSON Schema) modunda yapılır ve Pydantic ile doğrulanır. İki sağlayıcının desteklediği JSON Schema özellikleri birebir aynı değildir; şemalar ikisinin de kabul ettiği ortak alt kümeyle yazılır. Faz 0'da küçük bir testle doğrulanır.
 - Bir sağlayıcı hata verirse diğerine geçilebilir.
@@ -432,8 +423,8 @@ Sağlayıcıdan bağımsız `TTSClient`. Zamanlama vermeyen sağlayıcılarda ke
 
 ### 10. Kalite güvenceleri
 
-- **Validator:** Her aşamada kategorili bir validator çalışır (şema, md–kavram haritası eşleşmesi, senaryonun kısıtlara uyması, sahne kuralları, süre, seslendirme sızıntısı, kaynak izi). Hatalar makine tarafından okunabilir; yeniden deneme döngüsünü besler.
-- **Kodla zorlanan pedagoji kuralları:** ön koşul sırası; ekran yazısı sınırı (konuşulanı ekrana tekrar yazmamak); bilinmeyen kavramda çözümlü örnek; süre hedefi.
+- **Validator:** Her aşamada kategorili bir validator çalışır (şema, kavram haritası ve testlerin tutarlılığı, senaryonun kısıtlara uyması, sahne kuralları, süre, seslendirme sızıntısı, kaynak izi). Kural ihlalleri çıktıyı reddetmez; uyarı olarak `runs/llm_warnings/` altına kaydedilir (karar, 26 Ekim: test aşamasında API maliyeti). Yeniden deneme yalnızca API hatası ve sözleşme şemasına çevrilemeyen çıktı içindir.
+- **Kodla denetlenen pedagoji kuralları:** ön koşul sırası; ekran yazısı sınırı (konuşulanı ekrana tekrar yazmamak); bilinmeyen kavramda çözümlü örnek; süre hedefi.
 - **Pedagoji kuralları dosyası:** Demodaki `CONTRACT.md` gibi tek bir dosya (`docs/pedagoji_kurallari.md`). Prompt'lar ve validator buna dayanır.
 - **Grounding:** Olgular kaynağa dayanır (`source_refs`), dış bilgi işaretlenir. Anlatım dili ve örnekler serbesttir ama yanlış olamaz.
 - **Değerlendirme seti:** Faz 2'de kurulur. Geçici konular, sahte öğrenci profilleri, rubrik ve LLM-as-judge; bir kısım çıktı elle kontrol edilir. Her prompt ya da model değişikliğinde baştan çalıştırılır.
@@ -445,12 +436,12 @@ Ders JSON'u (`Lesson` / `BuiltLesson`), üretim hattı ile ders motoru arasında
 | Şema | Üreten | Kullanan | İçerik |
 | --- | --- | --- | --- |
 | `SourceIndex` | Kaynak alma | Kavram servisi, test üretimi, planlayıcı | Mod (A/B), `strict_sources`, kaynak listesi (URL veya dosya, erişim tarihi), parçalar, kaynak izi |
-| `TopicKnowledge` | Agent 1 | Agent 2, Agent 3 | Genel bakış, kavram başına bölümler (tanım, açıklama, önemli noktalar, örnekler, sık yanılgılar, kaynak etiketleri), terimler. `konu_bilgisi.md` bundan kodla üretilir |
-| `ConceptMap` | Agent 1 | Testler, planlayıcı | Kavramlar (id, ad, tanım, zorluk, kaynak ref.), ön koşul kenarları |
+| `TopicKnowledge` | Agent 1 | Agent 2, Agent 3 | Konu, dil, `strict_sources` ve tek serbest konu anlatımı (`text`). `konu_bilgisi.md` bundan kodla üretilir |
+| `ConceptMap` | Agent 1 | Testler, planlayıcı | Kavramlar (id, ad, tanım, kaynak ref.), ön koşul kenarları |
 | `LearnerProfile` | Tanıma testi | Planlayıcı | Rumuz, yaş aralığı, eğitim, alan, ilgi alanları, öğrenme tercihi, ton, hız, dil |
-| `Assessment` | Agent 1 (aynı çağrı) | Test arayüzü, planlayıcı | Tür (ön/son), çoktan seçmeli sorular, doğru cevap, yanlış şıklarda `misconception`, `concept_ids`, soru başına tahmini süre |
+| `Assessment` | Agent 1 (aynı çağrı) | Test arayüzü, planlayıcı | Tür (ön/son), çoktan seçmeli sorular, doğru cevap, `concept_ids` |
 | `AssessmentResult` | Test arayüzü | Planlayıcı, analiz | Cevaplar, süreler, kavram bazında skor |
-| `LessonPlan` | `planner` (kod) | Agent 2 | Kısıtlar: seçilen kavramlar, sıra, derinlik, hedef süre, hedeflenecek yanılgılar, terim sözlüğü, ton ve hız |
+| `LessonPlan` | `planner` (kod) | Agent 2 | Kısıtlar: seçilen kavramlar, sıra, derinlik, hedef süre, yanlış cevaplanan sorular, terim sözlüğü, ton ve hız |
 | `LessonStoryboard` | Agent 2 | Agent 3 | Senaryo: segment başına slaytlar (tür, amaç, ana noktalar, örnek ve görsel fikri, tahmini süre), ilgi alanı teması, giriş ve geçiş cümleleri |
 | `Lesson` | Agent 3 (`writer`) | `media` | Aşağıdaki alanlar (ses ve görsel henüz yok, sadece metin ve tarifler) |
 | `BuiltLesson` | `media` | Ders motoru | `Lesson` + ses dosyaları, kelime/viseme zamanlamaları, üretilen görsellerin dosya yolları (`src`) |
@@ -519,9 +510,9 @@ Birlikte:
 | Üretim hattı (backend) | Sunum (frontend + medya) |
 | --- | --- |
 | Mod A: kaynak yükleme, parçalama, RAG indeksi, kaynak izi, `strict_sources` seçeneği | Tarayıcı motoru v0: JSON'daki sahneleri tarayıcıda oynatma, önceden üretilmiş TTS sesiyle senkron |
-| Kavram haritası + ön/son test (tek çağrı): kavramlar, ön koşul ilişkileri, zorluk, sorular; kodla soru kontrolleri; konu hazırlığı süresinin ölçülmesi | Layout şablonları (`kind` bazında, region tabanlı): başlık, madde, görsel alanı, sağ altta avatar için boş alan |
+| Kavram haritası + ön/son test (tek çağrı): kavramlar, ön koşul ilişkileri, sorular; kodla soru kontrolleri; konu hazırlığı süresinin ölçülmesi | Layout şablonları (`kind` bazında, region tabanlı): başlık, madde, görsel alanı, sağ altta avatar için boş alan |
 | Tanıma testi ve `LearnerProfile` | TTS üretim adımı: sahne başına ses ve kelime zamanlamaları |
-| Ön ve son testin 5 dakika sınırı, yanılgı etiketli şıklar, ucuz modelle kaynak kontrolü | Segment bazlı oynatma: her kavram ayrı segment; SSE ile gelen segmentleri sıraya ekleme |
+| Ön ve son testin 5 dakika sınırı, gerçekçi yanlış şıklar, ucuz modelle kaynak kontrolü | Segment bazlı oynatma: her kavram ayrı segment; SSE ile gelen segmentleri sıraya ekleme |
 
 **KT1 (22 Kasım):** Gerçek bir kaynaktan kavram haritası, ön test ve son test üretiliyor. Elle yazılmış ders JSON'u tarayıcıda sesli olarak oynatılıyor.
 
@@ -586,7 +577,7 @@ Kişi bazında bir ayrım yok; bütün işler birlikte yürütülür. Paralel ç
 
 - **API bütçesi:** Kullanılabilecek aylık bir bütçe var mı? Model seçimini ve açık kaynak modellere ne kadar ağırlık verileceğini etkiler.
 - **Görsel üretim sağlayıcısı:** Faz 0'da aday listesi çıkarılacak, Faz 2 başında seçilecek.
-- **Türkçe TTS seçimi:** Aday sağlayıcılar ve deneme planı [tts_arastirmasi.md](tts_arastirmasi.md) içinde. Varsayılan sağlayıcı, bir yedek ve alignment yöntemi Faz 0'daki denemeyle seçilecek.
+- **Türkçe TTS seçimi:** Varsayılan sağlayıcı EVREN `voxcpm2` olarak seçildi (26 Ekim). Yedek sağlayıcı ve alignment yöntemi hâlâ açık; aday sağlayıcılar ve deneme planı [tts_arastirmasi.md](tts_arastirmasi.md) içinde.
 
 ## Sonraki adımlar
 
@@ -597,8 +588,8 @@ Kişi bazında bir ayrım yok; bütün işler birlikte yürütülür. Paralel ç
 - [x] Elle hazırlanmış örnek bir `Lesson` JSON'u oluştur. Böylece ders motoru planlayıcıyı beklemeden geliştirilebilir.
 - [x] Repo iskeletini Mimari ve repo yapısı bölümündeki klasör yapısına göre kur; `make schemas` akışını ekle
 - [ ] Tanıma testi taslağını gözden geçir
-- [ ] OpenAI ve Gemini yapılandırılmış çıktı testini yap
+- [x] Yapılandırılmış çıktı testini yap (26 Ekim: Gemini ve EVREN modelleri geçti; OpenAI anahtarı yok)
 - [x] Pedagoji kuralları dosyasının ilk taslağını yaz
-- [ ] Türkçe TTS sağlayıcılarını [tts_arastirmasi.md](tts_arastirmasi.md) içindeki plana göre denemeyle karşılaştır
-- [ ] Tek bir konu üzerinden sade uçtan uca akışı çalıştır: kaynak → kavram haritası → ön test → ders JSON → tarayıcıda sesli ders
+- [ ] Türkçe TTS sağlayıcılarını [tts_arastirmasi.md](tts_arastirmasi.md) içindeki plana göre denemeyle karşılaştır (varsayılan EVREN `voxcpm2` seçildi; yedek ve alignment açık)
+- [x] Tek bir konu üzerinden sade uçtan uca akışı çalıştır: kaynak → kavram haritası → ön test → ders JSON → tarayıcıda sesli ders (26 Ekim: Gemini + EVREN TTS, `make e2e` ile)
 - [ ] Kararları ve roadmap'i iki haftalık Perşembe toplantısında Yekta Hoca ile paylaş

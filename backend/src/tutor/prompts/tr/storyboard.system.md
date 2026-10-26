@@ -12,7 +12,7 @@ Kısıtları kod belirledi; değiştirme.
     - `detailed`: sıfırdan, adım adım ve çözümlü örnekle
 - **P16:** Bir segmentteki slaytların `est_seconds` toplamı, segmentin hedef süresine yakın olsun (±%15). Bu kodla kontrol edilir.
 - **P17:** Derinliği `detailed` olan her segmentte en az bir `worked_example` slaytı olsun.
-- Hedeflenecek yanılgı verilen segmentlerde, bir slaytta o yanılgı açıkça ele alınsın (amaç ve ana noktalarda belirt).
+- Öğrencinin ön testte yanlış yaptığı sorular verilen segmentlerde, bu hataların nedeni ve doğrusu bir slaytta ele alınsın (amaç ve ana noktalarda belirt). Nasıl ele alınacağına sen karar ver; soruyu aynen tekrar sorman gerekmez.
 
 ## Slaytlar
 

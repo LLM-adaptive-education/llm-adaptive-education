@@ -35,18 +35,19 @@ class Settings(BaseSettings):
 
     # Prompt → model yönlendirmesi ("sağlayıcı:model"). Güçlü model ders başına bir kez
     # (kavram haritası + testler), hızlı model çok sayıda çağrıda (segment yazıcı, kontroller).
-    llm_strong: str = "openai:gpt-5-mini"
+    llm_strong: str = "gemini:gemini-2.5-flash"
     llm_fast: str = "gemini:gemini-2.5-flash"
     llm_max_attempts: int = 3
 
-    # Medya sağlayıcıları; gerçek sağlayıcılar Faz 0 denemesinden sonra eklenecek.
+    # Medya sağlayıcıları. TTS: "mock" ya da "evren" (anahtar yoksa mock). Görsel: henüz mock.
     tts_provider: str = "mock"
     tts_voice: str = "default"
+    evren_tts_model: str = "voxcpm2"
     image_provider: str = "mock"
 
     # Konuşma hızı: seslendirme süresini kelime sayısından hesaplamak için.
-    # Seçilen TTS sağlayıcısına göre ölçülüp güncellenecek (bkz. docs/tts_arastirmasi.md).
-    words_per_second: float = 2.5
+    # EVREN voxcpm2 ile ölçüldü (26 Ekim, örnek ders cümleleri; bkz. docs/tts_arastirmasi.md).
+    words_per_second: float = 2.1
 
 
 settings = Settings()

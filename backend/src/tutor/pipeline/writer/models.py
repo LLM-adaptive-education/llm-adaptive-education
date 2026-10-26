@@ -33,5 +33,3 @@ class SceneOut(BaseModel):
 class SegmentOut(BaseModel):
     scenes: list[SceneOut]
     interest_theme_used: str | None
-    chunk_ids: list[str]
-    uses_external: bool

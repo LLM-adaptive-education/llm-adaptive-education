@@ -105,7 +105,6 @@ async def prepare_topic(ctx: JobContext, inp: TopicInput) -> None:
         stage="ready",
         concepts=len(cmap.concepts),
         pre_test_questions=len(pre.questions),
-        pre_test_seconds=pre.total_seconds,
     )
 
 
@@ -142,7 +141,9 @@ async def prepare_lesson(ctx: JobContext, inp: LessonInput) -> None:
         started = time.perf_counter()
         store.save(
             "05_plan",
-            plan_lesson(lesson_id=ctx.job.id, cmap=cmap, result=result, profile=profile),
+            plan_lesson(
+                lesson_id=ctx.job.id, cmap=cmap, pre_test=pre, result=result, profile=profile
+            ),
         )
         store.record_timing("plan", time.perf_counter() - started)
     plan = store.load("05_plan", LessonPlan)
@@ -168,7 +169,11 @@ async def prepare_lesson(ctx: JobContext, inp: LessonInput) -> None:
         else:
             async with limit:
                 written = await write_segment(
-                    plan=plan, board=board, planned=plan.segments[i], knowledge=knowledge
+                    plan=plan,
+                    board=board,
+                    planned=plan.segments[i],
+                    knowledge=knowledge,
+                    cmap=cmap,
                 )
                 segment = await builder.build_segment(written, plan.language)
             store.save(name, segment)

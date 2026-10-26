@@ -2,13 +2,13 @@
   "topic": "Fotosentez",
   "language": "tr",
   "concepts": [
-    { "id": "c_fotosentez", "name": "Fotosentez", "difficulty": "basic",
+    { "id": "c_fotosentez", "name": "Fotosentez",
       "definition": "Bitkilerin ışık enerjisiyle karbondioksit ve sudan glikoz ve oksijen üretmesi.",
       "source_refs": [ { "chunk_id": "ch_01" } ] },
-    { "id": "c_klorofil", "name": "Klorofil", "difficulty": "basic",
+    { "id": "c_klorofil", "name": "Klorofil",
       "definition": "Kloroplastlarda bulunan, ışığı soğuran yeşil pigment.",
       "source_refs": [ { "chunk_id": "ch_02" } ] },
-    { "id": "c_denklem", "name": "Fotosentez denklemi", "difficulty": "intermediate",
+    { "id": "c_denklem", "name": "Fotosentez denklemi",
       "definition": "6CO2 + 6H2O + ışık enerjisi → C6H12O6 + 6O2.",
       "source_refs": [ { "chunk_id": "ch_03" } ] }
   ],

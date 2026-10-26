@@ -87,6 +87,18 @@ Bu tasarımın kuralları:
 4. **Alignment testi:** Zamanlama vermeyen bir sağlayıcının sesi üzerinde MMS veya WhisperX ile kelime zamanlaması çıkarılır. Sonuç, zamanlama veren bir sağlayıcının verisiyle karşılaştırılır.
 5. **Karar:** Varsayılan sağlayıcı, bir yedek sağlayıcı ve alignment yöntemi seçilir.
 
+## Karar: EVREN `voxcpm2` (26 Ekim)
+
+EVREN (SSYZ) kendi API'sinde bir TTS modeli sunuyor: `voxcpm2`, OpenAI uyumlu `/v1/audio/speech` uç noktası. EVREN anahtarımız olduğu için ilk denemeyi onunla yaptık ve varsayılan TTS sağlayıcısı olarak seçtik (LLM için Gemini kullanılıyor).
+
+- **Ses kalitesi:** Dinleyerek değerlendirdik, Türkçe doğal ve anlaşılır.
+- **Telaffuz:** Üretilen ses EVREN'in `qwen3-asr-1.7b` modeliyle geri yazıya çevrildi; metin harfi harfine aynı çıktı ("ö", "ü", "ş", "ı" dahil).
+- **Gecikme:** 7–17 kelimelik cümlelerde istek 0,6–2,2 sn sürdü.
+- **Konuşma hızı:** Örnek dersteki seslendirme cümleleriyle ölçüldü. Ortalama 2,1 kelime/sn (cümleye göre 1,75–2,5). `words_per_second` buna göre 2,1 yapıldı.
+- **Biçim:** WAV (48 kHz, mono) ve MP3 destekleniyor. Şimdilik WAV kullanılıyor; süre dosyadan okunuyor. 10 dakikalık bir ders yaklaşık 55 MB tutar; pilot öncesinde MP3'e geçilmeli.
+- **Zamanlama verisi:** Yok. ASR modeli de kelime zamanlaması vermiyor (`verbose_json` desteklenmiyor). Forced alignment eklenene kadar kelime zamanlamaları ses süresinden, kelime uzunluklarıyla orantılı tahmin ediliyor.
+- **Açık kalanlar:** Ses seçenekleri (`voice`), kota ve yedek sağlayıcı.
+
 ## Kaynaklar
 
 - [Azure — Get facial position with viseme](https://docs.azure.cn/en-us/ai-services/speech-service/how-to-speech-synthesis-viseme)
