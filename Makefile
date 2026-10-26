@@ -1,6 +1,6 @@
 # Proje A — geliştirme komutları. Komutlar repo kökünden çalıştırılır.
 
-.PHONY: help install schemas schemas-check test e2e lint format dev-backend dev-frontend services
+.PHONY: help install schemas schemas-check test e2e lint format dev-backend dev-backend-mock dev-frontend services
 
 help:
 	@echo "make install       backend ve frontend bağımlılıklarını kur"
@@ -11,6 +11,7 @@ help:
 	@echo "make lint          ruff + TypeScript kontrolü"
 	@echo "make format        ruff format"
 	@echo "make dev-backend   FastAPI (http://localhost:8000)"
+	@echo "make dev-backend-mock  FastAPI, API çağrısı yok: sahte LLM (çağrı başına 8 sn) ve sahte ses; çıktılar runs/mock"
 	@echo "make dev-frontend  Vite (http://localhost:5173; ?autoplay=1&fast=1 örnek dersi hızlı oynatır)"
 	@echo "make services      Postgres ve Redis (docker compose)"
 
@@ -41,6 +42,12 @@ format:
 
 dev-backend:
 	cd backend && uv run uvicorn tutor.api.main:app --reload --port 8000
+
+# Anahtarlar boşaltılır (.env'dekileri ortam değişkenleri ezer); her şey mock'a düşer.
+dev-backend-mock:
+	cd backend && GEMINI_API_KEY= OPENAI_API_KEY= EVREN_API_KEY= TTS_PROVIDER=mock \
+		MOCK_LLM_DELAY_SECONDS=8 RUNS_DIR=$(CURDIR)/runs/mock \
+		uv run uvicorn tutor.api.main:app --reload --port 8000
 
 dev-frontend:
 	cd frontend && npm run dev

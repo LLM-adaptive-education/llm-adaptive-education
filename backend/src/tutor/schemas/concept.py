@@ -1,19 +1,14 @@
 """Kavram haritası: `ConceptMap`."""
 
-from typing import Literal
-
 from pydantic import Field, model_validator
 
 from .common import Id, Language, SourceRef, Strict
-
-Difficulty = Literal["basic", "intermediate", "advanced"]
 
 
 class Concept(Strict):
     id: Id
     name: str
     definition: str = Field(description="Bir-iki cümlelik kısa tanım.")
-    difficulty: Difficulty
     source_refs: list[SourceRef] = Field(default_factory=list)
 
 

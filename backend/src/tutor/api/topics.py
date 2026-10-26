@@ -81,7 +81,7 @@ def get_topic(topic_id: str) -> TopicSummary:
 
 @router.get("/{topic_id}/pre-test", response_model=PublicAssessment)
 def get_pre_test(topic_id: str) -> PublicAssessment:
-    """Tarayıcıya giden ön test: doğru cevap ve yanılgı etiketi içermez."""
+    """Tarayıcıya giden ön test: doğru cevabı içermez."""
     store = _store(topic_id)
     if not store.has("02_concept_map"):
         raise HTTPException(409, "ön test henüz hazır değil")

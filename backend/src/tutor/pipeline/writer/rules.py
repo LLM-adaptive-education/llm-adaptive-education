@@ -1,5 +1,5 @@
-"""Segment için kodla zorlanan kurallar (docs/pedagoji_kurallari.md). Her ihlal bir hata
-mesajı olarak döner; mesajlar LLM'e geri verildiği için neyin düzeltileceğini söyler."""
+"""Segment için kodla denetlenen kurallar (docs/pedagoji_kurallari.md). Her ihlal bir mesaj
+olarak döner; çağıran bunları uyarı olarak kaydeder (çıktı reddedilmez)."""
 
 import re
 

@@ -77,10 +77,14 @@ def _run_dir(lesson_id: str):
 def get_lesson_info(lesson_id: str) -> LessonInfo:
     """Sayfa yenilenince durumu toparlamak için: kaç segment var, hangileri hazır."""
     store = RunStore(_run_dir(lesson_id))
-    total = len(store.load("05_plan", LessonPlan).segments) if store.has("05_plan") else None
+    plan = store.load("05_plan", LessonPlan) if store.has("05_plan") else None
     ready = sorted(int(p.stem.split("_")[1]) for p in store.dir.glob("segment_[0-9][0-9].json"))
     return LessonInfo(
-        id=lesson_id, total_segments=total, ready_segments=ready, finished=store.has("built_lesson")
+        id=lesson_id,
+        total_segments=len(plan.segments) if plan else None,
+        segment_titles=[s.concept_name for s in plan.segments] if plan else [],
+        ready_segments=ready,
+        finished=store.has("built_lesson"),
     )
 
 

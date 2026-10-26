@@ -1,16 +1,28 @@
 import { useState } from "react";
 import { createTopic } from "../api/client";
+import { Guide } from "../components/Guide/Guide";
 import { t } from "../i18n";
 
 const ACCEPT = ".pdf,.txt,.md,.vtt,.srt";
+const MAX_BYTES = 20 * 1024 * 1024;
 
-/** Konu oluşturma. Mod A (kaynak yükleme) çalışır; Mod B (yalnızca konu) Faz 2'nin sonunda. */
-export function TopicForm({ onCreated }: { onCreated: (jobId: string) => void }) {
+/** Konu ve kaynak girişi. Mod A (kaynak yükleme) çalışır; Mod B (yalnızca konu) henüz yok ve
+ *  kapalı gösterilir. İki mod ayrı kartlarda sunulur (docs/design.md). */
+export function TopicForm({ nickname, onCreated }: { nickname: string; onCreated: (jobId: string, topic: string) => void }) {
   const [topic, setTopic] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [strict, setStrict] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const add = (list: FileList | null) => {
+    const picked = Array.from(list ?? []);
+    const tooBig = picked.find((f) => f.size > MAX_BYTES);
+    if (tooBig) setError(t("topic.too_big", { name: tooBig.name }));
+    else setError(null);
+    setFiles((prev) => [...prev, ...picked.filter((f) => f.size <= MAX_BYTES && !prev.some((p) => p.name === f.name))]);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,36 +30,103 @@ export function TopicForm({ onCreated }: { onCreated: (jobId: string) => void })
     setError(null);
     try {
       const job = await createTopic(topic.trim(), files, strict);
-      onCreated(job.id);
+      onCreated(job.id, topic.trim());
     } catch (err) {
-      setError(String(err));
+      setError(t("error.generic", { message: String(err) }));
       setBusy(false);
     }
   };
 
   return (
     <form className="card form" onSubmit={submit}>
-      <h2>{t("topic.title")}</h2>
-      <div className="tabs">
-        <button type="button" className="tab selected">{t("topic.mode_a")}</button>
-        <button type="button" className="tab" disabled>{t("topic.mode_b")}</button>
+      <Guide>
+        <p>{t("topic.greet", { name: nickname })}</p>
+      </Guide>
+
+      <div className="mode-cards" role="radiogroup" aria-label={t("topic.mode")}>
+        <div className="mode-card selected" role="radio" aria-checked="true">
+          <strong>{t("topic.mode_a")}</strong>
+          <span className="muted small">{t("topic.mode_a.desc")}</span>
+        </div>
+        <div className="mode-card disabled" role="radio" aria-checked="false" aria-disabled="true">
+          <strong>{t("topic.mode_b")} <span className="badge">{t("common.soon")}</span></strong>
+          <span className="muted small">{t("topic.mode_b.desc")}</span>
+        </div>
       </div>
+
       <label className="field">
-        <span>{t("topic.name")}</span>
-        <input value={topic} maxLength={200} placeholder={t("topic.name.placeholder")} onChange={(e) => setTopic(e.target.value)} />
+        <span className="field-label">{t("topic.name")}</span>
+        <input className="input" value={topic} maxLength={200} placeholder={t("topic.name.placeholder")} onChange={(e) => setTopic(e.target.value)} />
       </label>
-      <label className="field">
-        <span>{t("topic.files")}</span>
-        <input type="file" multiple accept={ACCEPT} onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
-      </label>
-      <label className="check">
+
+      <div className="field">
+        <span className="field-label">{t("topic.files")}</span>
+        <label
+          className={dragging ? "dropzone dragging" : "dropzone"}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            add(e.dataTransfer.files);
+          }}
+        >
+          <input
+            type="file"
+            multiple
+            accept={ACCEPT}
+            className="visually-hidden"
+            onChange={(e) => {
+              add(e.target.files);
+              e.target.value = "";
+            }}
+          />
+          <span className="dropzone-title">{t("topic.drop")}</span>
+          <span className="muted small">{t("topic.files.hint")}</span>
+        </label>
+        {files.length > 0 && (
+          <ul className="file-list">
+            {files.map((f) => (
+              <li key={f.name}>
+                <span>{f.name}</span>
+                <span className="muted small">{formatSize(f.size)}</span>
+                <button
+                  type="button"
+                  className="button link"
+                  aria-label={t("topic.remove", { name: f.name })}
+                  onClick={() => setFiles((prev) => prev.filter((p) => p !== f))}
+                >
+                  {t("common.remove")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <label className="toggle-row">
         <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} />
-        {t("topic.strict")}
+        <span>
+          <strong>{t("topic.strict")}</strong>
+          <span className="muted small">{t(strict ? "topic.strict.on" : "topic.strict.off")}</span>
+        </span>
       </label>
-      {error && <p role="alert" className="error">{t("error.generic", { message: error })}</p>}
-      <button type="submit" className="primary" disabled={!topic.trim() || files.length === 0 || busy}>
-        {t("topic.create")}
-      </button>
+
+      {error && <p role="alert" className="notice">{error}</p>}
+
+      <div className="actions">
+        <span className="muted small">{files.length === 0 ? t("topic.need_files") : ""}</span>
+        <button type="submit" className="button primary" disabled={!topic.trim() || files.length === 0 || busy}>
+          {t("topic.create")}
+        </button>
+      </div>
     </form>
   );
+}
+
+function formatSize(bytes: number): string {
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }

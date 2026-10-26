@@ -91,7 +91,7 @@ Aşağıdakilerin hepsi onaylandı ve [proje_a_sistem_tasarimi.md](proje_a_siste
 
 - [x] Region tabanlı layout ve `{kind, initial, steps}` sahne yapısını `Lesson` şemasına almak
 - [x] Süreyi kelime sayısından hesaplamak ve validator ile ±%20 bandında kontrol etmek
-- [x] Her pipeline aşamasına kategorili validator ve en fazla 3 turlu düzeltme döngüsü koymak
-- [x] Ön ve son test sorularında yanlış şıkları yanılgı etiketiyle üretmek
+- [x] Her pipeline aşamasına kategorili validator ve en fazla 3 turlu düzeltme döngüsü koymak — 26 Ekim'de değişti: kural ihlalleri uyarıdır, yeniden deneme yalnızca API hatası ve bozuk şema içindir
+- [x] Ön ve son test sorularında yanlış şıkları yanılgı etiketiyle üretmek — 26 Ekim'de kaldırıldı: şıklar etiketlenmiyor, yanlış cevaplanan sorular doğrudan derse veriliyor (P4, P13, P25)
 - [x] Ses cache'ini, mock modunu ve tarayıcı TTS fallback'ini `media` ve motor için baştan kurmak
 - [x] `CONTRACT.md` benzeri tek sözleşme dosyasını ve "çözülmüş kararlar" listesini `CLAUDE.md` düzenine almak

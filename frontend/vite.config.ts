@@ -6,10 +6,10 @@ export default defineConfig({
   server: {
     // shared/ (örnek JSON'lar) frontend klasörünün dışında; dev sunucusunun okuyabilmesi için.
     fs: { allow: [".."] },
-    // /api isteklerini backend'e yönlendir (CORS gerekmez).
+    // /api isteklerini backend'e yönlendir (CORS gerekmez). API_TARGET ile değiştirilebilir.
     proxy: {
       "/api": {
-        target: "http://localhost:8000",
+        target: process.env.API_TARGET ?? "http://localhost:8000",
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ""),
       },

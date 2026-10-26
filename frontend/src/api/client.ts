@@ -1,6 +1,7 @@
 /** Backend istemcisi. Geliştirmede Vite, üretimde Caddy `/api` isteklerini backend'e yönlendirir. */
 import type {
   Answer,
+  BuiltLesson,
   JobEventOut,
   JobRef,
   LearnerProfile,
@@ -66,6 +67,7 @@ export const submitPostTest = (topicId: string, learnerId: string, answers: Answ
 export const createLesson = (topicId: string, learnerId: string) =>
   post<JobRef>("/lessons", { topic_id: topicId, learner_id: learnerId });
 export const buildExampleLesson = () => post<JobRef>("/lessons/example", {});
+export const getLesson = (id: string) => get<BuiltLesson>(`/lessons/${id}`);
 export const getLessonInfo = (id: string) => get<LessonInfo>(`/lessons/${id}/info`);
 export const getSegment = (lessonId: string, index: number) =>
   get<Segment>(`/lessons/${lessonId}/segments/${index}`);

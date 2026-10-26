@@ -20,17 +20,12 @@
           },
           "title": "Options",
           "type": "array"
-        },
-        "est_seconds": {
-          "title": "Est Seconds",
-          "type": "integer"
         }
       },
       "required": [
         "id",
         "stem",
-        "options",
-        "est_seconds"
+        "options"
       ],
       "title": "PublicQuestion",
       "type": "object"
@@ -64,18 +59,13 @@
       },
       "title": "Questions",
       "type": "array"
-    },
-    "total_seconds": {
-      "title": "Total Seconds",
-      "type": "integer"
     }
   },
   "required": [
     "id",
     "kind",
     "language",
-    "questions",
-    "total_seconds"
+    "questions"
   ],
   "title": "PublicAssessment",
   "type": "object"

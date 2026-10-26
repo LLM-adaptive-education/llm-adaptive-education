@@ -23,8 +23,8 @@ export function DevExample() {
 
   return (
     <>
-      {!requested && <button className="primary" onClick={build}>{t("dev.buildExample")}</button>}
-      {error && <p role="alert" className="error">{t("error.generic", { message: error })}</p>}
+      {!requested && <button type="button" className="button primary" onClick={build}>{t("dev.buildExample")}</button>}
+      {error && <p role="alert" className="notice">{t("error.generic", { message: error })}</p>}
       {lessonId && (
         <LessonScreen lessonId={lessonId} onFinished={() => {}} onError={setError} autoStart={AUTOPLAY} />
       )}

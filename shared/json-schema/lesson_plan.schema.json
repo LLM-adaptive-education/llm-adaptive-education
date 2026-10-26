@@ -19,6 +19,39 @@
       "title": "GlossaryTerm",
       "type": "object"
     },
+    "MissedQuestion": {
+      "additionalProperties": false,
+      "description": "Öğrencinin ön testte yanlış cevapladığı ya da boş bıraktığı soru (P13).",
+      "properties": {
+        "stem": {
+          "title": "Stem",
+          "type": "string"
+        },
+        "chosen": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Öğrencinin seçtiği şık; boş bıraktıysa None.",
+          "title": "Chosen"
+        },
+        "correct": {
+          "title": "Correct",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stem",
+        "chosen",
+        "correct"
+      ],
+      "title": "MissedQuestion",
+      "type": "object"
+    },
     "PlannedSegment": {
       "additionalProperties": false,
       "properties": {
@@ -34,6 +67,10 @@
           "minLength": 1,
           "pattern": "^[a-z0-9_\\-]+$",
           "title": "Concept Id",
+          "type": "string"
+        },
+        "concept_name": {
+          "title": "Concept Name",
           "type": "string"
         },
         "order": {
@@ -61,23 +98,24 @@
           "title": "Goal",
           "type": "string"
         },
-        "target_misconceptions": {
-          "description": "Ön testte görülen, bu segmentin hedeflemesi gereken yanılgılar.",
+        "missed_questions": {
+          "description": "Bu kavramı ölçen ve ön testte yanlış cevaplanan sorular (P13, P25).",
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/MissedQuestion"
           },
-          "title": "Target Misconceptions",
+          "title": "Missed Questions",
           "type": "array"
         }
       },
       "required": [
         "segment_id",
         "concept_id",
+        "concept_name",
         "order",
         "depth",
         "target_duration_sec",
         "goal",
-        "target_misconceptions"
+        "missed_questions"
       ],
       "title": "PlannedSegment",
       "type": "object"

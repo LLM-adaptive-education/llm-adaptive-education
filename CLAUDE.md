@@ -16,9 +16,10 @@ Proje A — kişiselleştirilmiş ders üreten sistem. Kullanıcı bir konu ya d
 | `make schemas` | Pydantic → `shared/json-schema/` → `frontend/src/types/generated/schemas.ts` |
 | `make schemas-check` | Üretilen dosyalar commit edilenle aynı mı |
 | `make test` | Backend testleri (pytest) |
-| `make e2e` | Tarayıcıda uçtan uca akış (Chrome, playwright-core); önce iki sunucu çalışmalı; ekran görüntülerini kaydeder |
+| `make e2e` | Tarayıcıda uçtan uca akış (Chrome, playwright-core); önce iki sunucu çalışmalı; ekran görüntülerini kaydeder. Gerçek LLM ile `E2E_TIMEOUT_SCALE=10`; Vite'ı başka bir backend'e yönlendirmek için `API_TARGET` |
 | `make lint` | ruff + TypeScript typecheck |
 | `make dev-backend` / `make dev-frontend` | FastAPI (:8000) / Vite (:5173) |
+| `make dev-backend-mock` | FastAPI (:8000), API çağrısı yok: sahte LLM (çağrı başına 8 sn bekler, bekleme ekranları görünür) ve sahte ses; çıktılar `runs/mock/` |
 | `make services` | Postgres ve Redis (docker compose; kod henüz kullanmıyor) |
 | `docker compose -f docker-compose.prod.yml up -d --build` | Üretim/pilot kurulumu: backend + Caddy (frontend ve `/api` yönlendirmesi) |
 
@@ -34,9 +35,9 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
     - `api/` FastAPI (`/jobs/{id}/events` SSE akışı) · `config.py` ayarlar
 - `frontend/` — Vite + React + TypeScript
     - `src/engine/` framework'ten bağımsız ders motoru (`LessonEngine`, ses portları); testler Vitest ile, sahte ses portuyla
-    - `src/screens/` akış ekranları (`App.tsx` akışı yönetir) · `src/components/` `LessonPlayer`, `Avatar`
+    - `src/screens/` akış ekranları (`App.tsx` akışı yönetir) · `src/components/` `LessonPlayer`, `Avatar`, `Guide` (avatar + konuşma balonu), `ThemeToggle` · görsel dil: [docs/design.md](docs/design.md)
     - `src/i18n/` arayüz metinleri · `src/api/` backend istemcisi · `e2e/` tarayıcı akış testi
-    - Geliştirme: `?fast=1` dersi 10 kat hızlı oynatır; `?example=1&autoplay=1` örnek dersi hazırlatıp oynatır
+    - Geliştirme: `?fast=1` dersi 10 kat hızlı oynatır; `?example=1&autoplay=1` örnek dersi hazırlatıp oynatır; `?lesson=<id>` `runs/<id>/` altındaki hazır dersi oynatır (betiklerle üretilen dersler için)
 - `shared/json-schema/` (üretilir) · `shared/examples/` (elle yazılmış örnekler)
 - `runs/` — pipeline ara çıktıları, git'e girmez
 
@@ -67,20 +68,20 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 
 ## Durum
 
-Faz 0 (12–25 Ekim) sürüyor.
+Faz 1 (26 Ekim–1 Kasım) sürüyor. Dönem 29 Kasım'da biter (bkz. tasarım dokümanı, Roadmap).
 
 - **Bitti:**
     - repo iskeleti, şemalar, örnekler, tip üretimi
-    - LLM sağlayıcı katmanı (OpenAI, Gemini, mock)
+    - LLM sağlayıcı katmanı (Gemini, OpenAI, EVREN, mock); varsayılan LLM Gemini `gemini-2.5-flash`
+    - TTS: EVREN `voxcpm2` (`TTS_PROVIDER=evren`), kelime zamanlamaları süreden tahmin
     - süreç içi iş kuyruğu ve SSE
-    - pedagoji kuralları taslağı
-    - Faz 1 üretim hattı: Mod A kaynak alma, kavram haritası + ön/son test (tek çağrı), puanlama, profil API'si
-    - Faz 1 sunum: medya aşaması (mock TTS/görsel, viseme), ders motoru, region layout, avatar v0
-    - Faz 2: planlayıcı (kod), segment yazıcı, ders üretim işi, son test ve sonuçlar, bütün ekranlar
-      (tanıma testi → konu → ön test → ders → son test → sonuç); mock'la uçtan uca çalışıyor
-    - üç agent'lı yapı: Agent 1 (`TopicKnowledge` + `konu_bilgisi.md` + kavram haritası + testler, tek çağrı), Agent 2 (ders mimarı, `LessonStoryboard`), Agent 3 senaryo ve md bölümüyle çalışıyor
+    - pedagoji kuralları; kural ihlalleri uyarıdır (`runs/llm_warnings/`), yeniden deneme yalnızca API hatası ve bozuk şema için
+    - üretim hattı: Mod A kaynak alma; Agent 1 (kavram haritası + tek serbest konu anlatımı + ön/son test, tek çağrı); planlayıcı (kod; yanlış cevaplanan soruları segmente yazar); Agent 2 (senaryo); Agent 3 (segment başına, konu anlatımının tamamını görür); medya
+    - bütün ekranlar (tanıma testi → konu → ön test → ders → son test → sonuç)
+    - gerçek LLM + gerçek TTS ile uçtan uca akış tarayıcıda çalışıyor (`E2E_TIMEOUT_SCALE=10 make e2e`)
+    - KT2 kontrolü: aynı konudan iki profile iki farklı ders (`backend/scripts/kt2_two_profiles.py`, rapor `runs/kt2_<konu>.md`, dersler `?lesson=lesson_kt2_<konu>_a|b`)
 - **Sıradakiler:**
-    - API anahtarları gelince `backend/scripts/probe_structured_output.py` denemesi
-    - TTS denemesi ve gerçek TTS/görsel sağlayıcıları
-    - Mod B araştırması (LLM'in yerleşik web arama aracı), değerlendirme seti
-    - soru kaynak kontrolü (P7, ucuz model)
+    - değerlendirme seti (kurallar artık engellemediği için kaliteyi ölçmenin yolu); P28 (kelime sayısı) uyarıları sık
+    - Mod B araştırması (LLM'in yerleşik web arama aracı)
+    - gerçek görsel sağlayıcısı, forced alignment, ses dosyalarını MP3'e çevirme
+    - sabit sesli TTS sağlayıcısı: EVREN `voxcpm2` sesi sabitleyemiyor, her adım farklı sesle okunabiliyor (bkz. docs/tts_arastirmasi.md)

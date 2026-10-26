@@ -19,15 +19,6 @@
           "title": "Definition",
           "type": "string"
         },
-        "difficulty": {
-          "enum": [
-            "basic",
-            "intermediate",
-            "advanced"
-          ],
-          "title": "Difficulty",
-          "type": "string"
-        },
         "source_refs": {
           "items": {
             "$ref": "#/$defs/SourceRef"
@@ -40,7 +31,6 @@
         "id",
         "name",
         "definition",
-        "difficulty",
         "source_refs"
       ],
       "title": "Concept",

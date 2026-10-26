@@ -16,6 +16,14 @@
       ],
       "title": "Total Segments"
     },
+    "segment_titles": {
+      "description": "Segmentlerin kavram adları, ders sırasıyla.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Segment Titles",
+      "type": "array"
+    },
     "ready_segments": {
       "items": {
         "type": "integer"
@@ -31,6 +39,7 @@
   "required": [
     "id",
     "total_segments",
+    "segment_titles",
     "ready_segments",
     "finished"
   ],

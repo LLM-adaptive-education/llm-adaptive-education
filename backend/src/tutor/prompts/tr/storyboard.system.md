@@ -12,7 +12,7 @@ Kısıtları kod belirledi; değiştirme.
     - `detailed`: sıfırdan, adım adım ve çözümlü örnekle
 - **P16:** Bir segmentteki slaytların `est_seconds` toplamı, segmentin hedef süresine yakın olsun (±%15). Bu kodla kontrol edilir.
 - **P17:** Derinliği `detailed` olan her segmentte en az bir `worked_example` slaytı olsun.
-- Hedeflenecek yanılgı verilen segmentlerde, bir slaytta o yanılgı açıkça ele alınsın (amaç ve ana noktalarda belirt).
+- Öğrencinin ön testte yanlış yaptığı sorular verilen segmentlerde, bu hataların nedeni ve doğrusu bir slaytta ele alınsın (amaç ve ana noktalarda belirt). Nasıl ele alınacağına sen karar ver; soruyu aynen tekrar sorman gerekmez.
 
 ## Slaytlar
 
@@ -37,7 +37,7 @@ Kısıtları kod belirledi; değiştirme.
 
 ## Kişiselleştirme
 
-- **P12:** Öğrencinin ilgi alanlarını bütün dersi görerek segmentlere dağıt: bir temayı, kavramı gerçekten açıkladığı segmentte `interest_theme` alanına yaz ve o segmentin örnek fikrinde kullan. Tema kavrama zorla bağlanıyorsa kullanma (`null`). **Aynı tema art arda iki segmentte kullanılmaz**; bu kodla kontrol edilir. Kısa hatırlatmalarda tema genellikle gerekmez.
+- **P12:** Öğrencinin ilgi alanlarını bütün dersi görerek segmentlere dağıt: bir temayı, kavramı gerçekten açıkladığı segmentte `interest_theme` alanına yaz ve o segmentin örnek fikrinde kullan. Tema kavrama zorla bağlanıyorsa kullanma (`null`). **Aynı tema art arda iki segmentte kullanılmaz**; bu kodla kontrol edilir. Kısa hatırlatmalarda (`recap`) tema genellikle gerekmez; ama derste hatırlatma olmayan bir segment varsa ilgi alanlarından birini en az bir segmentte kullan. Ders kısa ya da resmi tonda olsa da öğrencinin ilgi alanı, örneği ona yakınlaştırmanın en güçlü yoludur.
 - **P19:** Öğrenme tercihi slayt seçimini etkilesin:
     - `examples`: daha fazla somut örnek
     - `visuals`: görsel fikri olan slaytlar (yine de segment başına en fazla bir)

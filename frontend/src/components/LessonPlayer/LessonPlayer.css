@@ -1,8 +1,17 @@
-.player {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+/* Sahne (ders): nötr tahta; süs, dekor ve müzik yok (docs/design.md). Odak, doğru ve hata
+   renkleri yalnızca burada kullanılır ve her vurguda renge ek olarak bir simge ya da şekil
+   farkı vardır (WCAG 1.4.1). */
+.player { display: flex; flex-direction: column; gap: 12px; }
+
+.player-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.segment-label { color: var(--muted); }
+.segment-label strong { color: var(--text); font-weight: 700; }
+.segment-dots { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; }
+.segment-dots li { width: 28px; height: 6px; border-radius: 3px; background: var(--line); }
+.segment-dots li.done { background: var(--accent); }
+.segment-dots li.current { background: var(--accent); opacity: 0.5; }
+
+.stage-wrap { position: relative; }
 
 /* Sahne 16:9; nesneler bölgelere akar. Her kind bir grid şablonu seçer. */
 .stage {
@@ -10,11 +19,12 @@
   aspect-ratio: 16 / 9;
   width: 100%;
   background: var(--board);
-  border-radius: 16px;
-  padding: 24px;
-  box-sizing: border-box;
+  color: var(--board-text);
+  border: 1px solid var(--board-line);
+  border-radius: var(--radius);
+  padding: clamp(16px, 2.6vw, 32px);
   display: grid;
-  gap: 16px 24px;
+  gap: 16px 28px;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto 1fr minmax(96px, auto);
   grid-template-areas:
@@ -44,37 +54,78 @@
     "aside avatar";
 }
 
-.region { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.region { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
 .region-title { grid-area: title; }
 .region-body { grid-area: body; }
-.region-work { grid-area: work; border-left: 2px dashed var(--line); padding-left: 16px; }
+.region-work { grid-area: work; border-left: 2px dashed var(--board-line); padding-left: 18px; }
 .region-visual { grid-area: visual; align-items: center; justify-content: center; }
 .region-aside { grid-area: aside; justify-content: flex-end; }
 .region-avatar { grid-area: avatar; display: flex; align-items: flex-end; justify-content: flex-end; }
 /* worked_example'da görsel ayrı alan almaz, gövdenin üstüne yerleşir. */
 .stage.kind-worked_example .region-visual { grid-area: body; }
 
-.obj { animation: appear 0.35s ease-out; transition: background 0.2s, box-shadow 0.2s, opacity 0.3s; border-radius: 8px; }
-.obj-text { font-size: clamp(14px, 1.6vw, 22px); line-height: 1.4; }
-.region-title .obj-text { font-size: clamp(20px, 2.6vw, 36px); font-weight: 700; }
+.obj { position: relative; animation: appear 0.35s ease-out; transition: background 0.2s, box-shadow 0.2s, opacity 0.3s; border-radius: 8px; padding: 2px 6px; }
+.obj-text { font-size: clamp(16px, 1.9vw, 26px); line-height: 1.4; }
+.region-title .obj-text { font-size: clamp(22px, 2.9vw, 40px); font-weight: 700; padding: 0; }
 .stage.kind-title .region-title { align-self: center; text-align: center; }
-.obj.bullet::before { content: "• "; color: var(--accent); }
-.region-aside .obj-text { font-size: clamp(12px, 1.3vw, 17px); background: var(--note); padding: 8px 12px; }
-.stage.kind-summary .region-body .obj { background: var(--card); padding: 12px 16px; }
-.obj-image { max-width: 100%; max-height: 100%; object-fit: contain; }
-.obj-latex { font-size: clamp(14px, 1.6vw, 22px); }
+.obj.bullet::before { content: ""; display: inline-block; width: 0.4em; height: 0.4em; margin-right: 0.6em; vertical-align: 0.15em; border-radius: 50%; background: var(--board-muted); }
+.region-aside .obj-text { font-size: clamp(14px, 1.45vw, 19px); background: var(--board-note); padding: 10px 14px; border-left: 3px solid var(--board-muted); }
+.stage.kind-summary .region-body .obj { background: var(--board-card); padding: 12px 16px; }
+.obj-image { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; }
+.obj-image.placeholder { width: 100%; height: 100%; min-height: 120px; display: grid; place-items: center; text-align: center; padding: 16px; border: 2px dashed var(--board-line); color: var(--board-muted); font-size: 15px; }
+.obj-latex { font-size: clamp(16px, 1.9vw, 26px); }
 .obj.leaving { opacity: 0; }
 
-.emphasis-focus { background: var(--focus); box-shadow: 0 0 0 4px var(--focus); }
-.emphasis-correct { background: var(--correct); box-shadow: 0 0 0 4px var(--correct); }
-.emphasis-error { background: var(--error); box-shadow: 0 0 0 4px var(--error); }
+/* Vurgular: renk + şekil/simge. */
+.emphasis-focus { background: var(--stage-focus); box-shadow: 0 0 0 3px var(--stage-focus-line); }
+.emphasis-correct { background: var(--stage-correct); box-shadow: 0 0 0 3px var(--stage-correct-line); }
+.emphasis-error { background: var(--stage-error); box-shadow: 0 0 0 3px var(--stage-error-line); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--stage-error-line); }
+/* Rozet nesnenin içinde durur; bölgelerin kaydırma alanında kırpılmaz. */
+.emphasis-correct, .emphasis-error { padding-right: 36px; }
+.emphasis-correct::after, .emphasis-error::after {
+  position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; text-decoration: none;
+}
+.emphasis-correct::after { content: "✓"; background: var(--stage-correct-line); }
+.emphasis-error::after { content: "✕"; background: var(--stage-error-line); }
 
-.player-notice { text-align: center; color: var(--muted); }
-.subtitle { min-height: 3em; font-size: 18px; line-height: 1.5; color: var(--muted); }
-.subtitle .word.current { color: var(--text); font-weight: 600; }
+/* Başlamadan önce: dersin konu başlıkları (ders hazırlığı kısa tutulur). */
+.stage-overlay { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--radius); background: color-mix(in srgb, var(--paper) 88%, transparent); padding: 16px; }
+.stage-overlay.soft { background: color-mix(in srgb, var(--paper) 70%, transparent); color: var(--muted); font-size: 18px; }
+.overlay-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; min-width: min(420px, 100%); max-height: 100%; overflow: auto; }
+.overlay-panel h2 { font-size: 20px; }
+.outline { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; }
+.outline li::marker { color: var(--accent); font-weight: 700; }
+.overlay-panel .button { align-self: flex-start; }
+
+.subtitle { min-height: 3em; font-size: 18px; line-height: 1.5; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 14px; }
+.subtitle .word.current { color: var(--text); font-weight: 700; }
 .controls { display: flex; gap: 12px; align-items: center; }
-.controls button { font: inherit; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--accent); color: white; cursor: pointer; }
-.controls button:disabled { opacity: 0.5; cursor: default; }
-.progress { color: var(--muted); }
+.controls .spacer { flex: 1; }
+.button.toggled { background: var(--accent-soft); border-color: var(--accent); }
 
 @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Dar ekran: 16:9 sahne okunmaz hale gelir; bölgeler tek sütunda alt alta akar, avatar küçülür
+   ve başlangıç paneli sahnenin altına geçer. */
+@media (max-width: 700px) {
+  .stage, .stage.kind-title, .stage.kind-summary, .stage.kind-worked_example {
+    aspect-ratio: auto;
+    min-height: 60vh;
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    grid-template-areas: "title" "visual" "body" "aside" "avatar";
+    align-content: start;
+  }
+  .stage-wrap:has(.stage-overlay:not(.soft)) .stage { display: none; }
+  .stage.kind-worked_example { grid-template-areas: "title" "visual" "body" "work" "aside" "avatar"; }
+  .stage.kind-worked_example .region-visual { grid-area: visual; }
+  .region-work { border-left: 0; border-top: 2px dashed var(--board-line); padding-left: 0; padding-top: 12px; }
+  .region-visual { max-height: 40vh; }
+  .region-avatar .avatar { width: 64px; height: 64px; }
+  .stage-overlay:not(.soft) { position: static; background: none; padding: 0; }
+  .overlay-panel { min-width: 0; }
+}
+.overlay-waiting { border-top: 1px solid var(--line); padding-top: 14px; max-width: 520px; }
+.overlay-waiting .bubble { font-size: 16px; }

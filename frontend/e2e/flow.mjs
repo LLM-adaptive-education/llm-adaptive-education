@@ -1,12 +1,15 @@
-// Uçtan uca akış denemesi (mock sağlayıcılarla). Makinedeki Chrome'u kullanır.
+// Uçtan uca akış denemesi. Makinedeki Chrome'u kullanır.
 // Önce iki sunucu çalışıyor olmalı: `make dev-backend` ve `make dev-frontend`.
 // Kullanım: node e2e/flow.mjs [ekran_görüntüsü_klasörü]
+// Gerçek LLM ile bekleme süreleri yetmez: E2E_TIMEOUT_SCALE=10 gibi bir çarpan verin.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:5173";
+const SCALE = Number(process.env.E2E_TIMEOUT_SCALE ?? 1);
+const wait = (ms) => ({ timeout: ms * SCALE });
 const out = process.argv[2] ?? join(tmpdir(), "proje-a-e2e");
 mkdirSync(out, { recursive: true });
 
@@ -24,59 +27,78 @@ page.on("pageerror", (e) => console.error("sayfa hatası:", e.message));
 let n = 0;
 const shot = async (name) => {
   const file = join(out, `${String(++n).padStart(2, "0")}_${name}.png`);
+  await page.waitForTimeout(900); // giriş animasyonları bitsin
   await page.screenshot({ path: file, fullPage: true });
   console.log("ekran:", file);
 };
 
 await page.goto(`${BASE}/?fast=1`);
 
-// 1. Tanıma testi
-await page.getByText("Seni biraz tanıyalım").waitFor();
-await page.getByLabel("Sana nasıl hitap edelim?").fill("Ece");
-for (const label of ["13–17", "Lise", "Spor", "Müzik", "Örneklerle", "Samimi ama ciddi", "Orta", "Temel bilgim varsa hızlı geçerim"]) {
-  await page.getByText(label, { exact: true }).click();
-}
+// 1. Tanıma testi: karşılama, sonra her ekranda bir soru
+await page.getByRole("button", { name: "Başlayalım", exact: true }).click();
+await page.getByLabel("Sana nasıl hitap edeyim?").fill("Ece");
 await shot("tanima_testi");
-await page.getByRole("button", { name: "Kaydet ve devam et" }).click();
+await page.getByRole("button", { name: "Devam", exact: true }).click();
+const pick = (name) => page.getByRole("radio", { name, exact: true }).click();
+await pick("13–17"); // tek seçimli sorular seçimle ilerler
+await pick("Lise");
+await page.getByRole("button", { name: "Geç", exact: true }).click(); // alan (isteğe bağlı)
+await page.getByRole("button", { name: "Spor", exact: true }).click();
+await page.getByRole("button", { name: "Müzik", exact: true }).click();
+await page.getByRole("button", { name: "Devam", exact: true }).click();
+await page.getByRole("button", { name: "Geç", exact: true }).click(); // en sevdikleri (isteğe bağlı)
+await pick("Örneklerle");
+await pick("Samimi ama ciddi");
+await pick("Orta");
+await pick("Temel bilgim varsa hızlı geçerim");
+await page.getByRole("button", { name: "Kaydet ve başla", exact: true }).click();
 
 // 2. Konu
-await page.getByText("Ne öğrenmek istiyorsun?").waitFor();
+await page.getByText("bugün ne öğrenelim?").waitFor();
 await page.getByLabel("Konu", { exact: true }).fill("Fotosentez");
 await page.locator('input[type="file"]').setInputFiles(source);
 await shot("konu");
-await page.getByRole("button", { name: "Dersi hazırla" }).click();
+await page.getByRole("button", { name: "Dersimi hazırla", exact: true }).click();
 
-// 3. Konu hazırlığı → ön test
-await page.getByText("Seni tanımak için birkaç soru").waitFor({ timeout: 30000 });
+// 3. Konu hazırlığı: bulunan kavramlar → ön test
+await page.getByRole("button", { name: "Isınmaya geç", exact: true }).waitFor(wait(30000));
+await shot("konu_hazir");
+await page.getByRole("button", { name: "Isınmaya geç", exact: true }).click();
+await page.getByText("kısa bir ısınma").waitFor(wait(30000));
 await shot("on_test_giris");
-await page.getByRole("button", { name: "Başla" }).click();
+await page.getByRole("button", { name: "Başla", exact: true }).click();
 let q = 0;
 while (await page.locator(".option").first().isVisible().catch(() => false)) {
   if (q === 0) await shot("on_test_soru");
-  await page.locator(".option").nth(1).click(); // mock'ta doğru şık ilk sırada → yanlış cevap
+  if (q === 1) await page.getByRole("button", { name: "Bilmiyorum", exact: true }).click(); // boş cevap
+  else await page.locator(".option").nth(1).click(); // mock'ta doğru şık ilk sırada → yanlış cevap
   q++;
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(450);
 }
 console.log("ön test soruları:", q);
 
-// 4. Ders
-await page.getByRole("button", { name: "Başlat" }).waitFor({ timeout: 30000 });
+// 4. Ders: konu başlıkları, sonra oynatma
+const play = page.getByRole("button", { name: "Derse başla", exact: true });
+await play.waitFor(wait(30000));
+await page.waitForFunction(() => !document.querySelector(".overlay-panel button")?.hasAttribute("disabled"), null, wait(30000));
 await shot("ders_hazir");
-await page.getByRole("button", { name: "Başlat" }).click();
+await play.click(wait(30000));
 await page.waitForTimeout(1500);
 await shot("ders_oynuyor");
 
 // 5. Son test
-await page.getByText("Neler öğrendin?").waitFor({ timeout: 120000 });
+await page.getByText("Dersi bitirdin").waitFor(wait(120000));
 await shot("son_test_giris");
-await page.getByRole("button", { name: "Başla" }).click();
+await page.getByRole("button", { name: "Başla", exact: true }).click();
 while (await page.locator(".option").first().isVisible().catch(() => false)) {
   await page.locator(".option").first().click();
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(450);
 }
 
-// 6. Sonuç
-await page.getByText("Sonuçların").waitFor({ timeout: 30000 });
+// 6. Sonuç (açık ve koyu tema)
+await page.getByText("Tebrikler").waitFor(wait(30000));
 await shot("sonuc");
+await page.getByRole("button", { name: "Koyu temaya geç", exact: true }).click();
+await shot("sonuc_koyu");
 console.log("akış tamamlandı");
 await browser.close();

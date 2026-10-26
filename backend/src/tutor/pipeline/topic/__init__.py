@@ -1,21 +1,21 @@
 """Agent 1, konu paketi: konu bilgisi (`konu_bilgisi.md`) + kavram haritası + ön test + son test.
 
 Dördü tek LLM çağrısında (güçlü model) birlikte üretilir (Mimari kararlar 3). Kod kimlikleri
-üretir, md'yi yapılandırılmış çıktıdan yazar ve kuralları denetler (P2, P4, P6, P8, P9)."""
+üretir ve kuralları denetler (P2, P3, P6, P8, P31). Konu bilgisi tek bir serbest anlatımdır.
+Kural ihlalleri çıktıyı reddetmez, `warn()` ile kaydedilir; kodun düzeltebildiğini kod düzeltir."""
 
 import difflib
 import re
 import unicodedata
 from dataclasses import dataclass
 
+from pydantic import ValidationError
+
 from tutor.prompts import load_prompt
 from tutor.schemas import (
     Assessment,
     Concept,
     ConceptMap,
-    GlossaryTerm,
-    KnowledgeSection,
-    MisconceptionNote,
     Option,
     Prerequisite,
     Question,
@@ -24,9 +24,9 @@ from tutor.schemas import (
     TopicKnowledge,
 )
 
-from ..llm_step import StageError, generate_validated
-from .markdown import concept_markdown, render_markdown
-from .models import ConceptOut, QuestionOut, TopicPackageOut
+from ..llm_step import StageError, generate_validated, warn
+from .markdown import render_markdown
+from .models import QuestionOut, TopicPackageOut
 
 MAX_SOURCE_CHARS = 200_000
 """Bundan büyük kaynaklar için parça parça çıkarma (map-reduce) gerekir; henüz yok."""
@@ -74,100 +74,69 @@ def to_package(out: TopicPackageOut, index: SourceIndex, topic_id: str) -> Topic
     chunk_ids = {c.id for c in index.chunks}
     ids: dict[str, str] = {}
     concepts = []
-    sections = []
-    misconceptions: dict[str, set[str]] = {}
     for c in out.concepts:
         cid = _unique(f"c_{slug(c.key or c.name)}", ids.values())
         ids[c.key] = cid
-        unknown = [ch for ch in c.chunk_ids if ch not in chunk_ids]
-        if unknown:
-            raise ValueError(f"kavram '{c.key}': bilinmeyen parça kimlikleri {unknown}")
-        if index.strict_sources and (c.external or not c.chunk_ids):
-            raise ValueError(f"kavram '{c.key}': sadece verilen kaynaklar kullanılmalı")
-        refs = [SourceRef(chunk_id=ch) for ch in c.chunk_ids] or [SourceRef(external=True)]
-        if c.external and c.chunk_ids:
+        known = [ch for ch in c.chunk_ids if ch in chunk_ids]
+        if len(known) != len(c.chunk_ids):
+            unknown = [ch for ch in c.chunk_ids if ch not in chunk_ids]
+            warn(f"P30: kavram '{c.key}': bilinmeyen parça kimlikleri atıldı {unknown}")
+        if index.strict_sources and (c.external or not known):
+            warn(f"P31: kavram '{c.key}': sadece verilen kaynaklar kullanılmalıydı")
+        refs = [SourceRef(chunk_id=ch) for ch in known] or [SourceRef(external=True)]
+        if c.external and known:
             refs.append(SourceRef(external=True))
         concepts.append(
             Concept(
                 id=cid,
                 name=c.name,
                 definition=c.definition,
-                difficulty=c.difficulty,
                 source_refs=refs,
             )
         )
-        section = _section(c, cid, refs)
-        sections.append(section)
-        misconceptions[cid] = {m.label for m in section.misconceptions}
-    prerequisites = [
-        Prerequisite(
-            prerequisite_id=_key(ids, p.prerequisite_key), concept_id=_key(ids, p.concept_key)
+    prerequisites = []
+    for p in out.prerequisites:
+        pid, cid = _key(ids, p.prerequisite_key), _key(ids, p.concept_key)
+        if pid and cid and pid != cid:
+            prerequisites.append(Prerequisite(prerequisite_id=pid, concept_id=cid))
+    try:
+        cmap = ConceptMap(
+            topic=index.topic,
+            language=index.language,
+            concepts=concepts,
+            prerequisites=prerequisites,
         )
-        for p in out.prerequisites
-    ]
-    cmap = ConceptMap(
-        topic=index.topic, language=index.language, concepts=concepts, prerequisites=prerequisites
-    )
+    except ValidationError:
+        warn("ön koşul ilişkilerinde döngü var; ön koşullar atıldı")
+        cmap = ConceptMap(topic=index.topic, language=index.language, concepts=concepts)
     pre = _assessment(out.pre_test, "pre", topic_id, index.language, ids)
     post = _assessment(out.post_test, "post", topic_id, index.language, ids)
     for name, test in (("ön test", pre), ("son test", post)):
         measured = {cid for q in test.questions for cid in q.concept_ids}
         missing = [c.id for c in concepts if c.id not in measured]
         if missing:
-            raise ValueError(f"P2: {name} şu kavramları ölçmüyor: {missing}")
+            warn(f"P2: {name} şu kavramları ölçmüyor: {missing}")
         for q in test.questions:
-            allowed = set().union(*(misconceptions[cid] for cid in q.concept_ids))
-            for o in q.options:
-                if o.misconception and o.misconception not in allowed:
-                    raise ValueError(
-                        f"P4: {name}, '{q.stem}': yanılgı etiketi '{o.misconception}' sorunun "
-                        f"kavramlarının sık yanılgılarında yok; şu etiketlerden birini kullan: "
-                        f"{sorted(allowed)}"
-                    )
+            if sum(o.correct for o in q.options) != 1:
+                warn(f"P3: {name}, '{q.stem}': tam bir doğru şık olmalı")
+            texts = [o.text.strip().lower() for o in q.options]
+            if len(set(texts)) != len(texts):
+                warn(f"P3: {name}, '{q.stem}': şıklar tekrar ediyor")
     pre_stems = {q.stem.strip().lower() for q in pre.questions}
     repeated = [q.stem for q in post.questions if q.stem.strip().lower() in pre_stems]
     if repeated:
-        raise ValueError(f"P6: son test ön testteki soruları tekrar ediyor: {repeated}")
+        warn(f"P6: son test ön testteki soruları tekrar ediyor: {repeated}")
+    text = out.knowledge.strip()
+    if not text:
+        warn("P8: konu bilgisi (knowledge) boş; kavram tanımları kullanıldı")
+        text = "\n\n".join(f"{c.name}: {c.definition}" for c in concepts)
     knowledge = TopicKnowledge(
         topic=index.topic,
         language=index.language,
         strict_sources=index.strict_sources,
-        overview=out.overview,
-        sections=sections,
-        terms=[GlossaryTerm(term=t.term, definition=t.definition) for t in out.terms],
+        text=text,
     )
     return TopicPackage(knowledge, cmap, pre, post)
-
-
-def _section(c: ConceptOut, cid: str, refs: list[SourceRef]) -> KnowledgeSection:
-    """P8/P9: her kavramın md'de eksiksiz bir bölümü olur."""
-    missing = [
-        label
-        for label, value in (
-            ("explanation", c.explanation.strip()),
-            ("key_points", c.key_points),
-            ("misconceptions", c.misconceptions),
-        )
-        if not value
-    ]
-    if missing:
-        raise ValueError(f"P9: kavram '{c.key}' bölümünde boş alanlar: {missing}")
-    notes: dict[str, MisconceptionNote] = {}
-    for m in c.misconceptions:
-        label = slug(m.label) or slug(m.description)
-        if not label:
-            raise ValueError(f"P4: kavram '{c.key}': yanılgı etiketi boş")
-        notes.setdefault(label, MisconceptionNote(label=label, description=m.description))
-    return KnowledgeSection(
-        concept_id=cid,
-        name=c.name,
-        definition=c.definition,
-        explanation=c.explanation,
-        key_points=[p for p in c.key_points if p.strip()],
-        examples=[e for e in c.examples if e.strip()],
-        misconceptions=list(notes.values()),
-        source_refs=refs,
-    )
 
 
 def _assessment(
@@ -181,20 +150,26 @@ def _assessment(
             Question(
                 id=f"q_{kind}_{n:02d}",
                 stem=q.stem,
-                options=[
-                    Option(
-                        text=o.text,
-                        correct=o.correct,
-                        misconception=None if o.correct else (slug(o.misconception or "") or None),
-                    )
-                    for o in q.options
-                ],
-                concept_ids=[_key(ids, k) for k in q.concept_keys],
-                est_seconds=q.est_seconds,
+                options=[Option(text=o.text, correct=o.correct) for o in q.options],
+                concept_ids=concept_ids,
             )
-            for n, q in enumerate(questions, start=1)
+            for n, (q, concept_ids) in enumerate(_linked(questions, ids, kind), start=1)
         ],
     )
+
+
+def _linked(
+    questions: list[QuestionOut], ids: dict[str, str], kind: str
+) -> list[tuple[QuestionOut, list[str]]]:
+    """Soruları kavramlara bağlar; hiçbir kavrama bağlanamayan soru atılır."""
+    linked = []
+    for q in questions:
+        concept_ids = list(dict.fromkeys(c for k in q.concept_keys if (c := _key(ids, k))))
+        if concept_ids:
+            linked.append((q, concept_ids))
+        else:
+            warn(f"{kind} testi, '{q.stem}': hiçbir kavrama bağlanamadı; soru atıldı")
+    return linked
 
 
 KEY_MATCH_CUTOFF = 0.85
@@ -202,7 +177,7 @@ KEY_MATCH_CUTOFF = 0.85
 "loodosentez_..." ← "fotosentez_..."). Bu benzerlikteki tek aday kabul edilir."""
 
 
-def _key(ids: dict[str, str], key: str) -> str:
+def _key(ids: dict[str, str], key: str) -> str | None:
     if key in ids:
         return ids[key]
     normalized = slug(key)
@@ -212,9 +187,8 @@ def _key(ids: dict[str, str], key: str) -> str:
     close = difflib.get_close_matches(normalized, list(by_slug), n=2, cutoff=KEY_MATCH_CUTOFF)
     if len(close) == 1:
         return by_slug[close[0]]
-    raise ValueError(
-        f"bilinmeyen kavram anahtarı: '{key}'; yalnızca şu anahtarları kullan: {sorted(ids)}"
-    )
+    warn(f"bilinmeyen kavram anahtarı: '{key}'; atıldı (geçerli anahtarlar: {sorted(ids)})")
+    return None
 
 
 def slug(text: str) -> str:
@@ -234,7 +208,6 @@ def _unique(base: str, taken) -> str:
 __all__ = [
     "TopicPackage",
     "build_topic_package",
-    "concept_markdown",
     "format_chunks",
     "render_markdown",
     "slug",

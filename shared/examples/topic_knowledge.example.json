@@ -2,50 +2,5 @@
   "topic": "Fotosentez",
   "language": "tr",
   "strict_sources": false,
-  "overview": "Fotosentez, bitkilerin ışık enerjisini kimyasal enerjiye çevirdiği süreçtir. Işığı klorofil soğurur; süreç bir denklemle özetlenir. Önce fotosentezin ne olduğu, sonra klorofilin rolü, en son denklem öğrenilir.",
-  "sections": [
-    {
-      "concept_id": "c_fotosentez",
-      "name": "Fotosentez",
-      "definition": "Bitkilerin ışık enerjisiyle karbondioksit ve sudan glikoz ve oksijen üretmesi.",
-      "explanation": "Bitki kendi besinini üretir. Girdiler karbondioksit, su ve ışıktır; ürünler glikoz ve oksijendir.",
-      "key_points": ["Enerji kaynağı ışıktır.", "Ürünler glikoz ve oksijendir."],
-      "examples": ["Güneş gören yapraklar glikoz üretir."],
-      "misconceptions": [
-        { "label": "enerjiyi-topraktan-alir", "description": "Bitkinin enerjisini topraktan aldığını sanmak." },
-        { "label": "enerji-kaynagini-karistirir", "description": "Işık yerine başka bir enerji kaynağı (ör. rüzgâr) düşünmek." }
-      ],
-      "source_refs": [{ "chunk_id": "ch_01", "external": false }]
-    },
-    {
-      "concept_id": "c_klorofil",
-      "name": "Klorofil",
-      "definition": "Kloroplastlarda bulunan, ışığı soğuran yeşil pigment.",
-      "explanation": "Klorofil kırmızı ve mavi ışığı soğurur, yeşil ışığı yansıtır. Yansıyan yeşil ışık gözümüze ulaştığı için yapraklar yeşil görünür.",
-      "key_points": ["Kırmızı ve mavi ışık soğurulur.", "Yeşil ışık yansıtılır."],
-      "examples": [],
-      "misconceptions": [
-        { "label": "sogurma-yansitma-karisikligi", "description": "Yaprağın yeşil ışığı soğurduğu için yeşil göründüğünü sanmak." },
-        { "label": "rengi-suya-baglar", "description": "Yeşil rengi yapraktaki suya bağlamak." }
-      ],
-      "source_refs": [{ "chunk_id": "ch_02", "external": false }]
-    },
-    {
-      "concept_id": "c_denklem",
-      "name": "Fotosentez denklemi",
-      "definition": "6CO2 + 6H2O + ışık enerjisi → C6H12O6 + 6O2.",
-      "explanation": "Altı karbondioksit ve altı su, ışık enerjisiyle bir glikoz ve altı oksijene dönüşür.",
-      "key_points": ["Sol taraf girdiler, sağ taraf ürünler."],
-      "examples": ["6CO2 + 6H2O → C6H12O6 + 6O2"],
-      "misconceptions": [
-        { "label": "girdi-cikti-karisikligi", "description": "Girdileri ürün sanmak." },
-        { "label": "oksijeni-girdi-sanir", "description": "Oksijenin fotosentezde kullanıldığını sanmak." }
-      ],
-      "source_refs": [{ "chunk_id": "ch_03", "external": false }]
-    }
-  ],
-  "terms": [
-    { "term": "Kloroplast", "definition": "Fotosentezin gerçekleştiği hücre organeli." },
-    { "term": "Glikoz", "definition": "Bitkinin ürettiği şeker." }
-  ]
+  "text": "Fotosentez, bitkilerin ışık enerjisiyle karbondioksit ve sudan glikoz ve oksijen üretmesidir. Bitki kendi besinini böyle üretir: girdiler karbondioksit, su ve ışıktır; ürünler glikoz ve oksijendir. Güneş gören yapraklar glikoz üretir.\n\nIşığı yakalayan, kloroplastlarda bulunan yeşil pigment klorofildir. Klorofil kırmızı ve mavi ışığı soğurur, yeşil ışığı yansıtır. Yansıyan yeşil ışık gözümüze ulaştığı için yapraklar yeşil görünür. Klorofilin soğurduğu ışık, fotosentezin enerji kaynağıdır.\n\nSüreç fotosentez denklemiyle özetlenir: 6CO2 + 6H2O + ışık enerjisi → C6H12O6 + 6O2. Sol taraf girdileri, sağ taraf ürünleri gösterir: altı karbondioksit ve altı su, ışık enerjisiyle bir glikoz ve altı oksijene dönüşür."
 }

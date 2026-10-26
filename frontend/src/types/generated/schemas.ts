@@ -74,10 +74,6 @@ export interface Question {
    * @minItems 1
    */
   concept_ids: [string, ...string[]];
-  /**
-   * Tahmini çözüm süresi.
-   */
-  est_seconds: number;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
@@ -86,10 +82,6 @@ export interface Question {
 export interface Option {
   text: string;
   correct: boolean;
-  /**
-   * Yanlış şık hangi kavram yanılgısını temsil ediyor (kısa etiket).
-   */
-  misconception: string | null;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
@@ -104,12 +96,6 @@ export interface AssessmentResult {
    */
   concept_scores: {
     [k: string]: number;
-  };
-  /**
-   * Kavram id → öğrencinin seçtiği yanlış şıkların yanılgı etiketleri.
-   */
-  misconceptions: {
-    [k: string]: string[];
   };
 }
 /**
@@ -310,7 +296,6 @@ export interface Concept {
    * Bir-iki cümlelik kısa tanım.
    */
   definition: string;
-  difficulty: "basic" | "intermediate" | "advanced";
   source_refs: SourceRef[];
 }
 /**
@@ -395,6 +380,10 @@ export interface Lesson {
 export interface LessonInfo {
   id: string;
   total_segments: number | null;
+  /**
+   * Segmentlerin kavram adları, ders sırasıyla.
+   */
+  segment_titles: string[];
   ready_segments: number[];
   finished: boolean;
 }
@@ -432,6 +421,7 @@ export interface GlossaryTerm {
 export interface PlannedSegment {
   segment_id: string;
   concept_id: string;
+  concept_name: string;
   order: number;
   depth: "recap" | "standard" | "detailed";
   target_duration_sec: number;
@@ -440,9 +430,23 @@ export interface PlannedSegment {
    */
   goal: string;
   /**
-   * Ön testte görülen, bu segmentin hedeflemesi gereken yanılgılar.
+   * Bu kavramı ölçen ve ön testte yanlış cevaplanan sorular (P13, P25).
    */
-  target_misconceptions: string[];
+  missed_questions: MissedQuestion[];
+}
+/**
+ * Öğrencinin ön testte yanlış cevapladığı ya da boş bıraktığı soru (P13).
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "MissedQuestion".
+ */
+export interface MissedQuestion {
+  stem: string;
+  /**
+   * Öğrencinin seçtiği şık; boş bıraktıysa None.
+   */
+  chosen: string | null;
+  correct: string;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
@@ -539,7 +543,6 @@ export interface PublicAssessment {
   kind: "pre" | "post";
   language: string;
   questions: PublicQuestion[];
-  total_seconds: number;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
@@ -549,7 +552,6 @@ export interface PublicQuestion {
   id: string;
   stem: string;
   options: string[];
-  est_seconds: number;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
@@ -618,50 +620,9 @@ export interface TopicKnowledge {
   language: string;
   strict_sources: boolean;
   /**
-   * Konunun kısa özeti ve kavramların birbiriyle ilişkisi.
+   * Konu anlatımı; bütün kavramları adıyla anlatır.
    */
-  overview: string;
-  /**
-   * @minItems 1
-   */
-  sections: [KnowledgeSection, ...KnowledgeSection[]];
-  terms: GlossaryTerm[];
-}
-/**
- * This interface was referenced by `Schemas`'s JSON-Schema
- * via the `definition` "KnowledgeSection".
- */
-export interface KnowledgeSection {
-  concept_id: string;
-  name: string;
-  definition: string;
-  explanation: string;
-  /**
-   * @minItems 1
-   */
-  key_points: [string, ...string[]];
-  /**
-   * Kaynaktaki örnekler.
-   */
-  examples: string[];
-  /**
-   * @minItems 1
-   */
-  misconceptions: [MisconceptionNote, ...MisconceptionNote[]];
-  /**
-   * @minItems 1
-   */
-  source_refs: [SourceRef, ...SourceRef[]];
-}
-/**
- * Sık yanılgı. `label` test şıklarındaki `misconception` etiketiyle aynıdır (P4, P25).
- *
- * This interface was referenced by `Schemas`'s JSON-Schema
- * via the `definition` "MisconceptionNote".
- */
-export interface MisconceptionNote {
-  label: string;
-  description: string;
+  text: string;
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
