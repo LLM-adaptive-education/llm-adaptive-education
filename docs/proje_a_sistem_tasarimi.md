@@ -152,7 +152,7 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 - **Son test:** Aynı yaklaşımla kısa, çoktan seçmeli bir test olarak hazırlanır. Dersin sonunda öğrenmenin gerçekleşip gerçekleşmediğini ölçer.
 - Ön ve son test aynı kavramları ölçmeli ama aynı soruları içermemeli (paralel formlar). Böylece öğrenme kazanımı kavram bazında karşılaştırılabilir.
 - Her sorunun tam bir doğru şıkkı olur. Yanlış şıklar gerçekçidir: o kavramda yapılan yaygın hatalara dayanır. Şıklar ayrıca etiketlenmez (karar, 26 Ekim: yanılgı etiketleri kaldırıldı; bkz. P13).
-- Yapısal kontroller kodla, "soru kaynakla tutarlı mı" kontrolü ucuz bir modelle yapılır.
+- Yapısal kontroller kodla yapılır. Soruların kaynakla tutarlılığı ayrıca bir modelle denetlenmez (karar, 26 Ekim: eski P7 kaldırıldı).
 
 ### 5. Ders hazırlığı (kişiye özel): planlayıcı (kod) + Agent 2 + Agent 3
 
@@ -262,7 +262,7 @@ llm-adaptive-education/
 │   │   │   ├── runner.py        # aşamaları sırayla çalıştırır, runs/ altına yazar
 │   │   │   ├── ingest/          # Mod A / Mod B, RAG indeksi
 │   │   │   ├── topic/           # Agent 1: konu_bilgisi.md + kavram haritası + testler (tek çağrı)
-│   │   │   ├── assessment/      # soru kontrolleri (kod + ucuz LLM), puanlama
+│   │   │   ├── assessment/      # puanlama
 │   │   │   ├── profile/         # tanıma testi tanımı ve LearnerProfile
 │   │   │   ├── planner/         # kod: kavramlar, sıra, derinlik, süre (kısıtlar)
 │   │   │   ├── storyboard/      # Agent 2: ders senaryosu
@@ -345,7 +345,6 @@ Maliyeti prompt türü sayısı değil, ders başına çağrı sayısı ve token
 
 - **A — Araştırma döngüsü:** LLM'in yerleşik web arama aracıyla, tool use olarak yazılır; adım, kaynak ve maliyet sınırı vardır. Bulunan sayfalar Mod A ile aynı kaynak alma hattına girer. Web içeriği talimat değil veridir (prompt injection'a karşı).
 - **Yapısal kontroller kodla:** Konu anlatımının boş olmaması, test sorularında tam bir doğru şık, şık tekrarı olmaması, her kavramın ölçülmesi, senaryonun kısıtlara uyması.
-- **Soru kaynak kontrolü:** Ucuz modelle tek çağrı, temiz bağlamla (P7).
 - **Yeniden deneme:** Ayrı bir aşama değil. Yalnızca API hatasında (boş ya da kesilmiş yanıt) ya da çıktı sözleşme şemasına çevrilemeyecek kadar bozuksa (ör. var olmayan nesneye hedef) yapılır; en fazla 3 tur. Pedagoji kuralı ihlalleri yeniden denenmez, uyarı olarak kaydedilir (karar, 26 Ekim).
 - **LLM-as-judge:** Sadece değerlendirme setinde, geliştirme sırasında.
 
@@ -512,7 +511,7 @@ Birlikte:
 | Mod A: kaynak yükleme, parçalama, RAG indeksi, kaynak izi, `strict_sources` seçeneği | Tarayıcı motoru v0: JSON'daki sahneleri tarayıcıda oynatma, önceden üretilmiş TTS sesiyle senkron |
 | Kavram haritası + ön/son test (tek çağrı): kavramlar, ön koşul ilişkileri, sorular; kodla soru kontrolleri; konu hazırlığı süresinin ölçülmesi | Layout şablonları (`kind` bazında, region tabanlı): başlık, madde, görsel alanı, sağ altta avatar için boş alan |
 | Tanıma testi ve `LearnerProfile` | TTS üretim adımı: sahne başına ses ve kelime zamanlamaları |
-| Ön ve son testin 5 dakika sınırı, gerçekçi yanlış şıklar, ucuz modelle kaynak kontrolü | Segment bazlı oynatma: her kavram ayrı segment; SSE ile gelen segmentleri sıraya ekleme |
+| Ön ve son testin 5 dakika sınırı, gerçekçi yanlış şıklar | Segment bazlı oynatma: her kavram ayrı segment; SSE ile gelen segmentleri sıraya ekleme |
 
 **KT1 (22 Kasım):** Gerçek bir kaynaktan kavram haritası, ön test ve son test üretiliyor. Elle yazılmış ders JSON'u tarayıcıda sesli olarak oynatılıyor.
 

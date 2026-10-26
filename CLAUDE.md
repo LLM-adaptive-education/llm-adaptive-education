@@ -80,6 +80,5 @@ Faz 1 (26 Ekim–22 Kasım) başladı.
     - gerçek LLM + gerçek TTS ile uçtan uca akış tarayıcıda çalışıyor (`E2E_TIMEOUT_SCALE=10 make e2e`)
 - **Sıradakiler:**
     - değerlendirme seti (kurallar artık engellemediği için kaliteyi ölçmenin yolu); P28 (kelime sayısı) uyarıları sık
-    - soru kaynak kontrolü (P7, ucuz model)
     - Mod B araştırması (LLM'in yerleşik web arama aracı)
     - gerçek görsel sağlayıcısı, forced alignment, ses dosyalarını MP3'e çevirme

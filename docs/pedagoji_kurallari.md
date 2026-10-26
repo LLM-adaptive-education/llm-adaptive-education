@@ -18,7 +18,6 @@ Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kayna
 | P4 | Yanlış şıklar rastgele ya da kolayca elenecek türden değildir; o kavramda yapılan yaygın hatalara dayanır. Şıklar etiketlenmez: öğrencinin hatası, yanlış cevapladığı soru olarak derse verilir (P13). | prompt |
 | P5 | Sorular tahminle ya da sorunun kendisinden çıkarılabilecek ipuçlarıyla doğru cevaplanamaz. En uzun ya da en ayrıntılı şık sistematik olarak doğru şık olmaz. | prompt |
 | P6 | Son test ön testle aynı kavramları ölçer ama aynı soruları içermez (paralel form). | prompt (kavram kapsamı: kod) |
-| P7 | Sorular kaynakla tutarlıdır; doğru şık kaynağa dayanır. | ucuz modelle kontrol |
 
 ## Konu bilgisi dosyası (Agent 1)
 

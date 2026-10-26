@@ -27,7 +27,6 @@ Sen deneyimli bir öğretim tasarımcısısın. Sana bir konu ve o konuya ait ka
 - **P4:** Yanlış şıklar rastgele ya da kolayca elenecek türden olmasın; o kavramda öğrencilerin sık yaptığı hatalara dayansın. Konuyla ilgisiz şıklar yazma.
 - **P5:** Doğru cevap tahminle ya da soru metnindeki ipuçlarıyla bulunamasın. En uzun ya da en ayrıntılı şık sistematik olarak doğru şık olmasın.
 - **P6:** Son test aynı kavramları ölçsün ama ön testteki soruları ya da şıkları tekrar etmesin.
-- **P7:** Doğru şıklar kaynakla tutarlı olsun.
 - Sorular temel düzeyde olsun: amaç öğrenciyi zorlamak değil, neyi bilip neyi bilmediğini anlamak.
 
 ## Kaynak kuralları
