@@ -3,11 +3,14 @@
 Bir çıktı tipi için `responders` içinde fonksiyon verilmişse o kullanılır; verilmemişse
 şemadan en basit geçerli örnek üretilmeye çalışılır (`fake_instance`)."""
 
+import asyncio
 import types as pytypes
 from collections.abc import Callable
 from typing import Any, Literal, Union, get_args, get_origin
 
 from pydantic import BaseModel
+
+from tutor.config import settings
 
 from .base import LLMClient, LLMError, LLMUsage
 
@@ -25,6 +28,8 @@ class MockLLMClient(LLMClient):
         self, *, system: str, user: str, output_type: type[T], model: str
     ) -> tuple[T, LLMUsage]:
         self.calls.append({"system": system, "user": user, "output_type": output_type})
+        if settings.mock_llm_delay_seconds:
+            await asyncio.sleep(settings.mock_llm_delay_seconds)
         responder = self.responders.get(output_type)
         result = responder(system, user) if responder else fake_instance(output_type)
         if not isinstance(result, output_type):

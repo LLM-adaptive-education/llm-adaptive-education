@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     llm_strong: str = "gemini:gemini-2.5-flash"
     llm_fast: str = "gemini:gemini-2.5-flash"
     llm_max_attempts: int = 3
+    # Mock LLM her çağrıda bu kadar bekler; arayüzdeki bekleme ekranlarını API'siz görmek için.
+    mock_llm_delay_seconds: float = 0
 
     # Medya sağlayıcıları. TTS: "mock" ya da "evren" (anahtar yoksa mock). Görsel: henüz mock.
     tts_provider: str = "mock"

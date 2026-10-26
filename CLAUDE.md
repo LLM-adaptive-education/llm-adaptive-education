@@ -19,6 +19,7 @@ Proje A — kişiselleştirilmiş ders üreten sistem. Kullanıcı bir konu ya d
 | `make e2e` | Tarayıcıda uçtan uca akış (Chrome, playwright-core); önce iki sunucu çalışmalı; ekran görüntülerini kaydeder. Gerçek LLM ile `E2E_TIMEOUT_SCALE=10`; Vite'ı başka bir backend'e yönlendirmek için `API_TARGET` |
 | `make lint` | ruff + TypeScript typecheck |
 | `make dev-backend` / `make dev-frontend` | FastAPI (:8000) / Vite (:5173) |
+| `make dev-backend-mock` | FastAPI (:8000), API çağrısı yok: sahte LLM (çağrı başına 8 sn bekler, bekleme ekranları görünür) ve sahte ses; çıktılar `runs/mock/` |
 | `make services` | Postgres ve Redis (docker compose; kod henüz kullanmıyor) |
 | `docker compose -f docker-compose.prod.yml up -d --build` | Üretim/pilot kurulumu: backend + Caddy (frontend ve `/api` yönlendirmesi) |
 
@@ -34,7 +35,7 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
     - `api/` FastAPI (`/jobs/{id}/events` SSE akışı) · `config.py` ayarlar
 - `frontend/` — Vite + React + TypeScript
     - `src/engine/` framework'ten bağımsız ders motoru (`LessonEngine`, ses portları); testler Vitest ile, sahte ses portuyla
-    - `src/screens/` akış ekranları (`App.tsx` akışı yönetir) · `src/components/` `LessonPlayer`, `Avatar`
+    - `src/screens/` akış ekranları (`App.tsx` akışı yönetir) · `src/components/` `LessonPlayer`, `Avatar`, `Guide` (avatar + konuşma balonu), `ThemeToggle` · görsel dil: [docs/design.md](docs/design.md)
     - `src/i18n/` arayüz metinleri · `src/api/` backend istemcisi · `e2e/` tarayıcı akış testi
     - Geliştirme: `?fast=1` dersi 10 kat hızlı oynatır; `?example=1&autoplay=1` örnek dersi hazırlatıp oynatır; `?lesson=<id>` `runs/<id>/` altındaki hazır dersi oynatır (betiklerle üretilen dersler için)
 - `shared/json-schema/` (üretilir) · `shared/examples/` (elle yazılmış örnekler)
