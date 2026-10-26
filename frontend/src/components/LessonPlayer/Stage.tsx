@@ -30,7 +30,12 @@ export function Stage({
         );
       })}
       <div className="region region-avatar">
-        <Avatar viseme={state.viseme} speaking={state.status === "playing" && !!state.subtitle} />
+        <Avatar
+          viseme={state.viseme}
+          speaking={state.status === "playing" && !!state.subtitle}
+          lookAtContent
+          size={112}
+        />
       </div>
     </div>
   );

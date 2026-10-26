@@ -57,6 +57,9 @@ class Results(Strict):
 class LessonInfo(Strict):
     id: str
     total_segments: int | None
+    segment_titles: list[str] = Field(
+        default_factory=list, description="Segmentlerin kavram adları, ders sırasıyla."
+    )
     ready_segments: list[int]
     finished: bool
 

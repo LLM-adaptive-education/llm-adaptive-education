@@ -1,24 +1,132 @@
+/* "Sıcak çalışma masası" (docs/design.md): çerçeve (ders dışındaki ekranlar) sıcak ve kişisel,
+   sahne (ders) nötr ve sade. Varsayılan tema açık; koyu tema bir seçenek (html[data-theme]).
+   Odak, doğru ve hata renkleri (--stage-*) yalnızca sahnede, bu anlamlarla kullanılır. */
 :root {
-  --text: #1f2328;
-  --muted: #59636e;
-  --line: #d0d7de;
-  --board: #fbfaf6;
-  --card: #eef3f8;
-  --note: #fff4cc;
-  --accent: #2f6fdb;
-  --focus: #dbe8ff;
-  --correct: #d4f4dd;
-  --error: #ffdede;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Çerçeve */
+  --paper: #fbf7f1;
+  --surface: #fffdf9;
+  --surface-2: #f4ede3;
+  --text: #2a2420;
+  --muted: #6b6158;
+  --line: #e7ddd0;
+  --accent: #b4532a;
+  --accent-hover: #9a4522;
+  --accent-soft: #f7e6da;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgb(60 40 20 / 6%), 0 8px 24px rgb(60 40 20 / 6%);
+  /* Avatar */
+  --skin: #f1c7a0;
+  --skin-line: #d9a47a;
+  --hair: #4a3428;
+  --cheek: #f29b8a;
+  --mouth: #7a2e2e;
+  /* Sahne: nötr tahta */
+  --board: #ffffff;
+  --board-text: #1f2328;
+  --board-muted: #57606a;
+  --board-line: #e3e5e8;
+  --board-note: #f6f2e7;
+  --board-card: #f3f5f7;
+  --stage-focus: #dce8ff;
+  --stage-focus-line: #2f6fdb;
+  --stage-correct: #d7f3df;
+  --stage-correct-line: #1a7f37;
+  --stage-error: #ffe1de;
+  --stage-error-line: #b42318;
+
+  --radius: 18px;
+  --radius-sm: 10px;
+  font-family: "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
   color: var(--text);
-  background: #ffffff;
+  background: var(--paper);
+  color-scheme: light;
 }
 
-.app {
-  max-width: 1080px;
-  margin: 32px auto;
-  padding: 0 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+:root[data-theme="dark"] {
+  --paper: #1b1816;
+  --surface: #25211e;
+  --surface-2: #362f2a;
+  --text: #f1ebe5;
+  --muted: #b8ada3;
+  --line: #3b3430;
+  --accent: #e3916a;
+  --accent-hover: #eca684;
+  --accent-soft: #3b2a22;
+  --on-accent: #1b1816;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
+  --skin: #e2b48c;
+  --skin-line: #b98760;
+  --hair: #2a1d16;
+  --board: #202326;
+  --board-text: #e9ebee;
+  --board-muted: #a6adb5;
+  --board-line: #353a40;
+  --board-note: #2c2a24;
+  --board-card: #2a2e33;
+  --stage-focus: #233a63;
+  --stage-focus-line: #7aa7f5;
+  --stage-correct: #1f3d2a;
+  --stage-correct-line: #6fcf8c;
+  --stage-error: #4a2523;
+  --stage-error-line: #f08c80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--paper); }
+h1, h2, h3 { line-height: 1.25; margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* --- Uygulama çerçevesi ---------------------------------------------------------- */
+.app { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; display: flex; flex-direction: column; gap: 20px; }
+.app.wide { max-width: 1120px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 4px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.brand-mark { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 15px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.chip { background: var(--surface-2); border-radius: 999px; padding: 4px 12px; color: var(--muted); font-size: 15px; }
+.icon-button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; display: grid; place-items: center; font-size: 17px; }
+.icon-button:hover { border-color: var(--accent); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 20px; box-shadow: var(--shadow); }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+
+/* Düğmeler */
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 999px; border: 1px solid transparent; cursor: pointer; font-weight: 600; transition: background 0.15s, border-color 0.15s; }
+.button.primary { background: var(--accent); color: var(--on-accent); }
+.button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.button.secondary { background: transparent; border-color: var(--line); color: var(--text); }
+.button.secondary:hover:not(:disabled) { border-color: var(--accent); }
+.button.link { background: none; border: 0; padding: 8px 4px; color: var(--muted); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.button.link:hover { color: var(--text); }
+.button:disabled { opacity: 0.45; cursor: default; }
+.actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.actions .spacer { flex: 1; }
+
+/* Rehber: avatar + konuşma balonu */
+.guide { display: flex; align-items: flex-end; gap: 14px; }
+.guide .avatar { flex: none; }
+.bubble { position: relative; background: var(--accent-soft); border-radius: 18px 18px 18px 4px; padding: 14px 18px; font-size: 18px; max-width: 560px; animation: rise 0.35s ease-out; }
+.bubble p { margin: 0; }
+.bubble p + p { margin-top: 6px; }
+
+/* İlerleme (gerçek ilerleme: soru sırası, segment sırası) */
+.progress-line { display: flex; flex-direction: column; gap: 6px; }
+.progress-line .label { font-size: 15px; color: var(--muted); }
+.bar { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s ease; }
+
+.notice { background: var(--surface-2); border-radius: var(--radius-sm); padding: 12px 16px; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media (max-width: 560px) {
+  .card { padding: 20px; }
+  .bubble { font-size: 17px; }
 }

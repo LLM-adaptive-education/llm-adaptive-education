@@ -380,6 +380,10 @@ export interface Lesson {
 export interface LessonInfo {
   id: string;
   total_segments: number | null;
+  /**
+   * Segmentlerin kavram adları, ders sırasıyla.
+   */
+  segment_titles: string[];
   ready_segments: number[];
   finished: boolean;
 }

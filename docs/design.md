@@ -2,7 +2,7 @@
 
 Tarih: 2026-10-15 · Amaç: Frontend'in görsel yönünü ve ekran davranışlarını öğrenme araştırmalarına dayandırmak
 
-Durum: **Araştırma ve öneri.** Buradaki maddeler henüz [proje_a_sistem_tasarimi.md](proje_a_sistem_tasarimi.md) içindeki **Alınan kararlar** bölümüne girmedi. Kabul edilen maddeler önce oraya yazılır, sonra koda geçer.
+Durum: **Kabul edildi ve uygulandı (27 Ekim).** Öneri [proje_a_sistem_tasarimi.md](proje_a_sistem_tasarimi.md) içindeki **Alınan kararlar** bölümüne "Arayüz tasarımı" olarak girdi. Açık sorulara verilen cevaplar aşağıda, ilgili maddelerin altında. Segment sonu duraklaması ve avatar v1 (gerçek çizim) henüz uygulanmadı.
 
 ## Özet
 
@@ -107,6 +107,7 @@ Muhtemelen gerekecek ama dokümanda tanımlı olmayan ekranlar:
     - Bekleme ekranında yalnızca SSE'den gelen gerçek aşamalar gösterilir.
     - Bulunan kavramlar ekrana tek tek düşer. Bu aynı zamanda pre-training ilkesini karşılar.
     - Uydurma ilerleme çubuğu kullanılmaz.
+- **Güncelleme (27 Ekim, kullanıcı kararı):** Bekleme ekranında asıl amaç kullanıcıyı sıkmamak; gerçek aşamaları göstermek şart değil. Konu hazırlığında ve ilk bölüm beklenirken avatar birkaç saniyede bir hazır yazılmış bir cümle söyler (profilden kişisel cümle, sırada ne olduğu, kısa ipuçları). Konu hazırlığında isteğe bağlı bir ısınma sorusu sorulur ("{konu} deyince aklına ilk ne geliyor?"); cevap kaydedilmez. Uydurma ilerleme çubuğu ya da süre iddiası yine kullanılmaz.
 
 ### Sonuç ekranı ve geri bildirim
 
@@ -173,14 +174,19 @@ Bu kararlar kullanıcı ve ekip tarafından verilir. Kabul edilenler [proje_a_si
 - **Altyazı:**
     - Mevcut oynatıcı konuşmayı tam metin altyazı olarak gösteriyor; bu redundancy ilkesiyle çelişiyor.
     - Öneri: varsayılan kapalı, erişilebilirlik için açılabilir.
+    - **Uygulandı:** varsayılan kapalı; oynatıcıdaki "Altyazı" düğmesiyle açılır, seçim tarayıcıda hatırlanır.
 - **Segment sonu duraklaması:**
     - Her kavramın sonunda "Devam" ile kısa bir duraklama, segmenting ilkesine uyuyor.
     - "Sadece durdurma ve devam ettirme" kararıyla çelişmiyor gibi görünüyor ama dokümana yazılmalı.
+    - **Henüz karar yok;** uygulanmadı.
 - **"Bilmiyorum" seçeneği:**
     - Şemada `option_index: null` zaten var ("boş bırakıldı").
     - Açık bir buton tahmin gürültüsünü ve kaygıyı azaltır, planlayıcıya daha temiz bir sinyal verir.
+    - **Uygulandı:** her soruda "Bilmiyorum" var; cevap `option_index: null` olarak gider.
 - **Yazı tipi:** Türkçe karakter desteği ve kısa bir okuma denemesiyle seçilecek.
+    - **Uygulandı:** Atkinson Hyperlegible Next (değişken, `@fontsource-variable`, Türkçe karakterleri içerir). Okuma denemesi kullanıcı denemesinde yapılacak.
 - **Vurgu rengi:** Amber mi, kiremit mi? Kontrast oranları (WCAG AA) ile birlikte denenecek.
+    - **Uygulandı:** kiremit (`#b4532a`; beyaz yazıyla AA'yı geçer, amber geçmez). Koyu temada `#e3916a`.
 
 ## Kaynaklar
 

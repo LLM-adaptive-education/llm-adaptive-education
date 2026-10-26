@@ -72,6 +72,8 @@ async def test_full_flow(client, example):
     assert total >= 1 and ready == list(range(total)) and stream[-1]["type"] == "done"
 
     info = (await client.get(f"/lessons/{lesson['id']}/info")).json()
+    titles = info.pop("segment_titles")
+    assert len(titles) == total and all(titles)
     assert info == {
         "id": lesson["id"],
         "total_segments": total,
