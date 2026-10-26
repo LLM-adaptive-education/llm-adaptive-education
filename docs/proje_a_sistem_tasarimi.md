@@ -465,7 +465,7 @@ Ders JSON'u (`Lesson` / `BuiltLesson`), üretim hattı ile ders motoru arasında
 
 ## Roadmap (1. dönem)
 
-Dönem 14 hafta, 12 Ekim 2026 ile 17 Ocak 2027 arası olarak planlandı. Planı belirleyen kural şu: önce sade bir uçtan uca akış çalışacak, görsel zenginlik ve avatar ondan sonra eklenecek. Böylece dönem sonunda en kötü ihtimalle avatarsız ama çalışan bir MVP elimizde olur.
+Dönem 7 hafta, 12 Ekim ile 29 Kasım 2026 arası olarak planlandı (26 Ekim'de güncellendi; kapsam aynı, takvim sıkıştırıldı). Planı belirleyen kural şu: önce sade bir uçtan uca akış çalışacak, görsel zenginlik ve avatar ondan sonra eklenecek. Böylece dönem sonunda en kötü ihtimalle avatarsız ama çalışan bir MVP elimizde olur.
 
 ```mermaid
 gantt
@@ -474,20 +474,20 @@ gantt
     axisFormat %d %b
     section Birlikte
     Faz 0 · Hazırlık ve şemalar          :f0, 2026-10-12, 14d
-    Faz 4 · Entegrasyon ve deneme        :f4, 2027-01-04, 14d
+    Faz 4 · Entegrasyon ve deneme        :f4, 2026-11-23, 7d
     section Üretim hattı
-    Kaynak, kavram haritası, testler     :a1, 2026-10-26, 28d
-    Planlayıcı, yazıcı, araştırma agent'ı :a2, 2026-11-23, 21d
-    Kalite, doğrulama, model karşılaştırma :a3, 2026-12-14, 21d
+    Kaynak, kavram haritası, testler     :a1, 2026-10-26, 7d
+    Planlayıcı, yazıcı, araştırma agent'ı :a2, 2026-11-02, 14d
+    Kalite, doğrulama, model karşılaştırma :a3, 2026-11-16, 7d
     section Sunum
-    Tarayıcı motoru v0 (sahne + TTS)     :b1, 2026-10-26, 28d
-    Görseller, segmentler, test ekranı   :b2, 2026-11-23, 21d
-    Animasyon ve avatar                  :b3, 2026-12-14, 21d
+    Tarayıcı motoru v0 (sahne + TTS)     :b1, 2026-10-26, 7d
+    Görseller, segmentler, test ekranı   :b2, 2026-11-02, 14d
+    Animasyon ve avatar                  :b3, 2026-11-16, 7d
     section Kilometre taşları
-    KT1 · Modüller ayrı ayrı çalışıyor   :milestone, m1, 2026-11-22, 0d
-    KT2 · Uçtan uca iskelet              :milestone, m2, 2026-12-13, 0d
-    KT3 · Zengin ders + avatar           :milestone, m3, 2027-01-03, 0d
-    KT4 · MVP ve kullanıcı denemesi      :milestone, m4, 2027-01-17, 0d
+    KT1 · Modüller ayrı ayrı çalışıyor   :milestone, m1, 2026-11-01, 0d
+    KT2 · Uçtan uca iskelet              :milestone, m2, 2026-11-15, 0d
+    KT3 · Zengin ders + avatar           :milestone, m3, 2026-11-22, 0d
+    KT4 · MVP ve kullanıcı denemesi      :milestone, m4, 2026-11-29, 0d
 ```
 
 ### Faz 0 — Hazırlık ve şemalar (Hafta 1–2, 12–25 Ekim)
@@ -504,7 +504,7 @@ Birlikte:
 - Tanıma testi taslağını gözden geçir ve son haline getir.
 - Geliştirme için 1–2 geçici örnek konu ve kaynak belirle (asıl deneme konusu sistem bitince seçilecek).
 
-### Faz 1 — Çekirdek modüller (Hafta 3–6, 26 Ekim–22 Kasım)
+### Faz 1 — Çekirdek modüller (Hafta 3, 26 Ekim–1 Kasım)
 
 | Üretim hattı (backend) | Sunum (frontend + medya) |
 | --- | --- |
@@ -513,9 +513,9 @@ Birlikte:
 | Tanıma testi ve `LearnerProfile` | TTS üretim adımı: sahne başına ses ve kelime zamanlamaları |
 | Ön ve son testin 5 dakika sınırı, gerçekçi yanlış şıklar | Segment bazlı oynatma: her kavram ayrı segment; SSE ile gelen segmentleri sıraya ekleme |
 
-**KT1 (22 Kasım):** Gerçek bir kaynaktan kavram haritası, ön test ve son test üretiliyor. Elle yazılmış ders JSON'u tarayıcıda sesli olarak oynatılıyor.
+**KT1 (1 Kasım):** Gerçek bir kaynaktan kavram haritası, ön test ve son test üretiliyor. Elle yazılmış ders JSON'u tarayıcıda sesli olarak oynatılıyor.
 
-### Faz 2 — Kişiselleştirme ve ilk entegrasyon (Hafta 7–9, 23 Kasım–13 Aralık)
+### Faz 2 — Kişiselleştirme ve ilk entegrasyon (Hafta 4–5, 2–15 Kasım)
 
 | Üretim hattı (backend) | Sunum (frontend + medya) |
 | --- | --- |
@@ -526,9 +526,9 @@ Birlikte:
 | Mod B: konu verilince web'de araştırma yapan agent | Planlayıcının ürettiği JSON ile motoru birleştirme; 1. segment hazır olunca dersi başlatma |
 | Değerlendirme seti: geçici konular, sahte profiller, rubrik, LLM-as-judge | |
 
-**KT2 (13 Aralık):** Uçtan uca iskelet çalışıyor: konu veya kaynak → kavram haritası → ön test → kişiye özel ders JSON'u → tarayıcıda ders → son test. Aynı konudan iki farklı profil için iki farklı ders üretilebiliyor. Ön testte farklı sonuç alan iki öğrencinin aynı kavram için aldığı segmentlerin uzunlukları farklı.
+**KT2 (15 Kasım):** Uçtan uca iskelet çalışıyor: konu veya kaynak → kavram haritası → ön test → kişiye özel ders JSON'u → tarayıcıda ders → son test. Aynı konudan iki farklı profil için iki farklı ders üretilebiliyor. Ön testte farklı sonuç alan iki öğrencinin aynı kavram için aldığı segmentlerin uzunlukları farklı.
 
-### Faz 3 — Zenginleştirme (Hafta 10–12, 14 Aralık–3 Ocak)
+### Faz 3 — Zenginleştirme (Hafta 6, 16–22 Kasım)
 
 | Üretim hattı (backend) | Sunum (frontend + medya) |
 | --- | --- |
@@ -537,11 +537,9 @@ Birlikte:
 | Test sorularının kalitesi: zorluk, çeldiriciler, 5 dakika sınırı | Karaktere uygun ses tonu seçimi |
 | API ve açık kaynak model karşılaştırması (kalite, maliyet, süre) | Ders hazırlama süresini ve maliyetini, tarayıcı performansını ölçme |
 
-**KT3 (3 Ocak):** Ders görsellerle, animasyonlarla ve avatarla oynatılıyor. Avatar yetişmezse fallback olarak statik karakter görseli kullanılır.
+**KT3 (22 Kasım):** Ders görsellerle, animasyonlarla ve avatarla oynatılıyor. Avatar yetişmezse fallback olarak statik karakter görseli kullanılır.
 
-Not: Bu faz yılbaşına denk geliyor, iş yükü buna göre hafif tutulabilir.
-
-### Faz 4 — Entegrasyon ve kullanıcı denemesi (Hafta 13–14, 4–17 Ocak)
+### Faz 4 — Entegrasyon ve kullanıcı denemesi (Hafta 7, 23–29 Kasım)
 
 Birlikte:
 
@@ -550,17 +548,17 @@ Birlikte:
 - Demo ve dönem sonu raporu.
 - 2. dönem için hazırlık: segment yapısının ve oynatma loglarının gerçek zamanlı adaptasyona uygun olduğunu kontrol et.
 
-**KT4 (17 Ocak):** Hocanın istediği MVP hazır: verilen profil ve kaynak için kişiselleştirilmiş ders üretilip tarayıcıda oynatılıyor.
+**KT4 (29 Kasım):** Hocanın istediği MVP hazır: verilen profil ve kaynak için kişiselleştirilmiş ders üretilip tarayıcıda oynatılıyor.
 
 ### Kilometre taşları
 
 | Tarih | Kilometre taşı | Kontrol |
 | --- | --- | --- |
 | 25 Ekim | Şemalar v1 | İki taraf aynı şemayı kullanıyor, örnek JSON hazır |
-| 22 Kasım | KT1 · Modüller ayrı ayrı çalışıyor | Kavram haritası ve testler üretiliyor; JSON tarayıcıda sesli oynuyor |
-| 13 Aralık | KT2 · Uçtan uca iskelet | Konudan son teste kadar tek akış; iki profil için iki farklı ders; segment uzunlukları ön teste göre değişiyor |
-| 3 Ocak | KT3 · Zengin ders + avatar | Görseller, animasyon ve avatar derste |
-| 17 Ocak | KT4 · MVP ve kullanıcı denemesi | 5–10 kişilik deneme yapıldı, geri bildirim toplandı |
+| 1 Kasım | KT1 · Modüller ayrı ayrı çalışıyor | Kavram haritası ve testler üretiliyor; JSON tarayıcıda sesli oynuyor |
+| 15 Kasım | KT2 · Uçtan uca iskelet | Konudan son teste kadar tek akış; iki profil için iki farklı ders; segment uzunlukları ön teste göre değişiyor |
+| 22 Kasım | KT3 · Zengin ders + avatar | Görseller, animasyon ve avatar derste |
+| 29 Kasım | KT4 · MVP ve kullanıcı denemesi | 5–10 kişilik deneme yapıldı, geri bildirim toplandı |
 
 ### İş bölümü
 

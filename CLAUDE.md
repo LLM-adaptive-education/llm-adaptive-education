@@ -67,7 +67,7 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 
 ## Durum
 
-Faz 1 (26 Ekim–22 Kasım) başladı.
+Faz 1 (26 Ekim–1 Kasım) sürüyor. Dönem 29 Kasım'da biter (bkz. tasarım dokümanı, Roadmap).
 
 - **Bitti:**
     - repo iskeleti, şemalar, örnekler, tip üretimi
