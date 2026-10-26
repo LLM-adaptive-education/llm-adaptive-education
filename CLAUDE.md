@@ -36,7 +36,7 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
     - `src/engine/` framework'ten bağımsız ders motoru (`LessonEngine`, ses portları); testler Vitest ile, sahte ses portuyla
     - `src/screens/` akış ekranları (`App.tsx` akışı yönetir) · `src/components/` `LessonPlayer`, `Avatar`
     - `src/i18n/` arayüz metinleri · `src/api/` backend istemcisi · `e2e/` tarayıcı akış testi
-    - Geliştirme: `?fast=1` dersi 10 kat hızlı oynatır; `?example=1&autoplay=1` örnek dersi hazırlatıp oynatır
+    - Geliştirme: `?fast=1` dersi 10 kat hızlı oynatır; `?example=1&autoplay=1` örnek dersi hazırlatıp oynatır; `?lesson=<id>` `runs/<id>/` altındaki hazır dersi oynatır (betiklerle üretilen dersler için)
 - `shared/json-schema/` (üretilir) · `shared/examples/` (elle yazılmış örnekler)
 - `runs/` — pipeline ara çıktıları, git'e girmez
 
@@ -78,7 +78,9 @@ Faz 1 (26 Ekim–1 Kasım) sürüyor. Dönem 29 Kasım'da biter (bkz. tasarım d
     - üretim hattı: Mod A kaynak alma; Agent 1 (kavram haritası + tek serbest konu anlatımı + ön/son test, tek çağrı); planlayıcı (kod; yanlış cevaplanan soruları segmente yazar); Agent 2 (senaryo); Agent 3 (segment başına, konu anlatımının tamamını görür); medya
     - bütün ekranlar (tanıma testi → konu → ön test → ders → son test → sonuç)
     - gerçek LLM + gerçek TTS ile uçtan uca akış tarayıcıda çalışıyor (`E2E_TIMEOUT_SCALE=10 make e2e`)
+    - KT2 kontrolü: aynı konudan iki profile iki farklı ders (`backend/scripts/kt2_two_profiles.py`, rapor `runs/kt2_<konu>.md`, dersler `?lesson=lesson_kt2_<konu>_a|b`)
 - **Sıradakiler:**
     - değerlendirme seti (kurallar artık engellemediği için kaliteyi ölçmenin yolu); P28 (kelime sayısı) uyarıları sık
     - Mod B araştırması (LLM'in yerleşik web arama aracı)
     - gerçek görsel sağlayıcısı, forced alignment, ses dosyalarını MP3'e çevirme
+    - sabit sesli TTS sağlayıcısı: EVREN `voxcpm2` sesi sabitleyemiyor, her adım farklı sesle okunabiliyor (bkz. docs/tts_arastirmasi.md)

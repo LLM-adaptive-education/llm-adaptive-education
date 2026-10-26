@@ -9,6 +9,7 @@ import {
 } from "./api/client";
 import { t } from "./i18n";
 import { DevExample } from "./screens/DevExample";
+import { DevLesson } from "./screens/DevLesson";
 import { JobProgress } from "./screens/JobProgress";
 import { LessonScreen } from "./screens/LessonScreen";
 import { ProfileForm } from "./screens/ProfileForm";
@@ -19,7 +20,8 @@ import type { Answer, LearnerProfile, PublicAssessment, Results } from "./types/
 import "./screens/screens.css";
 
 /** Kullanıcı akışı: tanıma testi (bir kez) → konu → konu hazırlığı → ön test → ders →
- *  son test → sonuç. Geliştirme için örnek ders sayfası: `?example=1`. */
+ *  son test → sonuç. Geliştirme için örnek ders sayfası: `?example=1`; hazır bir dersi oynatmak
+ *  için `?lesson=<id>`. */
 type Screen =
   | { name: "loading" }
   | { name: "profile" }
@@ -33,6 +35,7 @@ type Screen =
 
 const LEARNER_KEY = "proje_a.learner_id";
 const EXAMPLE = new URLSearchParams(window.location.search).get("example") === "1";
+const LESSON = new URLSearchParams(window.location.search).get("lesson");
 
 function storedLearnerId(): string | null {
   try {
@@ -57,7 +60,7 @@ export default function App() {
   const [learner, setLearner] = useState<LearnerProfile | null>(null);
 
   useEffect(() => {
-    if (EXAMPLE) return;
+    if (EXAMPLE || LESSON) return;
     const id = storedLearnerId();
     if (!id) return;
     getLearner(id).then(
@@ -86,6 +89,15 @@ export default function App() {
       void guard(getPostTest(topicId).then((test) => setScreen({ name: "postTest", topicId, test }))),
     [guard],
   );
+
+  if (LESSON) {
+    return (
+      <main className="app">
+        <h1>{t("app.title")}</h1>
+        <DevLesson lessonId={LESSON} />
+      </main>
+    );
+  }
 
   if (EXAMPLE) {
     return (

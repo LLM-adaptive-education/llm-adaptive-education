@@ -99,3 +99,23 @@ def test_pace_scales_duration(profile):
     assert target_seconds("detailed", slow) > target_seconds("detailed", profile)
     assert target_seconds("detailed", fast) < target_seconds("detailed", profile)
     assert target_seconds("recap", fast) >= 10
+
+
+def test_two_profiles_get_different_lessons(cmap, pre_test, profile):
+    """KT2: aynı konudan farklı profil ve ön test sonucu → farklı ders; aynı kavramın segment
+    uzunluğu farklı."""
+    slow = profile.model_copy(
+        update={"learner_id": "lr_a", "pace": "slow_detailed", "learning_style": "from_basics"}
+    )
+    fast = profile.model_copy(
+        update={"learner_id": "lr_b", "pace": "fast_summary", "learning_style": "key_points_only"}
+    )
+    weak = result({"c_fotosentez": 0.0, "c_klorofil": 0.0, "c_denklem": 0.0})
+    strong = result({"c_fotosentez": 1.0, "c_klorofil": 1.0, "c_denklem": 0.5})
+    a = plan_lesson(lesson_id="ls_a", cmap=cmap, pre_test=pre_test, result=weak, profile=slow)
+    b = plan_lesson(lesson_id="ls_b", cmap=cmap, pre_test=pre_test, result=strong, profile=fast)
+    seconds_a = {s.concept_id: s.target_duration_sec for s in a.segments}
+    seconds_b = {s.concept_id: s.target_duration_sec for s in b.segments}
+    assert seconds_a != seconds_b
+    assert seconds_a["c_denklem"] > seconds_b["c_denklem"]
+    assert len(a.segments) > len(b.segments)  # bilinen ve gerekmeyen kavram atlanır

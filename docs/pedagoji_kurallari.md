@@ -30,7 +30,7 @@ Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kayna
 
 | Kimlik | Kural | Zorlama |
 | --- | --- | --- |
-| P10 | Bilinmeyen bir kavramın ön koşulu da bilinmiyorsa, önce ön koşulu anlatılır. Segment sırası ön koşul sırasına uyar. | kod |
+| P10 | Bilinmeyen bir kavramın ön koşulu da bilinmiyorsa, önce ön koşulu anlatılır. Segment sırası ön koşul sırasına uyar. Konunun bütününü tanıtan kavram, alt süreçlerinin ön koşuludur (genel bakış önce). | kod |
 | P11 | Derinlik ön test sonucuna göre seçilir: bilinen kavram → `recap` ya da plana hiç girmez; kısmen bilinen → `standard`; bilinmeyen → `detailed`. | kod |
 | P13 | Ön testte yanlış cevaplanan ya da boş bırakılan sorular (soru metni, öğrencinin seçtiği şık, doğru şık), sorunun ölçtüğü kavramın segmentine (`missed_questions`) yazılır. | kod |
 
@@ -38,7 +38,7 @@ Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kayna
 
 | Kimlik | Kural | Zorlama |
 | --- | --- | --- |
-| P12 | İlgi alanı temaları bütün ders görülerek segmentlere dağıtılır; tema yalnızca kavrama gerçekten uyuyorsa kullanılır. Aynı tema art arda iki segmentte kullanılmaz. | prompt (art arda kontrolü: kod) |
+| P12 | İlgi alanı temaları bütün ders görülerek segmentlere dağıtılır; tema yalnızca kavrama gerçekten uyuyorsa kullanılır. Aynı tema art arda iki segmentte kullanılmaz. Derste hatırlatma olmayan bir segment varsa ilgi alanı en az bir segmentte kullanılır. | prompt (art arda kontrolü: kod) |
 | P15 | Senaryo kısıtlara uyar: planlayıcının verdiği kavramlar, aynı sıra ve aynı segment sayısı. | kod |
 | P16 | Bir segmentteki slaytların tahmini süreleri toplamı, segmentin hedef süresinin ±%20'si içindedir. | kod |
 | P17 | `detailed` derinlikteki her segmentin senaryosunda en az bir `worked_example` slaytı bulunur. | kod |
@@ -56,7 +56,7 @@ Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kayna
 | P24 | **Sinyalleme:** Konuşmada önemli bir yere değinilirken ilgili nesne `highlight` ile vurgulanır. Sonuç ya da doğru cevap `correct`, hata `error` vurgusuyla gösterilir. | prompt |
 | P25 | **Yanlış cevaplara dönüş:** `missed_questions` doluysa segment, öğrencinin bu sorularda neden yanılmış olabileceğini ve doğrusunu ele alır. Nasıl ele alınacağına (hangi slaytta, örnekle mi, uyarıyla mı) LLM karar verir. Soruyu aynen tekrar sormak ya da öğrenciyi suçlayan bir dil kullanmak gerekmez. Akılda kalması gereken uyarı `aside` bölgesine kısa not olarak yazılabilir. | prompt |
 | P26 | **İlgi alanı örneği:** Senaryoda tema varsa ve kavramı gerçekten açıklıyorsa örnekte kullanılır ve `interest_theme_used` alanına yazılır. Tema kavrama zorla bağlanıyorsa kullanılmaz; alan boş bırakılır. Örnek, kavramdan dikkati uzaklaştıran bir ayrıntıya (seductive detail) dönüşmemelidir. | prompt |
-| P27 | **Sohbet havası:** Öğrenciye rumuzuyla, profildeki tona (`tone`) uygun biçimde hitap edilir. Anlatım ikinci tekil şahısla ve kısa cümlelerle yapılır. | prompt |
+| P27 | **Sohbet havası:** Öğrenciye rumuzuyla, profildeki tona (`tone`) uygun biçimde hitap edilir. Selamlama yalnızca ilk segmentte olur; sonraki segmentler ders sürüyormuş gibi başlar. Anlatım ikinci tekil şahısla ve kısa cümlelerle yapılır. | prompt |
 | P28 | **Süre:** Seslendirmenin kelime sayısından hesaplanan süresi, segmentin hedef süresinin ±%20'si içindedir. | kod |
 | P29 | **Görseller:** Bir görsel yalnızca anlatıma gerçekten katkı sağlıyorsa istenir. Segment başına en fazla bir görsel kullanılır. Görsel prompt'u kısa, betimleyici ve etiketsizdir; görselin içine yazı istenmez. | kod (sayı), prompt (gereklilik) |
 

@@ -54,6 +54,13 @@ def format_brief(plan: LessonPlan, board: LessonStoryboard, current: PlannedSegm
         lines.append(
             f"{planned.order + 1}. [{planned.depth}] {planned.concept_name}: {seg.intro}{mark}"
         )
+    total = len(plan.segments)
+    place = (
+        "dersin ilk segmenti; öğrenciyi selamlayarak aç"
+        if current.order == 0
+        else "ders sürüyor; selamlama yapma, önceki segmentin devamı olarak başla"
+    )
+    lines += ["", f"Dersteki yeri: {current.order + 1}/{total} ({place})"]
     glossary = [(g.term, g.definition) for g in plan.glossary]
     if glossary:
         lines += ["", "Terim sözlüğü (bu terimleri bu anlamlarla kullan):"]

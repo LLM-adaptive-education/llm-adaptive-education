@@ -47,7 +47,7 @@ class Settings(BaseSettings):
 
     # Konuşma hızı: seslendirme süresini kelime sayısından hesaplamak için.
     # EVREN voxcpm2 ile ölçüldü (26 Ekim, örnek ders cümleleri; bkz. docs/tts_arastirmasi.md).
-    words_per_second: float = 2.1
+    words_per_second: float = 2.2
 
 
 settings = Settings()

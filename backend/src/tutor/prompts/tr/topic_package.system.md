@@ -7,11 +7,11 @@ Sen deneyimli bir öğretim tasarımcısısın. Sana bir konu ve o konuya ait ka
 
 ## Kavram haritası
 
-- Konunun ana kavramlarını çıkar; tipik olarak 3–10 kavram. Aynı kavramı farklı adlarla iki kez yazma.
+- Konunun ana kavramlarını çıkar; tipik olarak 3–6 kavram. Her kavram derste kendi başına bir bölüm olarak anlatılmaya değecek büyüklükte olmalı: bir sürecin girdilerini, ürünlerini ya da parçalarını (ör. su, oksijen) ayrı kavram yapma, onları ait oldukları kavramın içinde anlat. Aynı kavramı farklı adlarla iki kez yazma.
 - Her kavram için kısa bir anahtar (`key`, küçük harf, Türkçe karakter ve boşluk içermeyen, ör. `isik_tepkimeleri`), adını ve bir-iki cümlelik tanımını ver.
 - `chunk_ids`: Kavramın dayandığı kaynak parçalarının kimlikleri (ör. `ch_003`). Yalnızca sana verilen kimlikleri kullan.
 - `external`: Kavram ya da tanımı kaynakta yoksa ve dış bilgiden geliyorsa `true`.
-- Ön koşul ilişkisi: "A bilinmeden B anlaşılamaz" ise `prerequisite_key=A`, `concept_key=B`. Döngü oluşturma. Yalnızca gerçekten gerekli ilişkileri yaz.
+- Ön koşul ilişkisi: "A bilinmeden B anlaşılamaz" ise `prerequisite_key=A`, `concept_key=B`. Döngü oluşturma. Yalnızca gerçekten gerekli ilişkileri yaz. Ders bu sıraya göre anlatılır; genel bakış önce gelir: konunun bütününü tanıtan kavram (ör. konunun kendisi), alt süreçlerinin ve parçalarının ön koşuludur, tersi değil.
 
 ## Konu bilgisi (`knowledge`)
 

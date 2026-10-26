@@ -64,6 +64,8 @@ def test_prompt_parts_contain_storyboard(ctx):
     planned = next(s for s in plan.segments if s.concept_id == "c_klorofil")
     brief = format_brief(plan, board, planned)
     assert "YAZACAĞIN SEGMENT" in brief and "Terim sözlüğü" in brief and "Ece" in brief
+    assert f"Dersteki yeri: {planned.order + 1}/" in brief and "selamlama yapma" in brief
+    assert "selamlayarak aç" in format_brief(plan, board, plan.segments[0])
     seg = format_segment(planned, board.segment(planned.segment_id))
     missed = "Soru: Yapraklar neden yeşil görünür? | Seçtiği: Klorofil yeşil ışığı soğurduğu için"
     assert "Derinlik: detailed" in seg and missed in seg
