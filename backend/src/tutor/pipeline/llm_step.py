@@ -3,9 +3,12 @@ hata listesini LLM'e geri verip tekrar dene (en fazla `settings.llm_max_attempts
 
 Çıktıyı sözleşme şemasına çeviren `build` fonksiyonu kodun bildiği alanları (id, sıra,
 süre) kendisi doldurur ve kuralları denetler; ihlalde `ValueError` ya da Pydantic
-`ValidationError` fırlatır."""
+`ValidationError` fırlatır. Reddedilen her çıktı hata listesiyle birlikte
+`runs/llm_rejections/` altına yazılır; hangi kuralın sorun çıkardığı buradan görülür."""
 
+import json
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ValidationError
@@ -63,6 +66,7 @@ async def generate_validated[O: BaseModel, R](
         try:
             return build(result.output)
         except (ValueError, ValidationError) as e:
+            _save_rejection(prompt, model, attempt, result.output, e)
             if attempt == settings.llm_max_attempts:
                 raise StageError(f"{prompt.name}: {attempt} denemede geçerli çıktı yok: {e}") from e
             feedback = (
@@ -71,6 +75,23 @@ async def generate_validated[O: BaseModel, R](
                 f"{_errors(e)}"
             )
     raise StageError(f"{prompt.name}: geçerli çıktı üretilemedi")  # pragma: no cover
+
+
+def _save_rejection(
+    prompt: Prompt, model: str, attempt: int, output: BaseModel, error: Exception
+) -> None:
+    folder = settings.runs_dir / "llm_rejections"
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
+    record = {
+        "prompt_id": prompt.id,
+        "model": model,
+        "attempt": attempt,
+        "errors": _errors(error),
+        "output": output.model_dump(mode="json"),
+    }
+    path = folder / f"{stamp}_{prompt.name}_{attempt}.json"
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def _errors(e: Exception) -> str:

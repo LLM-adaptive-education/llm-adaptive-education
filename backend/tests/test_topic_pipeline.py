@@ -88,6 +88,17 @@ def test_unknown_chunk_id_is_rejected(index):
         to_package(out, index, "t")
 
 
+def test_misspelled_concept_key_is_matched(index):
+    out = mock_output(index)
+    key = out.concepts[0].key  # "kavram_1"
+    out.pre_test[0].concept_keys = ["kavarm_1"]  # bir harf yer değiştirmiş
+    pkg = to_package(out, index, "t")
+    assert pkg.pre_test.questions[0].concept_ids == [pkg.concept_map.concepts[0].id]
+    out.pre_test[0].concept_keys = ["tamamen_baska"]
+    with pytest.raises(ValueError, match=f"yalnızca şu anahtarları kullan.*{key}"):
+        to_package(out, index, "t")
+
+
 def test_every_concept_must_be_measured(index):
     out = mock_output(index)
     out.pre_test = out.pre_test[:1]
@@ -124,6 +135,8 @@ async def test_generate_validated_retries_with_error_feedback(index):
         client=client,
     )
     assert len(calls) == 2 and "Önceki çıktındaki hatalar" in calls[1] and "ch_999" in calls[1]
+    rejected = list((settings.runs_dir / "llm_rejections").glob("*_topic_package_1.json"))
+    assert len(rejected) == 1 and "ch_999" in rejected[0].read_text()
     assert pkg.concept_map.concepts
 
 

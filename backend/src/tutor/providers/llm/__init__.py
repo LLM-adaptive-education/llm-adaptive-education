@@ -21,8 +21,11 @@ def get_llm_client(provider: str) -> LLMClient:
     if provider == "evren" and settings.evren_api_key:
         from .evren_client import EvrenClient
 
+        thinking = frozenset(
+            m.strip() for m in settings.evren_thinking_models.split(",") if m.strip()
+        )
         return EvrenClient(
-            settings.evren_api_key, settings.evren_base_url, settings.evren_max_tokens
+            settings.evren_api_key, settings.evren_base_url, settings.evren_max_tokens, thinking
         )
     if provider not in PROVIDERS:
         raise ValueError(f"bilinmeyen LLM sağlayıcısı: {provider}")

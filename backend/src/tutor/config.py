@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     evren_base_url: str = "https://evren-llmapi.ssyz.org.tr/v1"
     evren_default_model: str = "glm-5.3"
     evren_max_tokens: int = 16384
+    # Düşünme modu. İlk ölçümde (26 Ekim) düşünme çağrıları 5–15 kat yavaşlattı ve bazı
+    # modellerde (qwen, gemma) çıktıyı max_tokens'a kadar uzatıp bozdu; varsayılan kapalı.
+    # Virgülle ayrılmış listedeki modellerde açık kalır (ör. "glm-5.3").
+    evren_thinking_models: str = ""
 
     # Prompt → model yönlendirmesi ("sağlayıcı:model"). Güçlü model ders başına bir kez
     # (kavram haritası + testler), hızlı model çok sayıda çağrıda (segment yazıcı, kontroller).

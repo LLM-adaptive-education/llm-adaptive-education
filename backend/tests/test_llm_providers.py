@@ -96,6 +96,7 @@ async def test_evren_client_parses_and_reports_errors(tmp_runs, monkeypatch):
     result = await client.generate(prompt_id="p", system="s", user="u", output_type=Out, model="m")
     assert result.output.title == "t" and result.usage.output_tokens == 34
     assert sent["response_format"]["json_schema"]["name"] == "Out" and sent["max_tokens"] == 100
+    assert sent["extra_body"]["chat_template_kwargs"] == {"enable_thinking": False}
     with pytest.raises(LLMError, match="kesildi"):
         await client.generate(prompt_id="p", system="s", user="u", output_type=Out, model="m")
     with pytest.raises(LLMError, match="boş yanıt"):

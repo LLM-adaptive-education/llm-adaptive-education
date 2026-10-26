@@ -1,8 +1,10 @@
 """EVREN (SSYZ) istemcisi: yurt içinde barındırılan açık ağırlıklı modeller, OpenAI uyumlu API.
 
 Chat Completions + `response_format: json_schema` kullanılır; dönen metin Pydantic ile
-doğrulanır. Akıl yürüten modeller `max_tokens` bütçesini düşünme ve cevap arasında paylaştığı
-için bütçe geniş tutulur (`settings.evren_max_tokens`); cevaba karışan `<think>` bloğu atılır.
+doğrulanır. Düşünme modu varsayılan olarak kapatılır (`chat_template_kwargs.enable_thinking`);
+yalnızca `thinking_models` listesindeki modellerde açık kalır. Akıl yürüten modeller
+`max_tokens` bütçesini düşünme ve cevap arasında paylaştığı için bütçe geniş tutulur; cevaba
+karışan `<think>` bloğu atılır.
 Kota bitince 429, servis meşgulse 503 döner; ikisi de `LLMError` olarak yükselir."""
 
 import re
@@ -25,9 +27,16 @@ def extract_json(text: str) -> str:
 class EvrenClient(LLMClient):
     provider = "evren"
 
-    def __init__(self, api_key: str, base_url: str, max_tokens: int) -> None:
-        self._client = AsyncOpenAI(api_key=api_key, base_url=base_url)
+    def __init__(
+        self,
+        api_key: str,
+        base_url: str,
+        max_tokens: int,
+        thinking_models: frozenset[str] = frozenset(),
+    ) -> None:
+        self._client = AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=600)
         self._max_tokens = max_tokens
+        self._thinking_models = thinking_models
 
     async def _generate[T: BaseModel](
         self, *, system: str, user: str, output_type: type[T], model: str
@@ -44,6 +53,9 @@ class EvrenClient(LLMClient):
                 },
             },
             max_tokens=self._max_tokens,
+            extra_body={
+                "chat_template_kwargs": {"enable_thinking": model in self._thinking_models}
+            },
         )
         choice = response.choices[0]
         content = choice.message.content or ""

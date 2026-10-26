@@ -22,5 +22,7 @@ def health() -> dict:
         "providers": {
             "openai": bool(settings.openai_api_key),
             "gemini": bool(settings.gemini_api_key),
+            "evren": bool(settings.evren_api_key),
         },
+        "llm": {"strong": settings.llm_strong, "fast": settings.llm_fast},
     }

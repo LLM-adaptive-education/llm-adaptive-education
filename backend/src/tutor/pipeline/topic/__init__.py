@@ -3,6 +3,7 @@
 Dördü tek LLM çağrısında (güçlü model) birlikte üretilir (Mimari kararlar 3). Kod kimlikleri
 üretir, md'yi yapılandırılmış çıktıdan yazar ve kuralları denetler (P2, P4, P6, P8, P9)."""
 
+import difflib
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -196,10 +197,24 @@ def _assessment(
     )
 
 
+KEY_MATCH_CUTOFF = 0.85
+"""Uzun çıktılarda model anahtarı bir-iki harf yanlış yazabiliyor (26 Ekim denemesi:
+"loodosentez_..." ← "fotosentez_..."). Bu benzerlikteki tek aday kabul edilir."""
+
+
 def _key(ids: dict[str, str], key: str) -> str:
-    if key not in ids:
-        raise ValueError(f"bilinmeyen kavram anahtarı: '{key}'")
-    return ids[key]
+    if key in ids:
+        return ids[key]
+    normalized = slug(key)
+    by_slug = {slug(k): v for k, v in ids.items()}
+    if normalized in by_slug:
+        return by_slug[normalized]
+    close = difflib.get_close_matches(normalized, list(by_slug), n=2, cutoff=KEY_MATCH_CUTOFF)
+    if len(close) == 1:
+        return by_slug[close[0]]
+    raise ValueError(
+        f"bilinmeyen kavram anahtarı: '{key}'; yalnızca şu anahtarları kullan: {sorted(ids)}"
+    )
 
 
 def slug(text: str) -> str:
