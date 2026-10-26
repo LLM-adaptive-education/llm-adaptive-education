@@ -16,11 +16,18 @@ class Settings(BaseSettings):
     # Sağlayıcı anahtarları. Boş bırakılırsa ilgili istemci mock modunda çalışır.
     openai_api_key: str = ""
     gemini_api_key: str = ""
+    evren_api_key: str = ""
 
     # Varsayılan modeller. Hangi prompt'un hangi modeli kullanacağı ileride ayrı bir
     # yapılandırmayla belirlenecek; şimdilik deneme script'leri bunları kullanır.
     openai_default_model: str = "gpt-5-mini"
     gemini_default_model: str = "gemini-2.5-flash"
+
+    # EVREN (SSYZ): OpenAI uyumlu uç. Akıl yürüten modeller düşünme ve cevabı aynı token
+    # bütçesinden harcar; uzun yapılandırılmış çıktılar için bütçe geniş tutulur.
+    evren_base_url: str = "https://evren-llmapi.ssyz.org.tr/v1"
+    evren_default_model: str = "glm-5.3"
+    evren_max_tokens: int = 16384
 
     # Prompt → model yönlendirmesi ("sağlayıcı:model"). Güçlü model ders başına bir kez
     # (kavram haritası + testler), hızlı model çok sayıda çağrıda (segment yazıcı, kontroller).

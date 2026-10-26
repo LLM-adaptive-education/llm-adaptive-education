@@ -1,8 +1,9 @@
-"""Faz 0 denemesi: OpenAI ve Gemini'nin yapılandırılmış çıktı modunda hangi şema
-özelliklerini kabul ettiğini ölçer. Sonuç LLM'e giden şemaların "ortak alt kümesini" belirler.
+"""Faz 0 denemesi: sağlayıcıların (OpenAI, Gemini, EVREN) yapılandırılmış çıktı modunda hangi
+şema özelliklerini kabul ettiğini ölçer. Sonuç LLM'e giden şemaların "ortak alt kümesini" belirler.
 
 Kullanım (backend klasöründen):
     uv run python scripts/probe_structured_output.py [--openai-model M] [--gemini-model M]
+        [--evren-models M1,M2,...]
 
 Anahtarı tanımlı olmayan sağlayıcı atlanır. Rapor: runs/probe_structured_output.json
 """
@@ -109,7 +110,8 @@ async def probe(provider: str, model: str) -> list[dict]:
             row |= {"ok": False, "error": str(e)[:500]}
         rows.append(row)
         print(
-            f"{provider:7} {name:12} {'OK ' if row['ok'] else 'HATA'} {row.get('error', '')[:120]}"
+            f"{provider:7} {model:24} {name:12} {'OK ' if row['ok'] else 'HATA'} "
+            f"{row.get('latency_ms', '')} {row.get('error', '')[:120]}"
         )
     return rows
 
@@ -118,14 +120,20 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--openai-model", default=settings.openai_default_model)
     ap.add_argument("--gemini-model", default=settings.gemini_default_model)
+    ap.add_argument("--evren-models", default=settings.evren_default_model)
     args = ap.parse_args()
     targets = []
     if settings.openai_api_key:
         targets.append(("openai", args.openai_model))
     if settings.gemini_api_key:
         targets.append(("gemini", args.gemini_model))
+    if settings.evren_api_key:
+        targets += [("evren", m.strip()) for m in args.evren_models.split(",") if m.strip()]
     if not targets:
-        print("Tanımlı API anahtarı yok (.env). OPENAI_API_KEY ve/veya GEMINI_API_KEY ekleyin.")
+        print(
+            "Tanımlı API anahtarı yok (.env). "
+            "OPENAI_API_KEY, GEMINI_API_KEY ya da EVREN_API_KEY ekleyin."
+        )
         return
     rows = [r for p, m in targets for r in await probe(p, m)]
     out = settings.runs_dir / "probe_structured_output.json"

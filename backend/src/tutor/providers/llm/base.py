@@ -48,7 +48,7 @@ class LLMClient(ABC):
     ) -> LLMResult[T]:
         """`output_type` şemasına uyan bir çıktı üretir.
 
-        `prompt_id` loglama içindir (ör. "concepts_and_tests@v1")."""
+        `prompt_id` loglama içindir (ör. "topic_package@3fa1c2d9")."""
         started = time.perf_counter()
         error: str | None = None
         try:

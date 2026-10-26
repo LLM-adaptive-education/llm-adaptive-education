@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from tutor.config import REPO_ROOT
+from tutor.config import REPO_ROOT, settings
 
 EXAMPLES = REPO_ROOT / "shared" / "examples"
 
@@ -20,3 +20,10 @@ def example():
 @pytest.fixture
 def examples_dir() -> Path:
     return EXAMPLES
+
+
+@pytest.fixture(autouse=True)
+def no_real_api_keys(monkeypatch):
+    """Testler gerçek API çağırmaz: `.env`'deki anahtarlar ne olursa olsun boşaltılır."""
+    for name in ("openai_api_key", "gemini_api_key", "evren_api_key"):
+        monkeypatch.setattr(settings, name, "")

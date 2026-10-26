@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from tutor.config import settings
 from tutor.providers.llm import LLMError, MockLLMClient, fake_instance, get_llm_client
+from tutor.providers.llm.evren_client import EvrenClient, extract_json
 from tutor.schemas import ConceptMap
 
 
@@ -51,3 +52,53 @@ async def test_wrong_responder_type_raises_and_logs_error(tmp_runs):
         await client.generate(prompt_id="x", system="", user="", output_type=Out, model="m")
     log = [json.loads(line) for line in (tmp_runs / "llm_calls.jsonl").read_text().splitlines()]
     assert log[-1]["error"]
+
+
+def test_evren_factory_needs_key(monkeypatch):
+    assert isinstance(get_llm_client("evren"), MockLLMClient)
+    monkeypatch.setattr(settings, "evren_api_key", "test-anahtari")
+    assert isinstance(get_llm_client("evren"), EvrenClient)
+
+
+def test_extract_json_strips_think_and_fence():
+    raw = '<think>önce düşüneyim</think>\n```json\n{"a": 1}\n```'
+    assert extract_json(raw) == '{"a": 1}'
+
+
+def _fake_completion(content: str, finish_reason: str = "stop"):
+    from types import SimpleNamespace as NS
+
+    return NS(
+        choices=[NS(message=NS(content=content), finish_reason=finish_reason)],
+        usage=NS(prompt_tokens=12, completion_tokens=34),
+    )
+
+
+async def test_evren_client_parses_and_reports_errors(tmp_runs, monkeypatch):
+    client = EvrenClient("k", "https://evren.invalid/v1", max_tokens=100)
+    sent = {}
+    replies = iter(
+        [
+            '<think>x</think>{"title": "t", "count": 1, "tags": [], "note": null}',
+            '{"title": "eksik"',
+            "",
+        ]
+    )
+
+    async def create(**kwargs):
+        sent.update(kwargs)
+        content = next(replies)
+        return _fake_completion(
+            content, "length" if content.startswith('{"title": "eksik') else "stop"
+        )
+
+    monkeypatch.setattr(client._client.chat.completions, "create", create)
+    result = await client.generate(prompt_id="p", system="s", user="u", output_type=Out, model="m")
+    assert result.output.title == "t" and result.usage.output_tokens == 34
+    assert sent["response_format"]["json_schema"]["name"] == "Out" and sent["max_tokens"] == 100
+    with pytest.raises(LLMError, match="kesildi"):
+        await client.generate(prompt_id="p", system="s", user="u", output_type=Out, model="m")
+    with pytest.raises(LLMError, match="boş yanıt"):
+        await client.generate(prompt_id="p", system="s", user="u", output_type=Out, model="m")
+    log = (tmp_runs / "llm_calls.jsonl").read_text().splitlines()
+    assert len(log) == 3 and json.loads(log[0])["provider"] == "evren"

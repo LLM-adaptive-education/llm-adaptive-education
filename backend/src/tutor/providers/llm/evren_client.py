@@ -1,0 +1,64 @@
+"""EVREN (SSYZ) istemcisi: yurt içinde barındırılan açık ağırlıklı modeller, OpenAI uyumlu API.
+
+Chat Completions + `response_format: json_schema` kullanılır; dönen metin Pydantic ile
+doğrulanır. Akıl yürüten modeller `max_tokens` bütçesini düşünme ve cevap arasında paylaştığı
+için bütçe geniş tutulur (`settings.evren_max_tokens`); cevaba karışan `<think>` bloğu atılır.
+Kota bitince 429, servis meşgulse 503 döner; ikisi de `LLMError` olarak yükselir."""
+
+import re
+
+from openai import AsyncOpenAI
+from pydantic import BaseModel, ValidationError
+
+from .base import LLMClient, LLMError, LLMUsage
+
+_THINK = re.compile(r"<think>.*?</think>", re.S)
+_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
+
+
+def extract_json(text: str) -> str:
+    """Model cevabından JSON gövdesini ayıklar (düşünme bloğu ve kod çiti temizlenir)."""
+    text = _THINK.sub("", text).strip()
+    return _FENCE.sub("", text).strip()
+
+
+class EvrenClient(LLMClient):
+    provider = "evren"
+
+    def __init__(self, api_key: str, base_url: str, max_tokens: int) -> None:
+        self._client = AsyncOpenAI(api_key=api_key, base_url=base_url)
+        self._max_tokens = max_tokens
+
+    async def _generate[T: BaseModel](
+        self, *, system: str, user: str, output_type: type[T], model: str
+    ) -> tuple[T, LLMUsage]:
+        response = await self._client.chat.completions.create(
+            model=model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            response_format={
+                "type": "json_schema",
+                "json_schema": {
+                    "name": output_type.__name__,
+                    "schema": output_type.model_json_schema(),
+                    "strict": True,
+                },
+            },
+            max_tokens=self._max_tokens,
+        )
+        choice = response.choices[0]
+        content = choice.message.content or ""
+        if not content.strip():
+            raise LLMError(
+                f"EVREN boş yanıt döndürdü (finish_reason={choice.finish_reason}); "
+                "max_tokens düşünmeye yetmemiş olabilir"
+            )
+        try:
+            parsed = output_type.model_validate_json(extract_json(content))
+        except ValidationError as e:
+            cut = " (yanıt max_tokens'ta kesildi)" if choice.finish_reason == "length" else ""
+            raise LLMError(f"EVREN çıktısı şemaya uymuyor{cut}: {e}") from e
+        usage = response.usage
+        return parsed, LLMUsage(
+            input_tokens=getattr(usage, "prompt_tokens", 0) or 0,
+            output_tokens=getattr(usage, "completion_tokens", 0) or 0,
+        )
