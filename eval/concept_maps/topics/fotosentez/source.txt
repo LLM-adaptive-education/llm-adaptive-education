@@ -1,0 +1,150 @@
+FOTOSENTEZ VE FOTOSENTEZİN GERÇEKLEŞTİĞİ YAPILAR
+
+(Not: Kimyasal formüllerdeki alt indisler düz yazılmıştır; örn. CO2, H2O, C6H12O6. Denklemler ve şekiller orijinalde görsel olduğu için metne dökülmüş, şekiller [Şekil: ...] biçiminde kısaca tarif edilmiştir.)
+
+======================================================================
+[Sayfa 1]
+======================================================================
+
+FOTOSENTEZ
+
+* Yeryüzündeki birçok canlı için gerekli olan enerjinin kaynağı Güneş'tir.
+* Canlıların Güneş enerjisini doğrudan kullanması ya da bu enerjiyi depolaması mümkün değildir.
+* Güneş'ten gelen ışık enerjisinin canlıların kullanabileceği enerji şekline dönüşmesi fotosentez ile sağlanır.
+* Klorofil taşıyan canlıların ışık enerjisini kullanarak inorganik maddelerden organik madde sentezlemelerine fotosentez denir.
+* Mor kükürt bakterileri gibi fotosentetik bakteriler, siyanobakteriler, öglena ve alg gibi protistler ve bitkiler fotosentez yapan canlılardır.
+* Yeryüzündeki canlıların büyük bir kısmı, enerji ihtiyaçlarını karşılamak için doğrudan ya da dolaylı olarak fotosenteze bağımlıdır.
+* İnorganik maddelerden organik madde sentezleyen canlılara ototrof canlılar denir.
+* Organik madde sentezi sırasında ışık enerjisini kullanan ototroflara ise fotoototroflar denir.
+* Organik besinleri sentezleyemeyen ve dışarıdan hazır olarak alan canlılara heterotrof canlılar denir.
+* Heterotrof canlılar, besin ihtiyaçlarını ototroflardan ya da diğer heterotroflardan karşılar.
+* Dolayısıyla fotosentez, ekosistemlerde besin ve enerji akışının temelini oluşturan en önemli biyolojik olaydır.
+* Bitkiler fotosentez için gerekli olan su ve mineralleri kökleri ile topraktan alırken CO2'yi ise atmosferden ya da oksijenli solunum sırasında ürettikleri CO2'den alır.
+* Fotosentezde oluşan O2'nin fazlası atmosfere verilir.
+* Fotosentez büyük oranda okyanus, deniz, akarsu ve göllerde yaşayan milyonlarca fitoplankton tarafından gerçekleştirilmektedir.
+
+
+======================================================================
+[Sayfa 2]
+======================================================================
+
+FOTOSENTEZ VE FOTOSENTEZİN GERÇEKLEŞTİĞİ YAPILAR
+
+KLOROPLAST
+
+* Fotosentez, ökaryot canlılarda kloroplast organelinde gerçekleşir.
+* Kloroplast, bir bitkinin yeşil olan tüm kısımlarında bulunur.
+* Yapısında karbonhidrat, lipit, protein, DNA, RNA gibi organik maddelerle klorofil adı verilen pigment bulunur.
+* Kloroplastın dışında seçici geçirgen yapılı ve çift katlı zar bulunur. İç kısmı ise stroma adı verilen sıvı ile doludur. Bu sıvıda DNA, RNA, ribozom ve fotosentez için gerekli enzimler yer alır.
+* Fotosentez sonucu üretilen glikoz molekülleri, geçici olarak kloroplastlarda depolanır.
+* Kloroplast; stromada yer alan DNA, RNA ve ribozomlar sayesinde metabolik işlevler için gerekli olan proteinleri üretir.
+* Çekirdek kontrolünde kendini eşleyerek sayısını artırabilir.
+
+  [Şekil: Kloroplastın kesiti. Etiketler: dış zar, iç zar, granum, tilakoit, stroma, ribozom, DNA.]
+
+
+======================================================================
+[Sayfa 3]
+======================================================================
+
+  [Şekil: "Chloroplast structure" – bitki hücresi → kloroplast → granum → tilakoit ve tilakoit boşluğu (lümen) şeklinde yakınlaştırılmış görünüm.]
+
+* Stroma içerisinde keselerden oluşan ve tilakoit adı verilen özel bir zar sistemi bulunur.
+* Bitkiye yeşil rengini veren ve ışığı absorbe etme (emilme, soğurma) özelliğine sahip klorofil pigmentleri, kloroplastın tilakoit zarlarında yer alır.
+* Bazı bölgelerde tilakoitler, sütun hâlinde üst üste gelerek granum adı verilen yapıyı meydana getirir.
+* Granumlar da ara lamellerle birbirine tutunarak Güneş ışığının daha fazla absorbe edilmesini sağlayan granaları oluşturur.
+
+* Bitkilerin kloroplast taşıyan yeşil kısımları, ışık varlığında CO2 ve H2O'dan organik maddeler üretir ve atmosfere O2 verir.
+* Fotosentez mekanizması 1800'lü yıllardan beri bilinmekle beraber, karmaşık kimyasal reaksiyonların bazı basamakları hâlâ tam olarak aydınlatılamamıştır.
+
+
+======================================================================
+[Sayfa 4]
+======================================================================
+
+  Fotosentezin genel denklemi:
+
+      6CO2 + 12H2O  --(ışık enerjisi, klorofil)-->  C6H12O6 + 6O2 + 6H2O
+
+* Denklemdeki C6H12O6, bir çeşit karbonhidrat olan glikozdur.
+* Denklemde eşitliğin her iki tarafında H2O bulunması, suyun hem tüketildiğini hem de üretildiğini gösterir.
+* Denklemdeki su molekül sayıları sadeleştirilirse aşağıdaki denklem elde edilir.
+
+      6CO2 + 6H2O  --(ışık enerjisi, klorofil)-->  C6H12O6 + 6O2
+
+* Fotosentezde karbon kaynağı sadece CO2'dir.
+* Ancak hidrojen kaynakları farklılık gösterebilir.
+* Bitkiler ve bazı bakteriler H2O'yu hidrojen kaynağı olarak kullanırken, bazı fotosentetik bakteriler H2S'yi (hidrojen sülfür) hidrojen kaynağı olarak kullanmaktadır.
+* Hidrojen kaynağı değiştikçe atmosfere verilen yan ürünler de değişmektedir.
+
+  Hidrojen kaynağı olarak H2S kullanan bakterilerde fotosentez:
+
+      6CO2 + 12H2S  --(ışık enerjisi, klorofil)-->  C6H12O6 + 12S + 6H2O
+
+
+======================================================================
+[Sayfa 5]
+======================================================================
+
+* Bilim insanları, ağır oksijen izotopu (18O) kullanarak fotosentezde üretilen oksijenlerin kaynağının CO2 olmayıp H2O olduğunu ispatlamışlardır.
+* Bunun için normal oksijen atomu taşıyan CO2 molekülü ve ağır oksijen izotopu taşıyan H2O'yu kullanarak fotosentezi deneysel olarak gerçekleştirmişlerdir.
+* Fotosentez sonucu açığa çıkan O2'nin yapısında da ağır oksijen izotopları tespit etmişlerdir.
+
+  [Şekil: İzotop deneyi.
+     Tepkimeye girenler:  6 CO2  +  12 H2(18O)
+     Ürünler:             C6H12O6  +  6 H2O  +  6 (18O)2
+   Oklar: CO2'deki oksijenler glikoza ve üründeki suya gider; ağır oksijen taşıyan sudaki (H2-18O) oksijenler açığa çıkan O2'ye gider. Hidrojenler glikoza ve suya geçer.]
+
+* Kloroplast, granalarında yer alan klorofil pigmentleri ile ışık enerjisini kimyasal enerjiye dönüştüren organeldir. Güneş enerjisi ile çalışır.
+* Işık, elektromanyetik denilen bir enerji şekli olup fotonlar hâlinde yayılır. Foton, yüksek hızla hareket eden ve enerji taşıyan taneciklerdir.
+* Işık dalgalar hâlinde yayılır ve ışığın iki ardışık tepe noktası arasındaki mesafeye ışığın dalga boyu denir.
+* Doğada gördüğümüz veya göremediğimiz farklı dalga boylarına sahip ışıklar vardır.
+* Işığın dalga boyu; gama ve kozmik ışınlarda olduğu gibi nanometreden (nm) küçük, radyo dalgalarında olduğu gibi kilometreden büyük olabilir. Işığın dalga boylarına göre ölçeklendirilmesiyle oluşan sıralamaya elektromanyetik spektrum denir.
+
+
+======================================================================
+[Sayfa 6]
+======================================================================
+
+* Elektromanyetik spektrumda yaşam için önemli olan ışıklar, yaklaşık olarak 380 nm ile 750 nm dalga boyları arasında yer alır.
+* İnsan gözü tarafından farklı renkler hâlinde ayırt edildiği için bu ışıklara görünür ışık adı da verilir.
+* Görünür ışık, aynı zamanda fotosentezde kullanılan ışıktır.
+* Atmosfer, görünür ışığın yeryüzüne ulaşmasına olanak sağlarken diğer ışınların büyük bölümünü engeller.
+* Işık, saydam cisimlere çarparsa içinden geçebilir. Ayna gibi parlak yüzeyli cisimlere çarparsa yansıtılabilir, siyah renkli cisimlere çarparsa emilebilir.
+* Fotosentez sırasında bu üç olay da aynı anda gerçekleşir.
+
+  [Şekil: Elektromanyetik spektrum. Soldan sağa dalga boyu kısalır, frekans (10^6 – 10^20 Hz) ve enerji artar ("Düşük enerji" → "Yüksek enerji"). Dalga boyu ölçeği 1000 m'den 0,1 Å'a kadar. Görünür ışık bölgesi büyütülmüş: kızılötesi (IR) tarafında λ = 750 nm (kırmızı), 700, 650, 600 (sarı), 550 (yeşil), 500, 450, morötesi (UV) tarafında 400 nm (mor).]
+
+
+======================================================================
+[Sayfa 7]
+======================================================================
+
+* Fotosentez sırasında görünür ışığı emen ve renk veren maddelere pigment denir.
+* Farklı pigmentler, farklı dalga boylarındaki ışığı soğurur.
+* Soğurulamayan ışıklar ya yansıtılır ya da geçirilir.
+* Kloroplastta bulunan pigmentler en çok mor ve kırmızı dalga boylu ışığı soğurur; yeşil dalga boylu ışığın çok az bir kısmını emer, diğer kısmını yansıtır.
+* Klorofilin soğurduğu ışıklar fotosentezde kullanılır.
+* Yapraklar, klorofilin yansıttığı ya da geçirdiği yeşil dalga boylu ışık yüzünden yeşil renkte görülür.
+* Fotosentezde en önemli role sahip pigment klorofil molekülüdür.
+* Bu molekül ışık enerjisini emer, yapısındaki elektronlar ile ışık enerjisini ETS elemanlarına aktarır ve ışık enerjisinin kimyasal enerjiye dönüşümünü sağlar.
+* Klorofilin yapısında karbon (C), hidrojen (H), oksijen (O), azot (N) ve magnezyum (Mg) atomları bulunur.
+* Bitkilerde klorofilden başka pigment molekülleri de bulunur.
+* Bunlardan bazıları, çiçek ve meyvelere renk veren karotenoitlerdir.
+* Turuncu renkli karoten, sarı renkli ksantofil ve kırmızı renkli likopen pigmentleri bu gruba örnektir.
+* Bitkilerde plastitlerin içinde bulunan, sarı, turuncu ve kırmızı renk veren bu pigmentlere karotenoitler denir.
+* Karotenoitler, klorofilin soğurduğu ışıktan farklı dalga boyundaki ışıkları soğurarak klorofile aktarır.
+* Bazı karotenoitler, fazla ışığı emerek klorofil molekülünün zarar görmesine engel olur.
+
+
+======================================================================
+[Sayfa 8]
+======================================================================
+
+* Fotosentez hızı ile görünür ışık spektrumu arasındaki ilişki, 1883 yılında Theodore Engelmann (okunuşu: Teodor Engılmın) tarafından yapılan bir deneyle gösterilmiştir.
+* Engelmann, ipliksi alg kullanarak yaptığı deneyde algin farklı kısımlarının farklı dalga boyunda ışığa maruz kalmasını sağlamıştır.
+* Algin hangi kısımda daha çok fotosentez yaparak oksijen çıkardığını saptamak için oksijenli solunum yapan bakteriler kullanmıştır.
+* Algin mor, mavi ve kırmızı dalga boylu ışığın düştüğü bölgelerinde bakterilerin daha çok kümeleştiğini görmüştür.
+* Engelmann bu deneyle klorofilin en çok mor, mavi ve kırmızı dalga boylu ışığı soğurduğunu ve fotosentezin bu ışıkların düştüğü kısımlarda daha hızlı gerçekleştiğini ispatlamıştır.
+
+  [Şekil: Engelmann deneyi. Kırmızıdan mora uzanan ışık spektrumu üzerine yatay yerleştirilmiş ipliksi alg. Oksijenli solunum yapan bakteriler kırmızı ve mavi-mor bölgelerde yoğun biçimde kümelenmiş, yeşil-sarı bölgede seyrek.]

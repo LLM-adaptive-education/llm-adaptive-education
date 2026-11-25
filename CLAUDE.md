@@ -77,6 +77,7 @@ Faz 1 (26 Ekim–1 Kasım) sürüyor. Dönem 29 Kasım'da biter (bkz. tasarım d
     - süreç içi iş kuyruğu ve SSE
     - pedagoji kuralları; kural ihlalleri uyarıdır (`runs/llm_warnings/`), yeniden deneme yalnızca API hatası ve bozuk şema için
     - üretim hattı: Mod A kaynak alma; Agent 1 (kavram haritası + tek serbest konu anlatımı + ön/son test, tek çağrı); planlayıcı (kod; yanlış cevaplanan soruları segmente yazar); Agent 2 (senaryo); Agent 3 (segment başına, konu anlatımının tamamını görür); medya
+    - hiyerarşik kavram haritası (12 Kasım): 3–8 ana kavram × 2–5 alt kavram, ön koşullar ve etiketli yan bağlantılar; ön test sabit test + çıkarım (P44, `pipeline/assessment`); segment = ana kavram, derinlik alt kavram düzeyinde
     - bütün ekranlar (tanıma testi → konu → ön test → ders → son test → sonuç)
     - gerçek LLM + gerçek TTS ile uçtan uca akış tarayıcıda çalışıyor (`E2E_TIMEOUT_SCALE=10 make e2e`)
     - KT2 kontrolü: aynı konudan iki profile iki farklı ders (`backend/scripts/kt2_two_profiles.py`, rapor `runs/kt2_<konu>.md`, dersler `?lesson=lesson_kt2_<konu>_a|b`)

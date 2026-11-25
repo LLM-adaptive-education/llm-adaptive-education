@@ -1,0 +1,101 @@
+{
+ "topic": "fotosentez",
+ "model": "openai__gpt-5-mini",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_fotosentez_tanim": {
+   "refs": [
+    "c_fotosentez_tanim"
+   ],
+   "note": ""
+  },
+  "c_ototrof_ve_heterotrof": {
+   "refs": [
+    "c_ototrof_heterotrof"
+   ],
+   "note": ""
+  },
+  "c_enerji_akisi": {
+   "refs": [
+    "c_ekosistem"
+   ],
+   "note": ""
+  },
+  "c_kloroplast_bulunusu": {
+   "refs": [
+    "c_kloroplast"
+   ],
+   "note": "ana kavram düzeyinde bilgi"
+  },
+  "c_kloroplast_bilesimi": {
+   "refs": [
+    "c_zar_stroma"
+   ],
+   "note": ""
+  },
+  "c_kloroplast_otonomisi": {
+   "refs": [
+    "c_kloroplast_ozellik"
+   ],
+   "note": ""
+  },
+  "c_tilakoit_yapisi": {
+   "refs": [
+    "c_tilakoit_granum"
+   ],
+   "note": ""
+  },
+  "c_granum_nedir": {
+   "refs": [
+    "c_tilakoit_granum"
+   ],
+   "note": ""
+  },
+  "c_stroma_ozellikleri": {
+   "refs": [
+    "c_zar_stroma"
+   ],
+   "note": ""
+  },
+  "c_isik_ozellikleri": {
+   "refs": [
+    "c_foton_dalga",
+    "c_spektrum_gorunur"
+   ],
+   "note": ""
+  },
+  "c_pigmentlerin_isitimi": {
+   "refs": [
+    "c_pigment_sogurma",
+    "c_klorofil",
+    "c_yesil_gorunme"
+   ],
+   "note": ""
+  },
+  "c_pigment_turleri": {
+   "refs": [
+    "c_klorofil",
+    "c_karotenoit"
+   ],
+   "note": ""
+  },
+  "c_genel_denklem": {
+   "refs": [
+    "c_genel_denklem"
+   ],
+   "note": ""
+  },
+  "c_oksijenin_kaynagi_isotop": {
+   "refs": [
+    "c_oksijen_kaynagi"
+   ],
+   "note": ""
+  },
+  "c_hidrojen_kaynagi_cesitleri": {
+   "refs": [
+    "c_karbon_hidrojen"
+   ],
+   "note": ""
+  }
+ }
+}

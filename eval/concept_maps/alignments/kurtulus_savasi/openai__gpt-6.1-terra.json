@@ -1,0 +1,116 @@
+{
+ "topic": "kurtulus_savasi",
+ "model": "openai__gpt-6.1-terra",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_mondros_hukumleri": {
+   "refs": [
+    "c_mondros"
+   ],
+   "note": ""
+  },
+  "c_isgaller_ve_tepkiler": {
+   "refs": [
+    "c_izmir_isgali"
+   ],
+   "note": "referansta İzmir'in işgali ve toplumsal tepki"
+  },
+  "c_bagimsizlik_ve_egemenlik": {
+   "refs": [
+    "c_bagimsizlik",
+    "c_egemenlik"
+   ],
+   "note": "kaynağın ayırdığı iki kavram tek alt kavramda"
+  },
+  "c_mudafaa_cemiyetleri": {
+   "refs": [
+    "c_mudafaa_hukuk"
+   ],
+   "note": ""
+  },
+  "c_diger_cemiyetler": {
+   "refs": [
+    "c_farkli_cemiyetler"
+   ],
+   "note": ""
+  },
+  "c_samsuna_cikis": {
+   "refs": [
+    "c_samsun"
+   ],
+   "note": ""
+  },
+  "c_havza_genelgesi": {
+   "refs": [
+    "c_havza"
+   ],
+   "note": ""
+  },
+  "c_amasya_genelgesi": {
+   "refs": [
+    "c_amasya_genelgesi"
+   ],
+   "note": ""
+  },
+  "c_erzurum_kongresi": {
+   "refs": [
+    "c_erzurum"
+   ],
+   "note": ""
+  },
+  "c_sivas_kongresi": {
+   "refs": [
+    "c_sivas"
+   ],
+   "note": ""
+  },
+  "c_amasya_gorusmeleri": {
+   "refs": [
+    "c_amasya_gorusmeleri"
+   ],
+   "note": ""
+  },
+  "c_heyetin_ankaraya_gelisi": {
+   "refs": [
+    "c_ankara"
+   ],
+   "note": ""
+  },
+  "c_misaki_milli": {
+   "refs": [
+    "c_misak"
+   ],
+   "note": ""
+  },
+  "c_sevr_antlasmasi": {
+   "refs": [
+    "c_sevr"
+   ],
+   "note": ""
+  },
+  "c_tbmm_acilisi_ve_sistemi": {
+   "refs": [
+    "c_tbmm"
+   ],
+   "note": ""
+  },
+  "c_tbmm_ilk_sorunlari": {
+   "refs": [
+    "c_tbmm"
+   ],
+   "note": ""
+  },
+  "c_kuvayi_milliye": {
+   "refs": [
+    "c_kuvayi_milliye"
+   ],
+   "note": ""
+  },
+  "c_duzenli_orduya_gecis": {
+   "refs": [
+    "c_duzenli_ordu"
+   ],
+   "note": ""
+  }
+ }
+}

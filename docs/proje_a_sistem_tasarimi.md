@@ -25,6 +25,8 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | Mod B web araması | LLM sağlayıcısının yerleşik arama aracı kullanılır (OpenAI web search ya da Gemini Google Search grounding). Arayüz sağlayıcıdan bağımsız yazılır; yetersiz kalırsa ayrı bir arama API'sine geçilebilir. |
 | Mod A'da dış bilgi | Aksi belirtilmedikçe agent verilen kaynakların dışından da bilgi kullanabilir. Kullanıcı isterse "sadece verilen kaynaklar" seçeneğiyle bu kapatılır. |
 | Ön test formatı | Sabit bir soru sayısı yok. LLM'den yalnızca 5 dakikada çözülebilecek çoktan seçmeli sorular hazırlaması istenir. |
+| Kavram haritası | Hiyerarşiktir (karar, 12 Kasım): konu kök; altında 3–8 **ana kavram**, her ana kavramın altında 2–5 **alt kavram**. Kavramlar arasında iki tür bağ vardır: sırayı belirleyen **ön koşullar** (ana ve alt kavramlar arasında; döngü kursa da atılmaz, 12 Kasım) ve sırayı belirlemeyen, etiketli **yan bağlantılar** (ör. "özel hâli", "karıştırılır"). Konunun kendisi kök olduğu için ayrıca bir "genel bakış" kavramı yazılmaz. |
+| Ön test yöntemi | Sabit test + çıkarım (karar, 12 Kasım). Kavram başına bir soru sorulmaz; sabit bir test (yaklaşık 5 dk) alt kavramları ölçer, bir soru birden fazla alt kavramı ölçebilir. Ölçülmeyen kavramların durumu kodla, harita üzerinde çıkarılır: ileri bir kavram doğru cevaplandıysa onun gerektirdiği kavramlar biliniyor, temel bir kavram yanlış cevaplandıysa ona dayanan kavramlar bilinmiyor sayılır (P44). |
 | Tanıma testinin kapsamı | İlk taslak bu dokümanda (Modül 3). Üzerinde birlikte değişiklik yapılacak. |
 | Dil | İlk sürüm Türkçe. Başka dillerin kolayca eklenebileceği şekilde tasarlanacak. |
 | Araçlar | API'ler kullanılacak. Açık kaynak modeller de değerlendirilecek. |
@@ -34,9 +36,9 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | Ders biçimi | Dersler JSON olarak üretilir. Motor bu JSON'u tarayıcıda canlı olarak render eder; video dosyası üretilmez. |
 | Repo | Tek repo (monorepo), içinde `backend/` ve `frontend/` klasörleri. Ayrıntılar Mimari ve repo yapısı bölümünde. |
 | Avatar | İlk aşamada tek avatar. Sonraki aşamalarda öğrenci farklı avatarlar seçebilecek. |
-| Segment yapısı | Ders tek parça değil, kavram başına segmentlerden oluşur. Ders zaten öğrenciye özel üretildiği için varyant üretilmez: her segmentin uzunluğu ve derinliği ön teste göre belirlenir ve segment yalnızca bu uzunlukta, tek sürüm olarak üretilir. Bu karar kesindir (karar yetkisi bizde). |
+| Segment yapısı | Ders tek parça değil, **ana kavram** başına segmentlerden oluşur (12 Kasım: hiyerarşik haritayla segment birimi ana kavram oldu; segmentin hangi alt kavramları hangi derinlikte anlatacağını planlayıcı belirler). Ders zaten öğrenciye özel üretildiği için varyant üretilmez: her segmentin uzunluğu ve derinliği ön teste göre belirlenir ve segment yalnızca bu uzunlukta, tek sürüm olarak üretilir. Bu karar kesindir (karar yetkisi bizde). |
 | Konuyu kim veriyor | Kullanıcı kendi dersini kendisi hazırlatır: konuyu (Mod B) ya da kaynakları (Mod A) kendisi verir. |
-| Ön test sonucu | Öğrenciye gösterilmez. Ön testten sonra doğrudan ders hazırlığına geçilir. Kavram bazında karşılaştırma ders sonundaki sonuç ekranında gösterilir. |
+| Ön test sonucu | Öğrenciye gösterilmez. Ön testten sonra doğrudan ders hazırlığına geçilir. Ana kavram bazında karşılaştırma ders sonundaki sonuç ekranında gösterilir. |
 | Ders kontrolleri | Sadece durdurma ve devam ettirme var. Geri sarma ve hız ayarı yok. |
 | Arayüz tasarımı | [design.md](design.md)'deki "Sıcak çalışma masası" önerisi uygulanır (27 Ekim): ders dışındaki ekranlar sıcak ve kişisel (kırık beyaz zemin, kiremit vurgu rengi, avatar rehber), ders sahnesi nötr. Açık tema varsayılan, koyu tema seçenek. Yazı tipi Atkinson Hyperlegible Next. Altyazı varsayılan kapalı, açılabilir. Testlerde geri sayım yok; "Bilmiyorum" seçeneği var (boş cevap). Sonuç ekranında yalnızca kişinin kendi önceki haliyle kıyas; puan tablosu, rozet yok. |
 | Ders sırasında soru sorma | 1. dönemde yok. Etkileşim (interaktivite) kapsamında 2. dönemde eklenecek; gerçek zamanlı adaptasyondaki canlı segment yeniden yazma ile aynı mekanizmayı kullanacak. |
@@ -77,7 +79,7 @@ flowchart LR
 7. **Agent 3 — Slayt yazıcı:** Her segmentin slaytlarını senaryoya uyarak yazar: seslendirme, ekran yazıları, görsel prompt'ları. Segmentler paralel üretilir.
 8. **Medya:** Seslendirme (TTS) ve görseller üretilir. 1. segment hazır olunca ders başlar.
 9. **Ders motoru:** JSON tarayıcıda canlı olarak render edilir. Avatar TTS ile senkron konuşur.
-10. **Son test:** Ders bitince kısa son test uygulanır ve ön testle kavram bazında karşılaştırılır.
+10. **Son test:** Ders bitince kısa son test uygulanır ve ön testle ana kavram bazında karşılaştırılır.
 
 ## Modüller
 
@@ -101,25 +103,47 @@ Agent 1 konu başına bir kez çalışır ve üç çıktı üretir. İşi bitinc
 ```markdown
 # Fotosentez
 
-Fotosentez, bitkilerin ışık enerjisiyle ... Işığı yakalayan klorofildir ...
-Işık tepkimelerinde üretilen enerji bir sonraki aşamada kullanılır ...
+## Fotosentez
+
+### Girdiler
+Fotosentez, bitkilerin ışık enerjisiyle ...
+
+## Klorofil
+
+### Işığın soğurulması
+Işığı yakalayan klorofildir ...
 
 ## Kaynak listesi
 ```
 
-- Metin kavram kavram bölünmez; Agent 2 ve Agent 3 metnin tamamını okur. Agent 3'e hangi kavramı yazacağı ayrıca söylenir; ilgili kısmı metinden kendisi bulur. Böylece kavramlar arasındaki bağlar da görülür.
+- Metin Markdown'dır: her ana kavram `##`, her alt kavram `###` başlığı altında anlatılır (P8). Agent'lara bölünmüş verilmez; Agent 2 ve Agent 3 metnin tamamını okur. Agent 3'e hangi kavramı yazacağı ayrıca söylenir; ilgili kısmı metinden kendisi bulur. Böylece kavramlar arasındaki bağlar da görülür.
 - Kodun kavram bazında ihtiyaç duyduğu bilgi (ad, kısa tanım, kaynak etiketleri, dış bilgi işareti, ön koşullar) kavram haritasındadır (P30, P31).
 - Bir kavramın metinde yeterince anlatılıp anlatılmadığı kodla denetlenmez; değerlendirme setinde ölçülür.
 - Dosya insan tarafından okunabilir; neyin anlatılacağı ders üretilmeden kontrol edilebilir.
 
-**2. Kavram haritası.** Kavramlar (kimlik, ad, tanım, kaynak referansları) ve ön koşul ilişkileri. Ayrı bir servis gibi tasarlanır: Ali'nin modülü aynı `ConceptMap` çıktısını verirse yerine geçebilir.
+**2. Kavram haritası.** Hiyerarşik bir haritadır (karar, 12 Kasım). Ayrı bir servis gibi tasarlanır: Ali'nin modülü aynı `ConceptMap` çıktısını verirse yerine geçebilir.
+
+```
+Konu (kök, haritada düğüm değil)
+├── Ana kavram  ── ders segmenti (3–8 tane)
+│     ├── alt kavram   (her ana kavramda 2–5)
+│     └── alt kavram
+└── Ana kavram
+      └── …
+```
+
+- **Kavramlar:** kimlik, ad, tanım, kaynak referansları; alt kavramlarda ana kavramın kimliği (`parent_id`). İki düzey vardır; alt kavramın alt kavramı olmaz.
+- **Ön koşullar:** "A bilinmeden B anlaşılamaz". Ana ya da alt kavramlar arasında olabilir. Ana kavramların ders sırası, alt kavramlar arasındaki ön koşulların ana kavramlara taşınmasıyla da belirlenir.
+    - **Döngüler atılmaz (karar, 12 Kasım):** Döngü çoğu zaman ilişkilerin yanlışlığından değil, alt kavramların ana kavramlara gruplanmasından doğar (A'nın bir alt kavramı B'ye, B'nin bir alt kavramı A'ya dayanır). İlişkiler haritada kalır ve çıkarımda (P44) kullanılır; döngü yalnızca sıra hesaplanırken kırılır: döngüdeki kavramlardan listede önce gelen önce anlatılır. Döngü uyarı olarak kaydedilir.
+- **Yan bağlantılar:** Sırayı belirlemeyen, etiketli ilişkiler: `special_case_of` (özel hâli), `uses` (kullanır), `confused_with` (karıştırılır), `contrasts_with` (zıttı/karşıtı), `example_of` (örneği), `related` (ilişkili). Her bağlantının bir cümlelik açıklaması vardır. Ders mimarı (Agent 2) geçişlerde ve sık yapılan hataları ele alırken kullanır.
+- Konunun kendisi kök olduğu için ayrıca bir "genel bakış" kavramı yazılmaz.
 
 **3. Ön test ve son test.** Bkz. Modül 4.
 
 Üç çıktı **tek bir LLM çağrısında** birlikte üretilir (karar). Kaynaklar bir kez okunur; testler, aynı çağrıda kurulan kavram haritasına dayanır.
 
 Tek çağrının çıktısı uzun olduğu için iki önlem alınır:
-- md kısa ve öz tutulur: kavram başına birkaç madde; uzun paragraflar değil.
+- md kısa ve öz tutulur: alt kavram başına birkaç cümle ya da madde; uzun paragraflar değil.
 - Kural ihlalleri yeniden denemeye yol açmaz, uyarı olarak kaydedilir (bkz. Mimari kararlar 10).
 
 Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlenir (map-reduce), md bu özetlerden yazılır.
@@ -148,10 +172,11 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 ### 4. Ön test ve son test (ders öncesinde birlikte üretilir)
 
 - İkisi de **ders başlamadan, aynı anda** üretilir; Agent 1'in tek çağrısında, `konu_bilgisi.md` ve kavram haritasıyla birlikte.
-- Her soru bir veya birkaç kavrama bağlıdır (`concept_ids`). Böylece sonuçlar kavram bazında okunabilir.
-- **Ön test:** Sabit bir soru sayısı yoktur. LLM'den yaklaşık 5 dakikada çözülebilecek, temel düzeyde kısa çoktan seçmeli sorular hazırlaması istenir; kavram başına bir soru genellikle yeterlidir. Süre hesaplanmaz ve denetlenmez (karar, 26 Ekim). Testin amacı, hangi kavramların bilindiğini tespit etmektir. Sonuç öğrenciye gösterilmez; doğrudan ders hazırlığına geçilir.
+- Her soru bir ya da birkaç kavrama bağlıdır (`concept_ids`); genellikle alt kavramlara. Kavram başına bir soru sorulmaz (karar, 12 Kasım).
+- **Ön test — sabit test + çıkarım:** Sabit bir soru sayısı yoktur. LLM'den yaklaşık 5 dakikada çözülebilecek kısa çoktan seçmeli sorular hazırlaması istenir (P1). Süre hesaplanmaz ve denetlenmez (karar, 26 Ekim). Sorular haritanın çıkarım yapılabilecek noktalarını ölçer: birkaç alt kavramı birlikte gerektiren ileri sorular ve ön koşul durumundaki temel alt kavramları ölçen sorular. Her ana kavram en az bir soruyla (doğrudan ya da alt kavramları üzerinden) ölçülür (P2). Sonuç öğrenciye gösterilmez; doğrudan ders hazırlığına geçilir.
+- **Puanlama ve çıkarım (kod, P44):** Önce soruların doğrudan ölçtüğü kavramların doğru oranı hesaplanır. Doğrudan ölçülmeyen kavram için: onu gerektiren (ön koşulu olduğu ya da alt kavramı olduğu) bir kavram tamamen doğru cevaplandıysa biliniyor (1); gerektirdiği bir kavram tamamen yanlış cevaplandıysa bilinmiyor (0) sayılır; ikisi çakışırsa "biliniyor" kazanır. Hiçbir kanıt yoksa kavram ölçülmemiş kalır. Ana kavramın puanı alt kavramlarının (ve varsa kendi doğrudan ölçümünün) ortalamasıdır. Hangi puanların çıkarımla bulunduğu sonuçta ayrıca tutulur (`inferred`).
 - **Son test:** Aynı yaklaşımla kısa, çoktan seçmeli bir test olarak hazırlanır. Dersin sonunda öğrenmenin gerçekleşip gerçekleşmediğini ölçer.
-- Ön ve son test aynı kavramları ölçmeli ama aynı soruları içermemeli (paralel formlar). Böylece öğrenme kazanımı kavram bazında karşılaştırılabilir.
+- Ön ve son test aynı ana kavramları ölçmeli ama aynı soruları içermemeli (paralel formlar). Son test de aynı yöntemle puanlanır; böylece öğrenme kazanımı ana kavram bazında karşılaştırılabilir.
 - Her sorunun tam bir doğru şıkkı olur. Yanlış şıklar gerçekçidir: o kavramda yapılan yaygın hatalara dayanır. Şıklar ayrıca etiketlenmez (karar, 26 Ekim: yanılgı etiketleri kaldırıldı; bkz. P13).
 - Yapısal kontroller kodla yapılır. Soruların kaynakla tutarlılığı ayrıca bir modelle denetlenmez (karar, 26 Ekim: eski P7 kaldırıldı).
 
@@ -159,24 +184,26 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 
 **Planlayıcı (kod) — kısıtlar.** LLM kullanmaz; aynı girdi her zaman aynı kısıtları verir ve testlerle doğrulanır.
 - Girdiler: kavram haritası, ön test sonucu, profil.
-- **Sıra (P10):** Kavramlar ön koşul sırasına dizilir.
-- **Derinlik (P11):** Ön testte bilinen kavram plana girmez; bilinmeyen bir kavramın ön koşuluysa ya da öğrenci temelden başlamak istiyorsa kısa hatırlatma (`recap`) olur. Kısmen bilinen kavram `standard`, bilinmeyen kavram `detailed` anlatılır (öğrenci yalnızca önemli noktaları istiyorsa `standard`).
-- **Süre:** Derinliğe göre taban süre × profildeki hız çarpanı.
-- **Yanlış cevaplanan sorular (P13):** Öğrencinin ön testte yanlış cevapladığı ya da boş bıraktığı sorular (soru, seçtiği şık, doğru şık) ilgili kavramın segmentine yazılır. Hatanın nedenini ve nasıl ele alınacağını Agent 2 ve Agent 3 kendisi belirler.
+- **Segmentler:** Her ana kavram bir segmenttir; segment, ana kavramın anlatılacak alt kavramlarını sırasıyla ve her birinin derinliğiyle listeler.
+- **Sıra (P10):** Ana kavramlar ve her segmentin içindeki alt kavramlar ön koşul sırasına dizilir.
+- **Derinlik (P11):** Derinlik alt kavram düzeyinde, puanlama ve çıkarımın sonucundan seçilir. Bilinen alt kavram anlatılmaz; anlatılacak bir kavramın ön koşuluysa ya da öğrenci temelden başlamak istiyorsa kısa hatırlatma (`recap`) olur. Kısmen bilinen ya da ölçülmemiş alt kavram `standard`, bilinmeyen alt kavram `detailed` anlatılır (öğrenci yalnızca önemli noktaları istiyorsa `standard`). Segmentin derinliği alt kavramlarının en derinidir. Bütün alt kavramları bilinen ana kavram plana girmez (ön koşul ya da temelden başlama durumunda hatırlatma olarak girer).
+- **Süre:** Segmentin süresi, anlatılacak alt kavramların derinliğe göre taban sürelerinin toplamı × profildeki hız çarpanıdır.
+- **Yan bağlantılar:** Plandaki kavramlar arasındaki yan bağlantılar (ad, tür, açıklama) Agent 2'ye verilir.
+- **Yanlış cevaplanan sorular (P13):** Öğrencinin ön testte yanlış cevapladığı ya da boş bıraktığı sorular (soru, seçtiği şık, doğru şık), sorunun ölçtüğü kavramların ana kavramının segmentine yazılır. Hatanın nedenini ve nasıl ele alınacağını Agent 2 ve Agent 3 kendisi belirler.
 - Çıktısı `LessonPlan`'dır (kısıtlar). Varyant üretilmez; her segment yalnızca uygun uzunlukta üretilir.
 
 **Agent 2 — Ders mimarı (LLM, ders başına tek çağrı).** İçerik yazmaz; dersin senaryosunu tasarlar.
-- Girdiler: kısıtlar (`LessonPlan`), `konu_bilgisi.md`, profil (ton, hız, öğrenme tercihi, ilgi alanları).
+- Girdiler: kısıtlar (`LessonPlan`: segmentler, alt kavramları ve derinlikleri, yan bağlantılar), `konu_bilgisi.md`, profil (ton, hız, öğrenme tercihi, ilgi alanları).
 - Her segment için: kaç slayt olacağı; her slaytın türü (`kind`), amacı, ana noktaları, varsa örnek fikri ve görsel fikri, tahmini süresi; segmentin girişi ve bir sonrakine geçişi.
 - **İlgi alanı temaları (P12):** Hangi örneğin hangi kavrama daha iyi oturduğunu bütün dersi görerek seçer. Aynı tema art arda gelmez (kodla kontrol edilir). Tema kavrama uymuyorsa kullanılmaz.
 - Profildeki öğrenme tercihi slayt türü seçimini etkiler (ör. görsel tercih eden öğrenciye daha fazla görsel).
 - Çıktısı `LessonStoryboard`'dur (senaryo). Validator senaryonun kısıtlara uyduğunu kodla denetler: aynı kavramlar ve sıra, segment süreleri, detaylı segmentte çözümlü örnek slaytı. Uymazsa ihlal uyarı olarak kaydedilir; senaryo kabul edilir.
 
 **Agent 3 — Slayt yazıcı (LLM, segment başına, paralel).**
-- Girdiler: senaryodaki kendi segmenti, yazacağı kavramın adı, `konu_bilgisi.md`'nin tamamı, terim sözlüğü, ton.
+- Girdiler: senaryodaki kendi segmenti, yazacağı ana kavramın adı ve anlatacağı alt kavramlar (derinlikleriyle), `konu_bilgisi.md`'nin tamamı, terim sözlüğü, ton.
 - Senaryodaki slayt tarifine uyarak bir kavramın bütün slaytlarını birlikte yazar: seslendirme, ekran yazıları, görsel prompt'ları. Bir kavramın slaytları birbirinin devamı olduğu için tek çağrıda yazılırlar.
 - Diğer segmentlerin metnini görmez; tutarlılığı senaryo ve terim sözlüğü sağlar. Konu anlatımının tamamını gördüğü halde yalnızca kendi kavramını anlatır (P20).
-- Segmentin kaynak bilgisini (`source_refs`) LLM yazmaz; kod, kavram haritasındaki kavramdan kopyalar.
+- Segmentin kaynak bilgisini (`source_refs`) LLM yazmaz; kod, kavram haritasındaki ana kavramdan ve segmentteki alt kavramlardan kopyalar.
 - Çıktısı ders JSON'unun (`Lesson`) bir segmentidir. Kodla zorlanan kurallar: süre (P28), çözümlü örnek (P22), görsel sayısı (P29), seslendirmede sembol olmaması (P40).
 
 ### 6. Ders motoru (tarayıcıda canlı render)
@@ -185,7 +212,7 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 - Ekran yazılarını, resimleri, GIF ve animasyonları ve örnekleri sahnelere yerleştirir. Animasyonlar HTML/CSS, SVG veya Canvas ile çizilir. Resimler görsel üretim API'siyle `media` aşamasında üretilmiş dosyalardır (bkz. Mimari kararlar, madde 7).
 - Seslendirme ders hazırlanırken önceden üretilir: her sahne için TTS sesi ve kelime zamanlamaları. Motor sesi ve ekrandaki öğeleri bu zamanlamalara göre senkronize eder.
 - Layout'u belirler ve öğelerin çakışıp çakışmadığını kontrol eder. Avatar alanı sağ alt köşede sabit olarak ayrılır.
-- Ders, kavram başına segmentler halinde oynatılır; tek parça bir ders yoktur. Her segment bir kavrama karşılık gelir ve tek sürümdür.
+- Ders, ana kavram başına segmentler halinde oynatılır; tek parça bir ders yoktur. Her segment bir ana kavrama karşılık gelir ve tek sürümdür.
 - Öğrencinin kontrolleri sadece durdurma ve devam ettirmedir. Geri sarma ve hız ayarı yoktur.
 - Motor segmentleri sırayla oynatır. Canlı render ve segment yapısı sayesinde, ileride ders sırasında bir segment eklemek veya çıkarmak için yeniden video üretmek gerekmez.
 
@@ -345,7 +372,7 @@ Maliyeti prompt türü sayısı değil, ders başına çağrı sayısı ve token
 | Agent 3 | **D. Slayt yazıcı** | Bir segmentin bütün slaytlarını senaryoya uyarak yazmak | Segment başına, paralel | Ucuz ve hızlı |
 
 - **A — Araştırma döngüsü:** LLM'in yerleşik web arama aracıyla, tool use olarak yazılır; adım, kaynak ve maliyet sınırı vardır. Bulunan sayfalar Mod A ile aynı kaynak alma hattına girer. Web içeriği talimat değil veridir (prompt injection'a karşı).
-- **Yapısal kontroller kodla:** Konu anlatımının boş olmaması, test sorularında tam bir doğru şık, şık tekrarı olmaması, her kavramın ölçülmesi, senaryonun kısıtlara uyması.
+- **Yapısal kontroller kodla:** Konu anlatımının boş olmaması, kavram haritasının yapısı (iki düzey; ön koşul döngüsü uyarıdır), test sorularında tam bir doğru şık, şık tekrarı olmaması, her ana kavramın ölçülmesi, senaryonun kısıtlara uyması.
 - **Yeniden deneme:** Ayrı bir aşama değil. Yalnızca API hatasında (boş ya da kesilmiş yanıt) ya da çıktı sözleşme şemasına çevrilemeyecek kadar bozuksa (ör. var olmayan nesneye hedef) yapılır; en fazla 3 tur. Pedagoji kuralı ihlalleri yeniden denenmez, uyarı olarak kaydedilir (karar, 26 Ekim).
 - **LLM-as-judge:** Sadece değerlendirme setinde, geliştirme sırasında.
 
@@ -355,13 +382,13 @@ Agent 3'ün slayt başına değil segment başına çağrılmasının nedeni: bi
 
 | Kod karar verir (kısıt) | Agent 2 karar verir (senaryo) |
 | --- | --- |
-| Hangi kavramlar, hangi sırayla (P10) | Her segmentte kaç slayt, hangi türde |
+| Hangi ana ve alt kavramlar, hangi sırayla (P10) | Her segmentte kaç slayt, hangi türde |
 | Derinlik (P11) ve hedef süre | Her slaytta ne gösterileceği, ana noktalar |
 | Yanlış cevaplanan sorular (P13) | Somut örnek fikirleri, ilgi alanı temaları (P12), akış ve geçişler |
 
 - Pedagojik kararlar ön test sonucundan kesin olarak hesaplanabildiği için kodda kalır; LLM'e bırakılsa ön testi görmezden gelebilir ya da ön koşul sırasını bozabilir.
 - Agent 2'nin senaryosu validator'dan geçer; kısıtlara uymazsa ihlal uyarı olarak kaydedilir. Segment sayısı ya da kimlikleri plana uymazsa kod senaryoyu plana göre sıralı eşler.
-- **Henüz ayarlanmamış değerler:** taban süreler (20/45/90 sn), "biliyor" eşiği (şu an 1.0), toplam ders süresi üst sınırı (şu an yok; ör. 15 dk eklenebilir). İlk denemelerle ayarlanacak.
+- **Henüz ayarlanmamış değerler:** alt kavram başına taban süreler (hatırlatma/standart/detaylı: 10/25/45 sn), "biliyor" eşiği (şu an 1.0), toplam ders süresi üst sınırı (şu an yok; ör. 15 dk eklenebilir). İlk denemelerle ayarlanacak.
 
 ### 5. Ders üretimi parça parça
 

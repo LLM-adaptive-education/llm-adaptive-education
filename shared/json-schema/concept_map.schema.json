@@ -25,15 +25,77 @@
           },
           "title": "Source Refs",
           "type": "array"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Alt kavramsa ana kavramın id'si; ana kavramsa None.",
+          "title": "Parent Id"
         }
       },
       "required": [
         "id",
         "name",
         "definition",
-        "source_refs"
+        "source_refs",
+        "parent_id"
       ],
       "title": "Concept",
+      "type": "object"
+    },
+    "ConceptLink": {
+      "additionalProperties": false,
+      "description": "Sırayı belirlemeyen, etiketli ilişki: \"`source_id`, `target_id`'nin <kind>'ıdır\".",
+      "properties": {
+        "source_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "target_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "special_case_of",
+            "uses",
+            "confused_with",
+            "contrasts_with",
+            "example_of",
+            "related"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "description": {
+          "description": "İlişkiyi açıklayan bir cümle.",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "target_id",
+        "kind",
+        "description"
+      ],
+      "title": "ConceptLink",
       "type": "object"
     },
     "Prerequisite": {
@@ -120,13 +182,21 @@
       },
       "title": "Prerequisites",
       "type": "array"
+    },
+    "links": {
+      "items": {
+        "$ref": "#/$defs/ConceptLink"
+      },
+      "title": "Links",
+      "type": "array"
     }
   },
   "required": [
     "topic",
     "language",
     "concepts",
-    "prerequisites"
+    "prerequisites",
+    "links"
   ],
   "title": "ConceptMap",
   "type": "object"

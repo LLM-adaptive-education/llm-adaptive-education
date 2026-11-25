@@ -10,10 +10,10 @@ from tutor.pipeline import mocks
 from tutor.pipeline.assessment import AnswerError, score
 from tutor.pipeline.llm_step import StageError, collect_warnings, generate_validated
 from tutor.pipeline.topic import format_chunks, render_markdown, slug, to_package
-from tutor.pipeline.topic.models import TopicPackageOut
+from tutor.pipeline.topic.models import PrerequisiteOut, TopicPackageOut
 from tutor.prompts import load_prompt
 from tutor.providers.llm import MockLLMClient
-from tutor.schemas import Answer, Assessment, SourceIndex, TopicKnowledge
+from tutor.schemas import Answer, Assessment, ConceptMap, SourceIndex, TopicKnowledge
 
 
 @pytest.fixture(autouse=True)
@@ -38,10 +38,14 @@ def test_slug_handles_turkish():
 
 
 def test_mock_output_converts_to_valid_package(index):
-    pkg = to_package(mock_output(index), index, "topic_test")
-    assert len(pkg.concept_map.concepts) == 3
+    with collect_warnings() as warnings:
+        pkg = to_package(mock_output(index), index, "topic_test")
+    assert not warnings  # mock kurallara uyar
+    cmap = pkg.concept_map
+    assert len(cmap.main_concepts()) == 3 and len(cmap.concepts) == 9  # P43: ana + alt kavramlar
+    assert all(len(cmap.children(m.id)) == 2 for m in cmap.main_concepts())
     assert pkg.pre_test.kind == "pre"
-    assert pkg.concept_map.prerequisites  # mock zincir kurar
+    assert cmap.prerequisites and cmap.links  # mock zincir ve bir yan bağlantı kurar
     assert all(r.chunk_id for c in pkg.concept_map.concepts for r in c.source_refs)
     # Konu bilgisi tek bir anlatım; md'yi kod başlık ve kaynak listesiyle yazar (P8)
     assert pkg.knowledge.text
@@ -53,7 +57,7 @@ def test_mock_output_converts_to_valid_package(index):
 def test_knowledge_md_example(example):
     knowledge = TopicKnowledge.model_validate(example("topic_knowledge"))
     md = render_markdown(knowledge)
-    assert md.startswith("# Fotosentez\n\nFotosentez, bitkilerin")
+    assert md.startswith("# Fotosentez\n\n## Fotosentez\n\nFotosentez, bitkilerin")
     assert "Kaynak listesi" not in md  # kaynak verilmezse liste yok
 
 
@@ -63,7 +67,19 @@ def test_empty_knowledge_falls_back_to_definitions(index):
     with collect_warnings() as warnings:
         pkg = to_package(out, index, "t")
     assert any("P8" in w for w in warnings)
-    assert all(c.name in pkg.knowledge.text for c in pkg.concept_map.concepts)
+    assert all(f"## {c.name}\n" in pkg.knowledge.text for c in pkg.concept_map.concepts)
+
+
+def test_single_line_knowledge_is_a_warning(index):
+    out = mock_output(index)
+    with collect_warnings() as warnings:
+        to_package(out, index, "t")
+    assert not any("P8" in w for w in warnings)  # mock başlıklı, çok satırlı yazar
+    out.knowledge = "Kavram 1 Başlığı Metni. Kavram 2 Başlığı Metni."
+    with collect_warnings() as warnings:
+        pkg = to_package(out, index, "t")
+    assert any("P8" in w and "tek satır" in w for w in warnings)
+    assert pkg.knowledge.text == out.knowledge  # uyarıdır; metin olduğu gibi kalır
 
 
 def test_unknown_chunk_id_is_dropped(index):
@@ -171,16 +187,60 @@ async def test_generate_validated_gives_up(index):
         )
 
 
-def test_score_concepts(example):
+def test_prerequisite_cycle_is_kept_with_warning(index):
+    out = mock_output(index)
+    first, last = out.concepts[0].subconcepts[0].key, out.concepts[-1].subconcepts[-1].key
+    out.prerequisites.append(PrerequisiteOut(prerequisite_key=last, concept_key=first))
+    with collect_warnings() as warnings:
+        pkg = to_package(out, index, "t")
+    assert len(pkg.concept_map.prerequisites) == len(out.prerequisites)  # hiçbiri atılmadı
+    assert any("döngü" in w for w in warnings)
+    assert len(pkg.concept_map.main_order()) == len(out.concepts)
+
+
+def test_score_with_inference(example):
+    """P44: ölçülmeyen kavramlar harita üzerinden çıkarılır."""
     pre = Assessment.model_validate(example("assessment_pre"))
+    cmap = ConceptMap.model_validate(example("concept_map"))
     answers = [
-        Answer(question_id="q_pre_01", option_index=0, response_ms=4000),  # doğru
-        Answer(question_id="q_pre_02", option_index=1, response_ms=6000),  # yanlış şık
-    ]  # q_pre_03 boş → yanlış
-    result = score(pre, "lr_demo", answers)
-    assert result.concept_scores == {"c_fotosentez": 1.0, "c_klorofil": 0.0, "c_denklem": 0.0}
+        Answer(question_id="q_pre_01", option_index=0, response_ms=4000),  # girdiler: doğru
+        Answer(question_id="q_pre_02", option_index=1, response_ms=6000),  # yeşil: yanlış şık
+    ]  # q_pre_03 (ürünler) ve q_pre_04 (katsayılar) boş → yanlış
+    result = score(pre, "lr_demo", answers, cmap)
+    assert result.concept_scores == {
+        "c_girdiler": 1.0,
+        "c_urunler": 0.0,
+        "c_yesil_gorunme": 0.0,
+        "c_katsayilar": 0.0,
+        "c_denklem_taraflar": 0.0,  # ön koşulu (ürünler) yanlış → bilinmiyor
+        "c_fotosentez": 0.5,  # ana kavram: alt kavramların ortalaması
+        "c_klorofil": 0.0,
+        "c_denklem": 0.0,
+    }  # ışığın soğurulması: kanıt yok (ön koşulu doğru, gerektireni yanlış) → ölçülmedi
+    assert result.inferred == ["c_denklem_taraflar"]
+
+
+def test_correct_advanced_answer_implies_prerequisites(example):
+    pre = Assessment.model_validate(example("assessment_pre"))
+    cmap = ConceptMap.model_validate(example("concept_map"))
+    answers = [
+        Answer(question_id="q_pre_02", option_index=0, response_ms=1000),  # yeşil: doğru
+        Answer(question_id="q_pre_04", option_index=0, response_ms=1000),  # katsayılar: doğru
+    ]
+    result = score(pre, "lr_demo", answers, cmap)
+    scores = result.concept_scores
+    # katsayılar doğru → taraflar biliniyor; yeşil doğru → soğurma biliniyor; ama girdiler
+    # kendi sorusunda yanlış (boş): doğrudan ölçüm çıkarımdan önce gelir
+    assert scores["c_denklem_taraflar"] == scores["c_isik_sogurma"] == 1.0
+    assert scores["c_girdiler"] == 0.0 and scores["c_klorofil"] == 1.0
+    assert set(result.inferred) == {"c_denklem_taraflar", "c_isik_sogurma"}
+
+
+def test_score_rejects_bad_answers(example):
+    pre = Assessment.model_validate(example("assessment_pre"))
+    cmap = ConceptMap.model_validate(example("concept_map"))
     with pytest.raises(AnswerError):
-        score(pre, "lr", [Answer(question_id="q_pre_01", option_index=9, response_ms=1)])
+        score(pre, "lr", [Answer(question_id="q_pre_01", option_index=9, response_ms=1)], cmap)
 
 
 @pytest.fixture

@@ -5,15 +5,44 @@
     { "id": "c_fotosentez", "name": "Fotosentez",
       "definition": "Bitkilerin ışık enerjisiyle karbondioksit ve sudan glikoz ve oksijen üretmesi.",
       "source_refs": [ { "chunk_id": "ch_01" } ] },
+    { "id": "c_girdiler", "name": "Girdiler", "parent_id": "c_fotosentez",
+      "definition": "Fotosentezde kullanılanlar: karbondioksit, su ve ışık enerjisi.",
+      "source_refs": [ { "chunk_id": "ch_01" } ] },
+    { "id": "c_urunler", "name": "Ürünler", "parent_id": "c_fotosentez",
+      "definition": "Fotosentezde üretilenler: glikoz ve oksijen.",
+      "source_refs": [ { "chunk_id": "ch_01" } ] },
+
     { "id": "c_klorofil", "name": "Klorofil",
       "definition": "Kloroplastlarda bulunan, ışığı soğuran yeşil pigment.",
       "source_refs": [ { "chunk_id": "ch_02" } ] },
+    { "id": "c_isik_sogurma", "name": "Işığın soğurulması", "parent_id": "c_klorofil",
+      "definition": "Klorofil kırmızı ve mavi ışığı soğurur; soğurulan ışık fotosentezin enerji kaynağıdır.",
+      "source_refs": [ { "chunk_id": "ch_02" } ] },
+    { "id": "c_yesil_gorunme", "name": "Yaprakların yeşil görünmesi", "parent_id": "c_klorofil",
+      "definition": "Klorofil yeşil ışığı yansıtır; yansıyan ışık gözümüze ulaştığı için yapraklar yeşil görünür.",
+      "source_refs": [ { "chunk_id": "ch_02" } ] },
+
     { "id": "c_denklem", "name": "Fotosentez denklemi",
       "definition": "6CO2 + 6H2O + ışık enerjisi → C6H12O6 + 6O2.",
+      "source_refs": [ { "chunk_id": "ch_03" } ] },
+    { "id": "c_denklem_taraflar", "name": "Denklemin iki tarafı", "parent_id": "c_denklem",
+      "definition": "Sol taraf girdileri, sağ taraf ürünleri gösterir.",
+      "source_refs": [ { "chunk_id": "ch_03" } ] },
+    { "id": "c_katsayilar", "name": "Katsayılar", "parent_id": "c_denklem",
+      "definition": "Altı karbondioksit ve altı su, bir glikoz ve altı oksijene dönüşür.",
       "source_refs": [ { "chunk_id": "ch_03" } ] }
   ],
   "prerequisites": [
-    { "prerequisite_id": "c_fotosentez", "concept_id": "c_klorofil" },
-    { "prerequisite_id": "c_fotosentez", "concept_id": "c_denklem" }
+    { "prerequisite_id": "c_isik_sogurma", "concept_id": "c_yesil_gorunme" },
+    { "prerequisite_id": "c_girdiler", "concept_id": "c_isik_sogurma" },
+    { "prerequisite_id": "c_girdiler", "concept_id": "c_denklem_taraflar" },
+    { "prerequisite_id": "c_urunler", "concept_id": "c_denklem_taraflar" },
+    { "prerequisite_id": "c_denklem_taraflar", "concept_id": "c_katsayilar" }
+  ],
+  "links": [
+    { "source_id": "c_yesil_gorunme", "target_id": "c_isik_sogurma", "kind": "confused_with",
+      "description": "Öğrenciler yaprakların yeşil ışığı soğurduğunu sanır; oysa yeşil ışık yansıtılır." },
+    { "source_id": "c_isik_sogurma", "target_id": "c_girdiler", "kind": "related",
+      "description": "Klorofilin soğurduğu ışık, fotosentezin enerji girdisidir." }
   ]
 }

@@ -5,7 +5,7 @@ from tutor.config import settings
 from .base import LLMClient, LLMError, LLMResult, LLMUsage
 from .mock_client import MockLLMClient, fake_instance
 
-PROVIDERS = ("openai", "gemini", "evren", "mock")
+PROVIDERS = ("openai", "gemini", "evren", "anthropic", "mock")
 
 
 def get_llm_client(provider: str) -> LLMClient:
@@ -27,6 +27,10 @@ def get_llm_client(provider: str) -> LLMClient:
         return EvrenClient(
             settings.evren_api_key, settings.evren_base_url, settings.evren_max_tokens, thinking
         )
+    if provider == "anthropic" and settings.anthropic_api_key:
+        from .anthropic_client import AnthropicClient
+
+        return AnthropicClient(settings.anthropic_api_key, settings.anthropic_max_tokens)
     if provider not in PROVIDERS:
         raise ValueError(f"bilinmeyen LLM sağlayıcısı: {provider}")
     return MockLLMClient()

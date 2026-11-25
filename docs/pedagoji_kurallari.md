@@ -1,6 +1,6 @@
 # Pedagoji Kuralları
 
-Tarih: 2026-10-15 · Güncelleme: üç agent'lı yapı · Durum: taslak
+Tarih: 2026-10-15 · Güncelleme: hiyerarşik kavram haritası ve çıkarımlı ön test (12 Kasım) · Durum: taslak
 
 Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kaynağıdır. Prompt'lar (`backend/src/tutor/prompts/`) ve validator bu kurallara kimlikleriyle (ör. `P3`) referans verir. Bir kural değişirse önce bu dosya, sonra prompt'lar ve validator güncellenir.
 
@@ -12,34 +12,41 @@ Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kayna
 
 | Kimlik | Kural | Zorlama |
 | --- | --- | --- |
-| P1 | Ön test kısadır: yaklaşık 5 dakikada çözülebilir. Kavram başına bir soru genellikle yeterlidir. Süre hesaplanmaz ve denetlenmez. | prompt |
-| P2 | Her soru bir ya da birkaç kavrama bağlıdır. Kavram haritasındaki her kavram ön testte en az bir soruyla ölçülür. | kod |
+| P1 | Ön test kısadır: yaklaşık 5 dakikada çözülebilir. Kavram başına soru sorulmaz; sorular haritada çıkarım yapılabilecek noktaları ölçer (birkaç alt kavramı birlikte gerektiren ileri sorular ve ön koşul durumundaki temel alt kavramlar). Süre hesaplanmaz ve denetlenmez. | prompt |
+| P2 | Her soru bir ya da birkaç kavrama (genellikle alt kavramlara) bağlıdır. Her ana kavram ön testte en az bir soruyla, doğrudan ya da alt kavramları üzerinden ölçülür. | kod |
 | P3 | Her sorunun tam bir doğru şıkkı vardır. Şıklar birbirini tekrar etmez. | kod |
 | P4 | Yanlış şıklar rastgele ya da kolayca elenecek türden değildir; o kavramda yapılan yaygın hatalara dayanır. Şıklar etiketlenmez: öğrencinin hatası, yanlış cevapladığı soru olarak derse verilir (P13). | prompt |
 | P5 | Sorular tahminle ya da sorunun kendisinden çıkarılabilecek ipuçlarıyla doğru cevaplanamaz. En uzun ya da en ayrıntılı şık sistematik olarak doğru şık olmaz. | prompt |
-| P6 | Son test ön testle aynı kavramları ölçer ama aynı soruları içermez (paralel form). | prompt (kavram kapsamı: kod) |
+| P6 | Son test ön testle aynı ana kavramları ölçer ama aynı soruları içermez (paralel form). | prompt (kavram kapsamı: kod) |
+| P44 | **Çıkarım:** Doğrudan ölçülmeyen kavramın durumu harita üzerinden çıkarılır. Onu gerektiren bir kavram (ön koşulu olduğu kavram ya da ana kavramı) tamamen doğru cevaplandıysa biliniyor; gerektirdiği bir kavram (ön koşulu ya da alt kavramı) tamamen yanlış cevaplandıysa bilinmiyor sayılır. Çakışmada "biliniyor" kazanır; kanıt yoksa ölçülmemiş kalır. Ana kavramın puanı alt kavramlarının ve varsa kendi doğrudan ölçümünün ortalamasıdır. | kod |
+
+## Kavram haritası (Agent 1)
+
+| Kimlik | Kural | Zorlama |
+| --- | --- | --- |
+| P43 | Harita iki düzeylidir: 3–8 ana kavram, her ana kavramın altında 2–5 alt kavram; konunun kendisi köktür, ayrıca "genel bakış" kavramı yazılmaz. Her ana kavram derste kendi segmenti olacak büyüklüktedir; alt kavram tek soruyla ölçülebilecek ve öğrencinin bilip bilmemesi kardeşlerinden bağımsız olabilecek büyüklüktedir. Ön koşullar döngü kurmamalıdır; kurarsa ilişkiler korunur, döngü yalnızca sıra hesaplanırken kırılır (listede önce gelen önce). Yan bağlantılar etiketlidir ve sıra belirlemez. | prompt (sayılar ve döngü: kod uyarısı; iki düzey: kod) |
 
 ## Konu bilgisi dosyası (Agent 1)
 
 | Kimlik | Kural | Zorlama |
 | --- | --- | --- |
-| P8 | `konu_bilgisi.md` tek bir serbest konu anlatımıdır; kavram haritasındaki her kavram metinde adıyla anlatılır. | prompt (metnin boş olmaması: kod) |
+| P8 | `konu_bilgisi.md` tek bir serbest konu anlatımıdır; kavram haritasındaki her kavram metinde adıyla anlatılır. Metin Markdown'dır: her ana kavram `## Ana kavram adı`, her alt kavram `### Alt kavram adı` başlığıyla başlar, paragraflar boş satırla ayrılır. | prompt (metnin boş ya da tek satır olmaması: kod) |
 | P9 | Anlatım, dersin gerektirdiği her olguyu (tanım, kural, formül, sayısal bilgi), kaynaktaki örnekleri ve kavramlar arasındaki ilişkileri içerir. Ders hazırlayan agent'lar ham kaynağı görmeyeceği için gereken her bilgi bu dosyada olmalıdır. | prompt |
 
 ## Ders planı (planlayıcı, kod)
 
 | Kimlik | Kural | Zorlama |
 | --- | --- | --- |
-| P10 | Bilinmeyen bir kavramın ön koşulu da bilinmiyorsa, önce ön koşulu anlatılır. Segment sırası ön koşul sırasına uyar. Konunun bütününü tanıtan kavram, alt süreçlerinin ön koşuludur (genel bakış önce). | kod |
-| P11 | Derinlik ön test sonucuna göre seçilir: bilinen kavram → `recap` ya da plana hiç girmez; kısmen bilinen → `standard`; bilinmeyen → `detailed`. | kod |
-| P13 | Ön testte yanlış cevaplanan ya da boş bırakılan sorular (soru metni, öğrencinin seçtiği şık, doğru şık), sorunun ölçtüğü kavramın segmentine (`missed_questions`) yazılır. | kod |
+| P10 | Bilinmeyen bir kavramın ön koşulu da bilinmiyorsa, önce ön koşulu anlatılır. Segment (ana kavram) sırası ve segment içindeki alt kavram sırası ön koşul sırasına uyar. | kod |
+| P11 | Derinlik alt kavram düzeyinde, puanlama ve çıkarımın sonucuna (P44) göre seçilir: bilinen → `recap` ya da plana hiç girmez; kısmen bilinen ya da ölçülmemiş → `standard`; bilinmeyen → `detailed`. Segmentin derinliği alt kavramlarının en derinidir. | kod |
+| P13 | Ön testte yanlış cevaplanan ya da boş bırakılan sorular (soru metni, öğrencinin seçtiği şık, doğru şık), sorunun ölçtüğü kavramların ana kavramının segmentine (`missed_questions`) yazılır. | kod |
 
 ## Ders senaryosu (Agent 2)
 
 | Kimlik | Kural | Zorlama |
 | --- | --- | --- |
 | P12 | İlgi alanı temaları bütün ders görülerek segmentlere dağıtılır; tema yalnızca kavrama gerçekten uyuyorsa kullanılır. Aynı tema art arda iki segmentte kullanılmaz. Derste hatırlatma olmayan bir segment varsa ilgi alanı en az bir segmentte kullanılır. | prompt (art arda kontrolü: kod) |
-| P15 | Senaryo kısıtlara uyar: planlayıcının verdiği kavramlar, aynı sıra ve aynı segment sayısı. | kod |
+| P15 | Senaryo kısıtlara uyar: planlayıcının verdiği kavramlar, aynı sıra ve aynı segment sayısı. Segment yalnızca planın o segment için verdiği alt kavramları anlatır. | kod (segmentler), prompt (alt kavramlar) |
 | P16 | Bir segmentteki slaytların tahmini süreleri toplamı, segmentin hedef süresinin ±%20'si içindedir. | kod |
 | P17 | `detailed` derinlikteki her segmentin senaryosunda en az bir `worked_example` slaytı bulunur. | kod |
 | P18 | Senaryo içerik yazmaz: slayt tarifleri kısa maddelerdir (amaç, ana noktalar, örnek ve görsel fikri). Seslendirme metni Agent 3'ündür. | prompt |

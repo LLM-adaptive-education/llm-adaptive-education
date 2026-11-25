@@ -1,0 +1,128 @@
+{
+ "topic": "kurtulus_savasi",
+ "model": "claude-code__haiku",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_mondros_ateskesi": {
+   "refs": [
+    "c_mondros"
+   ],
+   "note": ""
+  },
+  "c_istanbul_isgali": {
+   "refs": [
+    "c_istanbul_donanma",
+    "c_istanbul_isgal"
+   ],
+   "note": "kaynağın ayırdığı iki olay tek alt kavramda"
+  },
+  "c_izmir_isgali": {
+   "refs": [
+    "c_izmir_isgali"
+   ],
+   "note": ""
+  },
+  "c_mudafaai_hukuk_cemiyetleri": {
+   "refs": [
+    "c_mudafaa_hukuk"
+   ],
+   "note": ""
+  },
+  "c_redd_i_ilhak": {
+   "refs": [
+    "c_mudafaa_hukuk"
+   ],
+   "note": ""
+  },
+  "c_millli_mucadele": {
+   "refs": [
+    "c_temel_kavramlar"
+   ],
+   "note": "ana kavram düzeyinde bilgi"
+  },
+  "c_millli_bagimsizlik": {
+   "refs": [
+    "c_bagimsizlik"
+   ],
+   "note": ""
+  },
+  "c_millli_egemenlik": {
+   "refs": [
+    "c_egemenlik"
+   ],
+   "note": ""
+  },
+  "c_samsun_cikisi": {
+   "refs": [
+    "c_samsun"
+   ],
+   "note": ""
+  },
+  "c_havza_genelgesi": {
+   "refs": [
+    "c_havza"
+   ],
+   "note": ""
+  },
+  "c_amasya_genelgesi": {
+   "refs": [
+    "c_amasya_genelgesi"
+   ],
+   "note": ""
+  },
+  "c_erzurum_kongresi": {
+   "refs": [
+    "c_erzurum"
+   ],
+   "note": ""
+  },
+  "c_sivas_kongresi": {
+   "refs": [
+    "c_sivas"
+   ],
+   "note": ""
+  },
+  "c_temsil_heyeti": {
+   "refs": [
+    "c_temsil_heyeti"
+   ],
+   "note": ""
+  },
+  "c_amasya_gorusmeleri": {
+   "refs": [
+    "c_amasya_gorusmeleri"
+   ],
+   "note": ""
+  },
+  "c_misak_i_milli": {
+   "refs": [
+    "c_misak"
+   ],
+   "note": ""
+  },
+  "c_tbmm_acilisi": {
+   "refs": [
+    "c_tbmm"
+   ],
+   "note": ""
+  },
+  "c_kuva_yi_milliye": {
+   "refs": [
+    "c_kuvayi_milliye"
+   ],
+   "note": "referansta cemiyetler ve yerel direniş altında"
+  },
+  "c_duzenli_ordu": {
+   "refs": [
+    "c_duzenli_ordu"
+   ],
+   "note": ""
+  },
+  "c_sevr_antlasmasi": {
+   "refs": [
+    "c_sevr"
+   ],
+   "note": ""
+  }
+ }
+}

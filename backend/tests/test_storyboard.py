@@ -2,6 +2,7 @@ import pytest
 
 from tutor.config import settings
 from tutor.pipeline import mocks
+from tutor.pipeline.assessment import score
 from tutor.pipeline.llm_step import collect_warnings
 from tutor.pipeline.planner import plan_lesson
 from tutor.pipeline.storyboard import (
@@ -14,7 +15,6 @@ from tutor.pipeline.storyboard.rules import check_storyboard
 from tutor.schemas import (
     Answer,
     Assessment,
-    AssessmentResult,
     ConceptMap,
     LearnerProfile,
     LessonPlan,
@@ -36,12 +36,8 @@ def ctx(example):
     knowledge = TopicKnowledge.model_validate(example("topic_knowledge"))
     profile = LearnerProfile.model_validate(example("learner_profile"))
     pre_test = Assessment.model_validate(example("assessment_pre"))
-    result = AssessmentResult(
-        assessment_id="as_pre",
-        learner_id="lr_demo",
-        answers=[Answer(question_id="q_pre_02", option_index=1, response_ms=1000)],
-        concept_scores={"c_fotosentez": 0.0, "c_klorofil": 0.0, "c_denklem": 0.0},
-    )
+    answers = [Answer(question_id="q_pre_02", option_index=1, response_ms=1000)]
+    result = score(pre_test, "lr_demo", answers, cmap)  # her şey bilinmiyor (boşlar yanlış)
     plan = plan_lesson(
         lesson_id="ls_t", cmap=cmap, pre_test=pre_test, result=result, profile=profile
     )

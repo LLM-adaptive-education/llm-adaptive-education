@@ -24,7 +24,7 @@ from .assessment import (
     Question,
 )
 from .common import SourceRef
-from .concept import Concept, ConceptMap, Prerequisite
+from .concept import Concept, ConceptLink, ConceptMap, LinkKind, Prerequisite
 from .lesson import (
     BuiltLesson,
     ImageObject,
@@ -39,7 +39,14 @@ from .lesson import (
     VisemeEvent,
     WordTiming,
 )
-from .lesson_plan import GlossaryTerm, LessonPlan, MissedQuestion, PlannedSegment
+from .lesson_plan import (
+    GlossaryTerm,
+    LessonPlan,
+    MissedQuestion,
+    PlannedLink,
+    PlannedSegment,
+    PlannedSubconcept,
+)
 from .profile import LearnerProfile
 from .source import Chunk, Source, SourceIndex
 from .storyboard import LessonStoryboard, SlidePlan, StoryboardSegment
@@ -86,6 +93,7 @@ __all__ = [
     "BuiltLesson",
     "Chunk",
     "Concept",
+    "ConceptLink",
     "ConceptMap",
     "GlossaryTerm",
     "ImageObject",
@@ -94,9 +102,12 @@ __all__ = [
     "Lesson",
     "LessonPlan",
     "LessonStoryboard",
+    "LinkKind",
     "MissedQuestion",
     "Option",
+    "PlannedLink",
     "PlannedSegment",
+    "PlannedSubconcept",
     "PublicAssessment",
     "PublicQuestion",
     "Prerequisite",

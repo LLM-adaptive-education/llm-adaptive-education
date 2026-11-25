@@ -92,11 +92,15 @@ export interface AssessmentResult {
   learner_id: string;
   answers: Answer[];
   /**
-   * Kavram id → doğru oranı (0–1). Kodla hesaplanır.
+   * Kavram id → bilme puanı (0–1). Kodla hesaplanır: doğrudan ölçülen kavramda doğru oranı, ölçülmeyende harita üzerinden çıkarım (P44), ana kavramda alt kavramlarının ortalaması. Hiç kanıtı olmayan kavram burada yer almaz.
    */
   concept_scores: {
     [k: string]: number;
   };
+  /**
+   * Puanı doğrudan soruyla değil, çıkarımla bulunan kavramlar (P44).
+   */
+  inferred: string[];
 }
 /**
  * Motorun girdisi. Her seslendirmenin sesi ve her görselin dosyası hazırdır.
@@ -284,6 +288,7 @@ export interface ConceptMap {
    */
   concepts: [Concept, ...Concept[]];
   prerequisites: Prerequisite[];
+  links: ConceptLink[];
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
@@ -297,6 +302,10 @@ export interface Concept {
    */
   definition: string;
   source_refs: SourceRef[];
+  /**
+   * Alt kavramsa ana kavramın id'si; ana kavramsa None.
+   */
+  parent_id: string | null;
 }
 /**
  * `prerequisite_id` bilinmeden `concept_id` anlaşılamaz.
@@ -307,6 +316,21 @@ export interface Concept {
 export interface Prerequisite {
   prerequisite_id: string;
   concept_id: string;
+}
+/**
+ * Sırayı belirlemeyen, etiketli ilişki: "`source_id`, `target_id`'nin <kind>'ıdır".
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "ConceptLink".
+ */
+export interface ConceptLink {
+  source_id: string;
+  target_id: string;
+  kind: "special_case_of" | "uses" | "confused_with" | "contrasts_with" | "example_of" | "related";
+  /**
+   * İlişkiyi açıklayan bir cümle.
+   */
+  description: string;
 }
 /**
  * SSE ile gelen olayın `data` alanı.
@@ -402,6 +426,10 @@ export interface LessonPlan {
   pace: "slow_detailed" | "medium" | "fast_summary";
   glossary: GlossaryTerm[];
   /**
+   * Plandaki kavramlar arasındaki yan bağlantılar.
+   */
+  links: PlannedLink[];
+  /**
    * @minItems 1
    */
   segments: [PlannedSegment, ...PlannedSegment[]];
@@ -415,24 +443,60 @@ export interface GlossaryTerm {
   definition: string;
 }
 /**
+ * Plandaki iki kavram arasındaki yan bağlantı; Agent 2'ye adlarıyla verilir.
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "PlannedLink".
+ */
+export interface PlannedLink {
+  source: string;
+  target: string;
+  kind: "special_case_of" | "uses" | "confused_with" | "contrasts_with" | "example_of" | "related";
+  description: string;
+}
+/**
+ * Bir ana kavramın segmenti.
+ *
  * This interface was referenced by `Schemas`'s JSON-Schema
  * via the `definition` "PlannedSegment".
  */
 export interface PlannedSegment {
   segment_id: string;
+  /**
+   * Ana kavramın id'si.
+   */
   concept_id: string;
   concept_name: string;
   order: number;
+  /**
+   * Alt kavramların en derini.
+   */
   depth: "recap" | "standard" | "detailed";
+  /**
+   * Anlatılacak alt kavramlar, ön koşul sırasıyla. Bilinen ve hatırlatılması gerekmeyenler yer almaz.
+   */
+  subconcepts: PlannedSubconcept[];
   target_duration_sec: number;
   /**
    * Bu segmentin öğrenme hedefi; segment yalnızca bunu anlatır.
    */
   goal: string;
   /**
-   * Bu kavramı ölçen ve ön testte yanlış cevaplanan sorular (P13, P25).
+   * Bu ana kavramı (ya da alt kavramlarını) ölçen ve ön testte yanlış cevaplanan sorular (P13, P25).
    */
   missed_questions: MissedQuestion[];
+}
+/**
+ * Segmentte anlatılacak alt kavram ve derinliği (P11).
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "PlannedSubconcept".
+ */
+export interface PlannedSubconcept {
+  concept_id: string;
+  name: string;
+  definition: string;
+  depth: "recap" | "standard" | "detailed";
 }
 /**
  * Öğrencinin ön testte yanlış cevapladığı ya da boş bıraktığı soru (P13).
@@ -562,6 +626,8 @@ export interface Results {
   concepts: ConceptResult[];
 }
 /**
+ * Bir ana kavramın ön ve son test puanı (P44; ölçülmediyse None).
+ *
  * This interface was referenced by `Schemas`'s JSON-Schema
  * via the `definition` "ConceptResult".
  */
@@ -632,5 +698,8 @@ export interface TopicSummary {
   id: string;
   ready: boolean;
   topic: string | null;
+  /**
+   * Ana kavramların adları, ders sırasıyla.
+   */
   concepts: string[];
 }

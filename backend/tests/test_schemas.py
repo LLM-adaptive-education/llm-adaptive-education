@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 
 import pytest
 from pydantic import ValidationError
@@ -50,7 +51,13 @@ def test_examples_are_consistent(example):
     assert [s.depth for s in plan.segments] == [s.depth for s in lesson.segments]
     assert {s.concept_id for s in lesson.segments} <= concept_ids
     knowledge = TopicKnowledge.model_validate(example("topic_knowledge"))
-    assert all(c.name.lower() in knowledge.text.lower() for c in cmap.concepts)  # P8
+    # P8: ana kavramlar ## , alt kavramlar ### başlığıyla
+    headings = dict(
+        (name, level) for level, name in re.findall(r"^(#+) (.+)$", knowledge.text, re.M)
+    )
+    assert {c.name: "###" if c.parent_id else "##" for c in cmap.concepts} == headings
+    for s in plan.segments:  # segmentin alt kavramları kendi ana kavramının altında
+        assert all(cmap.main_of(sub.concept_id) == s.concept_id for sub in s.subconcepts)
     board = LessonStoryboard.model_validate(example("lesson_storyboard"))
     for planned, seg, written in zip(plan.segments, board.segments, lesson.segments, strict=True):
         assert seg.segment_id == planned.segment_id == written.segment_id
@@ -71,17 +78,48 @@ def test_lesson_without_media_is_not_built(example):
         BuiltLesson.model_validate(example("lesson"))
 
 
-def test_concept_map_rejects_cycles(example):
+def test_concept_map_keeps_cycles_and_breaks_them_for_order(example):
+    """Döngü reddedilmez (karar, 12 Kasım); sıra hesaplanırken listede önce gelen alınır."""
     data = example("concept_map")
     data["prerequisites"].append({"prerequisite_id": "c_klorofil", "concept_id": "c_fotosentez"})
-    with pytest.raises(ValidationError, match="döngü"):
-        ConceptMap.model_validate(data)
+    cmap = ConceptMap.model_validate(data)
+    assert cmap.cycle() is not None and len(cmap.prerequisites) == 6  # ilişki korundu
+    assert cmap.main_order() == ["c_fotosentez", "c_klorofil", "c_denklem"]
+    data = example("concept_map")  # alt kavramlar düzeyinde gerçek döngü
+    data["prerequisites"].append(
+        {"prerequisite_id": "c_katsayilar", "concept_id": "c_denklem_taraflar"}
+    )
+    cmap = ConceptMap.model_validate(data)
+    assert cmap.cycle() == "kavramlar arasında"
+    assert cmap.children_order("c_denklem") == ["c_denklem_taraflar", "c_katsayilar"]
+    assert "c_katsayilar" in cmap.requires("c_denklem_taraflar")  # çıkarım ilişkiyi görür
 
 
-def test_topological_order_puts_prerequisites_first(example):
+def test_main_order_lifts_subconcept_prerequisites(example):
     cmap = ConceptMap.model_validate(example("concept_map"))
-    order = cmap.topological_order()
-    assert order is not None and order.index("c_fotosentez") < order.index("c_klorofil")
+    # girdiler (fotosentez) → ışığın soğurulması (klorofil): fotosentez önce gelir
+    assert cmap.main_order() == ["c_fotosentez", "c_klorofil", "c_denklem"]
+    assert cmap.children_order("c_denklem") == ["c_denklem_taraflar", "c_katsayilar"]
+    assert cmap.requires("c_katsayilar") == {"c_denklem_taraflar", "c_girdiler", "c_urunler"}
+    assert "c_isik_sogurma" in cmap.requires("c_klorofil")  # ana kavram alt kavramını gerektirir
+
+
+def test_concept_map_structure_is_checked(example):
+    data = example("concept_map")
+    data["concepts"].append(
+        {"id": "c_derin", "name": "Derin", "definition": "x", "parent_id": "c_girdiler"}
+    )
+    with pytest.raises(ValidationError, match="alt kavramın alt kavramı"):
+        ConceptMap.model_validate(data)
+    data = example("concept_map")
+    data["prerequisites"].append({"prerequisite_id": "c_klorofil", "concept_id": "c_isik_sogurma"})
+    with pytest.raises(ValidationError, match="kendi alt kavramı"):
+        ConceptMap.model_validate(data)
+    data = example("concept_map")  # alt kavramlarda döngü yok, ana kavramlarda var: kabul edilir
+    data["prerequisites"].append({"prerequisite_id": "c_yesil_gorunme", "concept_id": "c_urunler"})
+    cmap = ConceptMap.model_validate(data)
+    assert cmap.cycle() == "ana kavramlar arasında (alt kavramların ön koşulları taşındığında)"
+    assert sorted(cmap.main_order()) == ["c_denklem", "c_fotosentez", "c_klorofil"]
 
 
 def test_step_target_must_be_defined_earlier(example):

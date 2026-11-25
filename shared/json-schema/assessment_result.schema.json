@@ -66,16 +66,28 @@
       "additionalProperties": {
         "type": "number"
       },
-      "description": "Kavram id → doğru oranı (0–1). Kodla hesaplanır.",
+      "description": "Kavram id → bilme puanı (0–1). Kodla hesaplanır: doğrudan ölçülen kavramda doğru oranı, ölçülmeyende harita üzerinden çıkarım (P44), ana kavramda alt kavramlarının ortalaması. Hiç kanıtı olmayan kavram burada yer almaz.",
       "title": "Concept Scores",
       "type": "object"
+    },
+    "inferred": {
+      "description": "Puanı doğrudan soruyla değil, çıkarımla bulunan kavramlar (P44).",
+      "items": {
+        "maxLength": 64,
+        "minLength": 1,
+        "pattern": "^[a-z0-9_\\-]+$",
+        "type": "string"
+      },
+      "title": "Inferred",
+      "type": "array"
     }
   },
   "required": [
     "assessment_id",
     "learner_id",
     "answers",
-    "concept_scores"
+    "concept_scores",
+    "inferred"
   ],
   "title": "AssessmentResult",
   "type": "object"

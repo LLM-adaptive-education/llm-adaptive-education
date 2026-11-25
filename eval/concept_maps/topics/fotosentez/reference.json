@@ -1,0 +1,374 @@
+{
+  "topic": "Fotosentez ve fotosentezin gerçekleştiği yapılar",
+  "language": "tr",
+  "concepts": [
+    {
+      "id": "c_fotosentez_onem",
+      "name": "Fotosentez ve canlılar için önemi",
+      "definition": "Klorofil taşıyan canlıların ışık enerjisiyle inorganik maddelerden organik madde üretmesidir; canlıların çoğu enerjisini doğrudan ya da dolaylı olarak fotosentezden alır.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        }
+      ]
+    },
+    {
+      "id": "c_fotosentez_tanim",
+      "name": "Fotosentezin tanımı ve fotosentez yapan canlılar",
+      "definition": "Işık enerjisinin organik maddelerde kimyasal enerjiye dönüştürülmesidir; bitkiler, algler, öglena, siyanobakteriler ve fotosentetik bakteriler fotosentez yapar.",
+      "parent_id": "c_fotosentez_onem",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        }
+      ]
+    },
+    {
+      "id": "c_ototrof_heterotrof",
+      "name": "Ototrof, fotoototrof ve heterotrof canlılar",
+      "definition": "Ototroflar inorganik maddelerden organik madde üretir, bunu ışıkla yapanlara fotoototrof denir; heterotroflar besinini hazır alır.",
+      "parent_id": "c_fotosentez_onem",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        }
+      ]
+    },
+    {
+      "id": "c_ekosistem",
+      "name": "Fotosentezin ekosistemdeki rolü",
+      "definition": "Fotosentez besin ve enerji akışının temelidir; ürettiği oksijenin fazlası atmosfere verilir ve fotosentezin büyük kısmını sudaki fitoplanktonlar yapar.",
+      "parent_id": "c_fotosentez_onem",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        }
+      ]
+    },
+    {
+      "id": "c_kloroplast",
+      "name": "Kloroplast",
+      "definition": "Ökaryotlarda fotosentezin gerçekleştiği, bitkinin yeşil kısımlarında bulunan, çift zarlı ve kendi DNA'sı olan organeldir.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_003"
+        },
+        {
+          "chunk_id": "ch_004"
+        },
+        {
+          "chunk_id": "ch_008"
+        }
+      ]
+    },
+    {
+      "id": "c_zar_stroma",
+      "name": "Çift zar ve stroma",
+      "definition": "Kloroplast seçici geçirgen çift zarla çevrilidir; içini dolduran stroma sıvısında DNA, RNA, ribozom ve fotosentez enzimleri bulunur.",
+      "parent_id": "c_kloroplast",
+      "source_refs": [
+        {
+          "chunk_id": "ch_003"
+        },
+        {
+          "chunk_id": "ch_004"
+        }
+      ]
+    },
+    {
+      "id": "c_tilakoit_granum",
+      "name": "Tilakoit, granum ve grana",
+      "definition": "Stromadaki kese biçimli zar sistemi tilakoittir; üst üste dizilen tilakoitler granumu, ara lamellerle bağlanan granumlar granayı oluşturur; klorofil tilakoit zarlarındadır.",
+      "parent_id": "c_kloroplast",
+      "source_refs": [
+        {
+          "chunk_id": "ch_004"
+        },
+        {
+          "chunk_id": "ch_008"
+        }
+      ]
+    },
+    {
+      "id": "c_kloroplast_ozellik",
+      "name": "Kloroplastın diğer özellikleri",
+      "definition": "Kendi DNA, RNA ve ribozomlarıyla protein üretir, çekirdek kontrolünde kendini eşler ve ürettiği glikozu geçici olarak depolar.",
+      "parent_id": "c_kloroplast",
+      "source_refs": [
+        {
+          "chunk_id": "ch_003"
+        }
+      ]
+    },
+    {
+      "id": "c_denklem",
+      "name": "Fotosentez denklemi ve maddelerin kaynağı",
+      "definition": "Fotosentezde karbondioksit ve su, ışık enerjisi ve klorofil yardımıyla glikoz, oksijen ve suya dönüşür.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_005"
+        },
+        {
+          "chunk_id": "ch_006"
+        },
+        {
+          "chunk_id": "ch_007"
+        }
+      ]
+    },
+    {
+      "id": "c_genel_denklem",
+      "name": "Genel denklem: girenler ve ürünler",
+      "definition": "6CO2 + 12H2O → C6H12O6 + 6O2 + 6H2O; suyun iki tarafta olması hem tüketilip hem üretildiğini gösterir. Sadeleşmiş hâli 6CO2 + 6H2O → C6H12O6 + 6O2'dir.",
+      "parent_id": "c_denklem",
+      "source_refs": [
+        {
+          "chunk_id": "ch_005"
+        }
+      ]
+    },
+    {
+      "id": "c_karbon_hidrojen",
+      "name": "Karbon ve hidrojen kaynağı",
+      "definition": "Karbon kaynağı yalnızca CO2'dir; hidrojen kaynağı bitkilerde su, bazı bakterilerde H2S'dir ve hidrojen kaynağı değişince yan ürün de değişir (oksijen yerine kükürt).",
+      "parent_id": "c_denklem",
+      "source_refs": [
+        {
+          "chunk_id": "ch_006"
+        }
+      ]
+    },
+    {
+      "id": "c_oksijen_kaynagi",
+      "name": "Oksijenin kaynağı: izotop deneyi",
+      "definition": "Ağır oksijen izotopuyla işaretlenmiş suyla yapılan deney, fotosentezde açığa çıkan oksijenin CO2'den değil sudan geldiğini göstermiştir.",
+      "parent_id": "c_denklem",
+      "source_refs": [
+        {
+          "chunk_id": "ch_007"
+        }
+      ]
+    },
+    {
+      "id": "c_isik",
+      "name": "Işık ve elektromanyetik spektrum",
+      "definition": "Işık fotonlar hâlinde yayılan elektromanyetik enerjidir; fotosentezde dalga boyu yaklaşık 380–750 nm olan görünür ışık kullanılır.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_008"
+        },
+        {
+          "chunk_id": "ch_009"
+        }
+      ]
+    },
+    {
+      "id": "c_foton_dalga",
+      "name": "Işığın doğası: foton ve dalga boyu",
+      "definition": "Işık enerji taşıyan fotonlar hâlinde ve dalgalar hâlinde yayılır; iki ardışık tepe noktası arasındaki uzaklık dalga boyudur.",
+      "parent_id": "c_isik",
+      "source_refs": [
+        {
+          "chunk_id": "ch_008"
+        }
+      ]
+    },
+    {
+      "id": "c_spektrum_gorunur",
+      "name": "Elektromanyetik spektrum ve görünür ışık",
+      "definition": "Işıkların dalga boyuna göre sıralanması elektromanyetik spektrumdur; dalga boyu kısaldıkça enerji artar. 380–750 nm arasındaki görünür ışık atmosferden geçerek yeryüzüne ulaşır ve fotosentezde kullanılır.",
+      "parent_id": "c_isik",
+      "source_refs": [
+        {
+          "chunk_id": "ch_008"
+        },
+        {
+          "chunk_id": "ch_009"
+        }
+      ]
+    },
+    {
+      "id": "c_isik_madde",
+      "name": "Işığın madde ile etkileşimi",
+      "definition": "Işık saydam cisimden geçer, parlak yüzeyden yansır, koyu renkli cisimde emilir; fotosentezde bu üç olay birlikte gerçekleşir.",
+      "parent_id": "c_isik",
+      "source_refs": [
+        {
+          "chunk_id": "ch_009"
+        }
+      ]
+    },
+    {
+      "id": "c_pigmentler",
+      "name": "Fotosentez pigmentleri",
+      "definition": "Görünür ışığı soğuran ve renk veren maddelerdir; farklı pigmentler farklı dalga boylarını soğurur.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_011"
+        },
+        {
+          "chunk_id": "ch_012"
+        },
+        {
+          "chunk_id": "ch_013"
+        }
+      ]
+    },
+    {
+      "id": "c_pigment_sogurma",
+      "name": "Pigment ve ışık soğurma",
+      "definition": "Pigmentler farklı dalga boylarındaki ışığı soğurur; soğurulmayan ışık yansıtılır ya da geçirilir.",
+      "parent_id": "c_pigmentler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_011"
+        }
+      ]
+    },
+    {
+      "id": "c_klorofil",
+      "name": "Klorofil: soğurduğu ışık ve görevi",
+      "definition": "Klorofil en çok mor-mavi ve kırmızı ışığı soğurur ve bu enerjiyi elektronlarıyla aktararak kimyasal enerjiye dönüşümü başlatır; yapısında magnezyum bulunur.",
+      "parent_id": "c_pigmentler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_011"
+        }
+      ]
+    },
+    {
+      "id": "c_yesil_gorunme",
+      "name": "Yaprakların yeşil görünmesi",
+      "definition": "Klorofil yeşil ışığı çok az soğurur, büyük kısmını yansıtır ya da geçirir; bu yüzden yapraklar yeşil görünür.",
+      "parent_id": "c_pigmentler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_011"
+        }
+      ]
+    },
+    {
+      "id": "c_karotenoit",
+      "name": "Karotenoitler",
+      "definition": "Karoten, ksantofil ve likopen gibi sarı, turuncu ve kırmızı pigmentlerdir; klorofilin soğuramadığı dalga boylarını soğurup klorofile aktarır ve klorofili fazla ışıktan korur.",
+      "parent_id": "c_pigmentler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_011"
+        }
+      ]
+    },
+    {
+      "id": "c_engelmann",
+      "name": "Dalga boyu ve fotosentez hızı: Engelmann deneyi",
+      "definition": "İpliksi alg ve oksijenli solunum yapan bakterilerle yapılan deney, fotosentezin mor-mavi ve kırmızı ışıkta en hızlı olduğunu göstermiştir.",
+      "parent_id": "c_pigmentler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_012"
+        },
+        {
+          "chunk_id": "ch_013"
+        }
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "prerequisite_id": "c_fotosentez_tanim",
+      "concept_id": "c_ototrof_heterotrof"
+    },
+    {
+      "prerequisite_id": "c_fotosentez_tanim",
+      "concept_id": "c_ekosistem"
+    },
+    {
+      "prerequisite_id": "c_ototrof_heterotrof",
+      "concept_id": "c_ekosistem"
+    },
+    {
+      "prerequisite_id": "c_zar_stroma",
+      "concept_id": "c_tilakoit_granum"
+    },
+    {
+      "prerequisite_id": "c_fotosentez_tanim",
+      "concept_id": "c_genel_denklem"
+    },
+    {
+      "prerequisite_id": "c_genel_denklem",
+      "concept_id": "c_karbon_hidrojen"
+    },
+    {
+      "prerequisite_id": "c_genel_denklem",
+      "concept_id": "c_oksijen_kaynagi"
+    },
+    {
+      "prerequisite_id": "c_foton_dalga",
+      "concept_id": "c_spektrum_gorunur"
+    },
+    {
+      "prerequisite_id": "c_foton_dalga",
+      "concept_id": "c_isik_madde"
+    },
+    {
+      "prerequisite_id": "c_spektrum_gorunur",
+      "concept_id": "c_pigment_sogurma"
+    },
+    {
+      "prerequisite_id": "c_isik_madde",
+      "concept_id": "c_pigment_sogurma"
+    },
+    {
+      "prerequisite_id": "c_pigment_sogurma",
+      "concept_id": "c_klorofil"
+    },
+    {
+      "prerequisite_id": "c_pigment_sogurma",
+      "concept_id": "c_karotenoit"
+    },
+    {
+      "prerequisite_id": "c_klorofil",
+      "concept_id": "c_yesil_gorunme"
+    },
+    {
+      "prerequisite_id": "c_klorofil",
+      "concept_id": "c_engelmann"
+    },
+    {
+      "prerequisite_id": "c_spektrum_gorunur",
+      "concept_id": "c_engelmann"
+    }
+  ],
+  "links": [
+    {
+      "source_id": "c_yesil_gorunme",
+      "target_id": "c_klorofil",
+      "kind": "confused_with",
+      "description": "Yaprakların yeşil ışığı soğurduğu sanılır; oysa yeşil ışık büyük ölçüde yansıtılır ya da geçirilir."
+    },
+    {
+      "source_id": "c_oksijen_kaynagi",
+      "target_id": "c_karbon_hidrojen",
+      "kind": "confused_with",
+      "description": "Açığa çıkan oksijenin CO2'den geldiği sanılır; izotop deneyi sudan geldiğini gösterir."
+    },
+    {
+      "source_id": "c_tilakoit_granum",
+      "target_id": "c_klorofil",
+      "kind": "related",
+      "description": "Klorofil pigmentleri tilakoit zarlarında bulunur."
+    },
+    {
+      "source_id": "c_karotenoit",
+      "target_id": "c_klorofil",
+      "kind": "related",
+      "description": "Karotenoitler soğurdukları ışık enerjisini klorofile aktarır ve klorofili fazla ışıktan korur."
+    },
+    {
+      "source_id": "c_engelmann",
+      "target_id": "c_klorofil",
+      "kind": "related",
+      "description": "Engelmann deneyi, klorofilin soğurduğu dalga boylarında fotosentezin hızlandığını gösterir."
+    }
+  ]
+}

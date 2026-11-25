@@ -1,0 +1,194 @@
+{
+ "topic": "fotosentez",
+ "model": "gemini__gemini-2.5-flash",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_fotosentez_tanimi": {
+   "refs": [
+    "c_fotosentez_tanim"
+   ],
+   "note": ""
+  },
+  "c_gunes_enerjisi_donusumu": {
+   "refs": [
+    "c_fotosentez_tanim"
+   ],
+   "note": ""
+  },
+  "c_ototrof_fotoototrof": {
+   "refs": [
+    "c_ototrof_heterotrof"
+   ],
+   "note": ""
+  },
+  "c_heterotrof_canlilar": {
+   "refs": [
+    "c_ototrof_heterotrof"
+   ],
+   "note": ""
+  },
+  "c_ekosistemdeki_rolu": {
+   "refs": [
+    "c_ekosistem"
+   ],
+   "note": ""
+  },
+  "c_fotosentez_yapan_canlilar": {
+   "refs": [
+    "c_fotosentez_tanim"
+   ],
+   "note": ""
+  },
+  "c_reaktanlar_urunler": {
+   "refs": [
+    "c_genel_denklem"
+   ],
+   "note": "referansta denklem ana kavramının altında"
+  },
+  "c_kloroplast_konumu": {
+   "refs": [
+    "c_kloroplast"
+   ],
+   "note": "ana kavram düzeyinde bilgi"
+  },
+  "c_kloroplast_bilesenleri": {
+   "refs": [
+    "c_kloroplast"
+   ],
+   "note": "ana kavram düzeyinde bilgi"
+  },
+  "c_cift_zarli_yapi": {
+   "refs": [
+    "c_zar_stroma"
+   ],
+   "note": ""
+  },
+  "c_stroma": {
+   "refs": [
+    "c_zar_stroma"
+   ],
+   "note": ""
+  },
+  "c_tilakoit_granum_grana": {
+   "refs": [
+    "c_tilakoit_granum"
+   ],
+   "note": ""
+  },
+  "c_kloroplastin_ic_gorevleri": {
+   "refs": [
+    "c_kloroplast_ozellik"
+   ],
+   "note": ""
+  },
+  "c_genel_denklem": {
+   "refs": [
+    "c_genel_denklem"
+   ],
+   "note": ""
+  },
+  "c_glikoz_olusumu": {
+   "refs": [
+    "c_genel_denklem"
+   ],
+   "note": ""
+  },
+  "c_suyun_rolu_denklemde": {
+   "refs": [
+    "c_genel_denklem"
+   ],
+   "note": ""
+  },
+  "c_karbon_kaynagi": {
+   "refs": [
+    "c_karbon_hidrojen"
+   ],
+   "note": ""
+  },
+  "c_hidrojen_kaynagi_cesitliligi": {
+   "refs": [
+    "c_karbon_hidrojen"
+   ],
+   "note": ""
+  },
+  "c_oksijen_kaynagi_deneyi": {
+   "refs": [
+    "c_oksijen_kaynagi"
+   ],
+   "note": ""
+  },
+  "c_isigin_yapisi": {
+   "refs": [
+    "c_foton_dalga"
+   ],
+   "note": ""
+  },
+  "c_dalga_boyu": {
+   "refs": [
+    "c_foton_dalga"
+   ],
+   "note": ""
+  },
+  "c_elektromanyetik_spektrum": {
+   "refs": [
+    "c_spektrum_gorunur"
+   ],
+   "note": ""
+  },
+  "c_gorunur_isik": {
+   "refs": [
+    "c_spektrum_gorunur"
+   ],
+   "note": ""
+  },
+  "c_atmosferin_isiga_etkisi": {
+   "refs": [
+    "c_spektrum_gorunur"
+   ],
+   "note": ""
+  },
+  "c_isigin_cisimlerle_etkilesimi": {
+   "refs": [
+    "c_isik_madde"
+   ],
+   "note": ""
+  },
+  "c_pigment_tanimi": {
+   "refs": [
+    "c_pigment_sogurma"
+   ],
+   "note": ""
+  },
+  "c_farkli_dalga_boylarinda_sogurma": {
+   "refs": [
+    "c_pigment_sogurma"
+   ],
+   "note": ""
+  },
+  "c_klorofil_ozellikleri": {
+   "refs": [
+    "c_klorofil",
+    "c_yesil_gorunme"
+   ],
+   "note": "yeşili yansıttığını da içeriyor"
+  },
+  "c_klorofilin_gorevi": {
+   "refs": [
+    "c_klorofil"
+   ],
+   "note": ""
+  },
+  "c_karotenoitler": {
+   "refs": [
+    "c_karotenoit"
+   ],
+   "note": ""
+  },
+  "c_engelmann_deneyi": {
+   "refs": [
+    "c_engelmann"
+   ],
+   "note": ""
+  }
+ }
+}

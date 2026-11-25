@@ -1,0 +1,527 @@
+{
+  "topic": "Newton'ın hareket yasaları",
+  "language": "tr",
+  "concepts": [
+    {
+      "id": "c_eylemsizlik_yasasi",
+      "name": "Eylemsizlik yasası (1. yasa)",
+      "definition": "Cisme etki eden net kuvvet sıfırsa cisim durur ya da sabit hızla hareketine devam eder; cismin hareket durumunu koruma eğilimine eylemsizlik denir.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        }
+      ]
+    },
+    {
+      "id": "c_net_kuvvet",
+      "name": "Net kuvvet",
+      "definition": "Cisme etki eden bütün kuvvetlerin vektörel toplamıdır (bileşke); farklı doğrultudaki kuvvetler bileşenlerine ayrılarak toplanır.",
+      "parent_id": "c_eylemsizlik_yasasi",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        },
+        {
+          "chunk_id": "ch_004"
+        }
+      ]
+    },
+    {
+      "id": "c_net_kuvvet_sifir",
+      "name": "Net kuvvetin sıfır olması",
+      "definition": "Net kuvvet sıfırsa duran cisim durmaya, hareketli cisim sabit hızla gitmeye devam eder; sabit hızlı hareket için kuvvet gerekmez.",
+      "parent_id": "c_eylemsizlik_yasasi",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        }
+      ]
+    },
+    {
+      "id": "c_eylemsizlik",
+      "name": "Eylemsizlik ve günlük hayattaki sonuçları",
+      "definition": "Cismin hareket durumunu koruma eğilimidir; motorları önceden kapatılan yük gemisi ve çarpışmada ileri savrulan yolcu (emniyet kemeri) bu yüzdendir.",
+      "parent_id": "c_eylemsizlik_yasasi",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        },
+        {
+          "chunk_id": "ch_019"
+        }
+      ]
+    },
+    {
+      "id": "c_temel_yasa",
+      "name": "Temel yasa (2. yasa)",
+      "definition": "Net kuvvet etkisindeki cisim ivmeli hareket eder; ivme net kuvvetle doğru, kütleyle ters orantılıdır (F_net = m·a).",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        },
+        {
+          "chunk_id": "ch_003"
+        }
+      ]
+    },
+    {
+      "id": "c_fma",
+      "name": "F_net = m·a bağıntısı ve birimler",
+      "definition": "İvme net kuvvetle doğru, kütleyle ters orantılıdır; kuvvet ve ivme aynı yöndedir. SI'da kuvvetin birimi newton'dır (N = kg·m/s²).",
+      "parent_id": "c_temel_yasa",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        },
+        {
+          "chunk_id": "ch_003"
+        },
+        {
+          "chunk_id": "ch_004"
+        }
+      ]
+    },
+    {
+      "id": "c_kuvvet_ivme_grafigi",
+      "name": "Net kuvvet–ivme grafiği",
+      "definition": "Net kuvvet–ivme grafiğinin eğimi cismin kütlesini verir; ivme–kuvvet grafiğinde eğim kütlenin tersidir.",
+      "parent_id": "c_temel_yasa",
+      "source_refs": [
+        {
+          "chunk_id": "ch_003"
+        },
+        {
+          "chunk_id": "ch_005"
+        },
+        {
+          "chunk_id": "ch_006"
+        }
+      ]
+    },
+    {
+      "id": "c_ivme_hiz_yonu",
+      "name": "İvme ile hızın yönü",
+      "definition": "Temel yasa ivmenin yönünü verir, hızın yönünü vermez; ivme hızla aynı yöndeyse cisim hızlanır, zıt yöndeyse yavaşlar.",
+      "parent_id": "c_temel_yasa",
+      "source_refs": [
+        {
+          "chunk_id": "ch_009"
+        }
+      ]
+    },
+    {
+      "id": "c_etki_tepki_yasasi",
+      "name": "Etki-tepki yasası (3. yasa)",
+      "definition": "Bir cisim diğerine kuvvet uygularsa diğeri de ona eşit büyüklükte ve zıt yönde bir kuvvet uygular.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_004"
+        },
+        {
+          "chunk_id": "ch_005"
+        }
+      ]
+    },
+    {
+      "id": "c_etki_tepki_esit_zit",
+      "name": "Etki ve tepkinin eşit büyüklükte ve zıt yönde olması",
+      "definition": "F_etki = –F_tepki; sandığı iten el, yere çarpıp seken top, havası boşalan balon ve dronun pervaneleri bu kuvvet çiftlerine örnektir.",
+      "parent_id": "c_etki_tepki_yasasi",
+      "source_refs": [
+        {
+          "chunk_id": "ch_004"
+        },
+        {
+          "chunk_id": "ch_005"
+        },
+        {
+          "chunk_id": "ch_018"
+        },
+        {
+          "chunk_id": "ch_019"
+        }
+      ]
+    },
+    {
+      "id": "c_etki_tepki_farkli_cisim",
+      "name": "Etki ve tepkinin farklı cisimlere etki etmesi",
+      "definition": "Etki ve tepki kuvvetleri farklı cisimler üzerindedir; bu yüzden birbirini dengelemez ve bileşkeleri alınmaz.",
+      "parent_id": "c_etki_tepki_yasasi",
+      "source_refs": [
+        {
+          "chunk_id": "ch_004"
+        },
+        {
+          "chunk_id": "ch_005"
+        }
+      ]
+    },
+    {
+      "id": "c_serbest_cisim_sistemler",
+      "name": "Serbest cisim diyagramı ve sistemlere temel yasa",
+      "definition": "Cisme etki eden bütün kuvvetler diyagramla gösterilir; temel yasa hem sisteme hem tek tek cisimlere uygulanarak ivme ve iç kuvvetler bulunur.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_006"
+        },
+        {
+          "chunk_id": "ch_007"
+        },
+        {
+          "chunk_id": "ch_008"
+        },
+        {
+          "chunk_id": "ch_009"
+        },
+        {
+          "chunk_id": "ch_010"
+        },
+        {
+          "chunk_id": "ch_011"
+        }
+      ]
+    },
+    {
+      "id": "c_serbest_cisim",
+      "name": "Serbest cisim diyagramı",
+      "definition": "Bir cisme ya da sisteme etki eden bütün kuvvetlerin uygulama noktası, yönü ve büyüklüğüyle gösterilmesidir.",
+      "parent_id": "c_serbest_cisim_sistemler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_006"
+        },
+        {
+          "chunk_id": "ch_007"
+        }
+      ]
+    },
+    {
+      "id": "c_sistem_tek_cisim",
+      "name": "Sistem ve tek cisim için temel yasa",
+      "definition": "Sistemin ivmesi F_net = m_toplam·a ile bulunur; aynı ivmeyle hareket eden her cisme ayrıca temel yasa uygulanarak iç kuvvetler bulunur.",
+      "parent_id": "c_serbest_cisim_sistemler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_006"
+        },
+        {
+          "chunk_id": "ch_007"
+        },
+        {
+          "chunk_id": "ch_010"
+        }
+      ]
+    },
+    {
+      "id": "c_temas_ip",
+      "name": "Yan yana ve iple bağlı cisimler",
+      "definition": "Birbirini iten cisimler arasındaki temas (tepki) kuvveti ve iple bağlı cisimlerdeki ip gerilmesi, cisimlere ayrı ayrı uygulanan temel yasayla bulunur.",
+      "parent_id": "c_serbest_cisim_sistemler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_007"
+        },
+        {
+          "chunk_id": "ch_010"
+        }
+      ]
+    },
+    {
+      "id": "c_makara",
+      "name": "Makaralı sistemler",
+      "definition": "Makaradan geçen iple bağlı cisimlerde sistemi ağırlık (ya da ağırlık farkı) hareket ettirir; ip gerilmesi her cisme ayrı uygulanan temel yasayla bulunur.",
+      "parent_id": "c_serbest_cisim_sistemler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_008"
+        },
+        {
+          "chunk_id": "ch_010"
+        },
+        {
+          "chunk_id": "ch_011"
+        }
+      ]
+    },
+    {
+      "id": "c_egik_duzlem",
+      "name": "Eğik düzlemde hareket",
+      "definition": "Sürtünmesiz eğik düzlemde cismi eğim boyunca hareket ettiren kuvvet ağırlığın bileşeni G·sinα'dır.",
+      "parent_id": "c_serbest_cisim_sistemler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_008"
+        },
+        {
+          "chunk_id": "ch_009"
+        }
+      ]
+    },
+    {
+      "id": "c_surtunme",
+      "name": "Sürtünme kuvveti",
+      "definition": "Temas eden yüzeyler arasında hareketin ya da hareket eğiliminin tersi yönünde oluşan, F_s = k·N ile hesaplanan kuvvettir.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_011"
+        },
+        {
+          "chunk_id": "ch_012"
+        },
+        {
+          "chunk_id": "ch_013"
+        },
+        {
+          "chunk_id": "ch_014"
+        },
+        {
+          "chunk_id": "ch_015"
+        }
+      ]
+    },
+    {
+      "id": "c_surtunme_buyukluk",
+      "name": "Sürtünmenin yönü ve büyüklüğü",
+      "definition": "Sürtünme hareket yönünün tersinedir; büyüklüğü sürtünme katsayısına ve zeminin tepki kuvvetine bağlıdır (F_s = k·N).",
+      "parent_id": "c_surtunme",
+      "source_refs": [
+        {
+          "chunk_id": "ch_011"
+        }
+      ]
+    },
+    {
+      "id": "c_statik",
+      "name": "Statik sürtünme ve harekete geçme",
+      "definition": "Durgun cisimde sürtünme uygulanan kuvvete eşit ve zıttır; en büyük değeri F_smax = k_s·N'dir ve bundan küçük kuvvetler cismi harekete geçiremez.",
+      "parent_id": "c_surtunme",
+      "source_refs": [
+        {
+          "chunk_id": "ch_012"
+        },
+        {
+          "chunk_id": "ch_013"
+        },
+        {
+          "chunk_id": "ch_014"
+        }
+      ]
+    },
+    {
+      "id": "c_kinetik",
+      "name": "Kinetik sürtünme",
+      "definition": "Hareket hâlindeki cisme hareketin tersi yönde etki eden, büyüklüğü sabit (F_s = k_k·N) sürtünme kuvvetidir.",
+      "parent_id": "c_surtunme",
+      "source_refs": [
+        {
+          "chunk_id": "ch_012"
+        },
+        {
+          "chunk_id": "ch_014"
+        }
+      ]
+    },
+    {
+      "id": "c_duvar",
+      "name": "Duvara bastırılan cisim",
+      "definition": "Duvara yatay F ile bastırılan cisimde tepki kuvveti F'ye eşittir ve sürtünme ağırlığa karşı koyar: sabit hızda G = f_s, ivmeli harekette G – f_s = m·a.",
+      "parent_id": "c_surtunme",
+      "source_refs": [
+        {
+          "chunk_id": "ch_012"
+        },
+        {
+          "chunk_id": "ch_013"
+        }
+      ]
+    },
+    {
+      "id": "c_ust_uste",
+      "name": "Üst üste cisimlerin birlikte hareketi",
+      "definition": "Üstteki cismi alttakiyle birlikte hareket ettiren kuvvet aradaki sürtünmedir; birlikte hareketin en büyük ivmesi a = k·g'dir.",
+      "parent_id": "c_surtunme",
+      "source_refs": [
+        {
+          "chunk_id": "ch_014"
+        },
+        {
+          "chunk_id": "ch_015"
+        }
+      ]
+    },
+    {
+      "id": "c_ivmeli_ortamlar",
+      "name": "İvmeli ortamlardaki cisimler",
+      "definition": "İvmeli hareket eden araç ya da asansör içindeki cisimlerde ip gerilmesi ve ölçülen ağırlık, ortamın ivmesine göre değişir.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_015"
+        },
+        {
+          "chunk_id": "ch_016"
+        },
+        {
+          "chunk_id": "ch_017"
+        },
+        {
+          "chunk_id": "ch_018"
+        }
+      ]
+    },
+    {
+      "id": "c_ivmeli_arac",
+      "name": "İvmeli araçta asılı cisim",
+      "definition": "Tavana asılı cismin ipi düşeyle θ açısı yapıyorsa araç ivmelidir (a = g·tanθ); ivmenin yönünden aracın hızlandığı ya da yavaşladığı çıkarılır.",
+      "parent_id": "c_ivmeli_ortamlar",
+      "source_refs": [
+        {
+          "chunk_id": "ch_015"
+        },
+        {
+          "chunk_id": "ch_016"
+        },
+        {
+          "chunk_id": "ch_017"
+        }
+      ]
+    },
+    {
+      "id": "c_asansor",
+      "name": "Asansörde görünür ağırlık",
+      "definition": "İvme yukarı yönlüyse (yukarı hızlanma, aşağı yavaşlama) T = mg + ma, aşağı yönlüyse T = mg – ma olur; baskül ya da ip gerçek ağırlıktan farklı ölçer.",
+      "parent_id": "c_ivmeli_ortamlar",
+      "source_refs": [
+        {
+          "chunk_id": "ch_017"
+        },
+        {
+          "chunk_id": "ch_018"
+        }
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "prerequisite_id": "c_net_kuvvet",
+      "concept_id": "c_net_kuvvet_sifir"
+    },
+    {
+      "prerequisite_id": "c_net_kuvvet_sifir",
+      "concept_id": "c_eylemsizlik"
+    },
+    {
+      "prerequisite_id": "c_net_kuvvet",
+      "concept_id": "c_fma"
+    },
+    {
+      "prerequisite_id": "c_fma",
+      "concept_id": "c_kuvvet_ivme_grafigi"
+    },
+    {
+      "prerequisite_id": "c_fma",
+      "concept_id": "c_ivme_hiz_yonu"
+    },
+    {
+      "prerequisite_id": "c_etki_tepki_esit_zit",
+      "concept_id": "c_etki_tepki_farkli_cisim"
+    },
+    {
+      "prerequisite_id": "c_net_kuvvet",
+      "concept_id": "c_serbest_cisim"
+    },
+    {
+      "prerequisite_id": "c_fma",
+      "concept_id": "c_sistem_tek_cisim"
+    },
+    {
+      "prerequisite_id": "c_serbest_cisim",
+      "concept_id": "c_sistem_tek_cisim"
+    },
+    {
+      "prerequisite_id": "c_sistem_tek_cisim",
+      "concept_id": "c_temas_ip"
+    },
+    {
+      "prerequisite_id": "c_etki_tepki_farkli_cisim",
+      "concept_id": "c_temas_ip"
+    },
+    {
+      "prerequisite_id": "c_sistem_tek_cisim",
+      "concept_id": "c_makara"
+    },
+    {
+      "prerequisite_id": "c_sistem_tek_cisim",
+      "concept_id": "c_egik_duzlem"
+    },
+    {
+      "prerequisite_id": "c_serbest_cisim",
+      "concept_id": "c_surtunme_buyukluk"
+    },
+    {
+      "prerequisite_id": "c_surtunme_buyukluk",
+      "concept_id": "c_statik"
+    },
+    {
+      "prerequisite_id": "c_surtunme_buyukluk",
+      "concept_id": "c_kinetik"
+    },
+    {
+      "prerequisite_id": "c_statik",
+      "concept_id": "c_duvar"
+    },
+    {
+      "prerequisite_id": "c_surtunme_buyukluk",
+      "concept_id": "c_duvar"
+    },
+    {
+      "prerequisite_id": "c_statik",
+      "concept_id": "c_ust_uste"
+    },
+    {
+      "prerequisite_id": "c_sistem_tek_cisim",
+      "concept_id": "c_ust_uste"
+    },
+    {
+      "prerequisite_id": "c_fma",
+      "concept_id": "c_ivmeli_arac"
+    },
+    {
+      "prerequisite_id": "c_ivme_hiz_yonu",
+      "concept_id": "c_ivmeli_arac"
+    },
+    {
+      "prerequisite_id": "c_serbest_cisim",
+      "concept_id": "c_asansor"
+    },
+    {
+      "prerequisite_id": "c_ivme_hiz_yonu",
+      "concept_id": "c_asansor"
+    }
+  ],
+  "links": [
+    {
+      "source_id": "c_net_kuvvet_sifir",
+      "target_id": "c_fma",
+      "kind": "special_case_of",
+      "description": "Net kuvvetin sıfır olması, temel yasada ivmenin sıfır olduğu özel durumdur."
+    },
+    {
+      "source_id": "c_etki_tepki_farkli_cisim",
+      "target_id": "c_net_kuvvet_sifir",
+      "kind": "confused_with",
+      "description": "Etki ve tepkinin birbirini dengeleyip net kuvveti sıfırladığı sanılır; oysa farklı cisimlere etki ederler."
+    },
+    {
+      "source_id": "c_statik",
+      "target_id": "c_kinetik",
+      "kind": "contrasts_with",
+      "description": "Statik sürtünme durgun cisimde uygulanan kuvvete göre değişir; kinetik sürtünme hareket eden cisimde sabittir."
+    },
+    {
+      "source_id": "c_ivmeli_arac",
+      "target_id": "c_asansor",
+      "kind": "related",
+      "description": "İkisinde de ortamın ivmesi ip gerilmesini değiştirir; biri yatay, diğeri düşey ivmeli harekettir."
+    }
+  ]
+}

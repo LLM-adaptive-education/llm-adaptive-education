@@ -3,26 +3,33 @@
   "kind": "pre",
   "language": "tr",
   "questions": [
-    { "id": "q_pre_01", "concept_ids": ["c_fotosentez"],
+    { "id": "q_pre_01", "concept_ids": ["c_girdiler"],
       "stem": "Fotosentezde bitki hangi enerjiyi kullanır?",
       "options": [
         { "text": "Işık enerjisi", "correct": true },
         { "text": "Topraktaki ısı enerjisi" },
         { "text": "Rüzgâr enerjisi" }
       ] },
-    { "id": "q_pre_02", "concept_ids": ["c_klorofil"],
+    { "id": "q_pre_02", "concept_ids": ["c_yesil_gorunme"],
       "stem": "Yapraklar neden yeşil görünür?",
       "options": [
         { "text": "Klorofil yeşil ışığı yansıttığı için", "correct": true },
         { "text": "Klorofil yeşil ışığı soğurduğu için" },
         { "text": "Yapraklarda yeşil renkli su bulunduğu için" }
       ] },
-    { "id": "q_pre_03", "concept_ids": ["c_denklem"],
+    { "id": "q_pre_03", "concept_ids": ["c_urunler"],
       "stem": "Fotosentezin ürünleri hangileridir?",
       "options": [
         { "text": "Glikoz ve oksijen", "correct": true },
         { "text": "Karbondioksit ve su" },
         { "text": "Glikoz ve karbondioksit" }
+      ] },
+    { "id": "q_pre_04", "concept_ids": ["c_katsayilar"],
+      "stem": "6CO2 + 6H2O + ışık enerjisi → C6H12O6 + 6O2 tepkimesinde bir glikoz üretilirken kaç oksijen molekülü açığa çıkar?",
+      "options": [
+        { "text": "Altı", "correct": true },
+        { "text": "Bir" },
+        { "text": "On iki" }
       ] }
   ]
 }

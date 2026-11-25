@@ -36,7 +36,14 @@ def ctx(example):
         assessment_id="as_pre",
         learner_id="lr_demo",
         answers=[Answer(question_id="q_pre_02", option_index=1, response_ms=1000)],
-        concept_scores={"c_fotosentez": 1.0, "c_klorofil": 0.0, "c_denklem": 0.5},
+        concept_scores={  # fotosentez biliniyor, klorofil bilinmiyor, denklem yarım
+            "c_girdiler": 1.0,
+            "c_urunler": 1.0,
+            "c_isik_sogurma": 0.0,
+            "c_yesil_gorunme": 0.0,
+            "c_denklem_taraflar": 0.5,
+            "c_katsayilar": 0.5,
+        },
     )
     plan = plan_lesson(
         lesson_id="ls_t", cmap=cmap, pre_test=pre_test, result=result, profile=profile
@@ -69,7 +76,8 @@ def test_prompt_parts_contain_storyboard(ctx):
     seg = format_segment(planned, board.segment(planned.segment_id))
     missed = "Soru: Yapraklar neden yeşil görünür? | Seçtiği: Klorofil yeşil ışığı soğurduğu için"
     assert "Derinlik: detailed" in seg and missed in seg
-    assert "Kavram: Klorofil" in seg and "Klorofil: " in brief
+    assert "Ana kavram: Klorofil" in seg and "Klorofil: " in brief
+    assert "Yaprakların yeşil görünmesi [detailed]" in seg  # alt kavramlar
     assert "- Slayt 2 · tür: worked_example" in seg and "Görsel fikri:" in seg
 
 

@@ -39,10 +39,14 @@ class TopicSummary(Strict):
     id: str
     ready: bool
     topic: str | None = None
-    concepts: list[str] = Field(default_factory=list)
+    concepts: list[str] = Field(
+        default_factory=list, description="Ana kavramların adları, ders sırasıyla."
+    )
 
 
 class ConceptResult(Strict):
+    """Bir ana kavramın ön ve son test puanı (P44; ölçülmediyse None)."""
+
     concept_id: str
     name: str
     pre: float | None

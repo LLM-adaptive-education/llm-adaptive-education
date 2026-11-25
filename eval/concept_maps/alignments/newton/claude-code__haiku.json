@@ -1,0 +1,101 @@
+{
+ "topic": "newton",
+ "model": "claude-code__haiku",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_net_kuvvet_sifir": {
+   "refs": [
+    "c_net_kuvvet_sifir"
+   ],
+   "note": ""
+  },
+  "c_eylemsizlik_etkisi": {
+   "refs": [
+    "c_eylemsizlik"
+   ],
+   "note": ""
+  },
+  "c_kuvvet_ivme_orantisi": {
+   "refs": [
+    "c_fma"
+   ],
+   "note": ""
+  },
+  "c_kutle_ivme_iliskisi": {
+   "refs": [
+    "c_fma"
+   ],
+   "note": ""
+  },
+  "c_birimler_ve_vektor": {
+   "refs": [
+    "c_fma"
+   ],
+   "note": ""
+  },
+  "c_etki_tepki_cifti": {
+   "refs": [
+    "c_etki_tepki_esit_zit",
+    "c_etki_tepki_farkli_cisim"
+   ],
+   "note": "tanımı farklı cisimleri de içeriyor"
+  },
+  "c_etki_tepki_bilesimi": {
+   "refs": [
+    "c_etki_tepki_farkli_cisim"
+   ],
+   "note": ""
+  },
+  "c_serbest_cisim_diyagrami_cizimi": {
+   "refs": [
+    "c_serbest_cisim"
+   ],
+   "note": ""
+  },
+  "c_sistem_ve_cisim_denklemi": {
+   "refs": [
+    "c_sistem_tek_cisim"
+   ],
+   "note": ""
+  },
+  "c_makara_ve_egik_duzlem": {
+   "refs": [
+    "c_temas_ip",
+    "c_makara",
+    "c_egik_duzlem"
+   ],
+   "note": "iple bağlı, makaralı ve eğik düzlem tek alt kavramda"
+  },
+  "c_statik_ve_kinetik_surtunme": {
+   "refs": [
+    "c_statik",
+    "c_kinetik"
+   ],
+   "note": ""
+  },
+  "c_duvara_bastirilan_cisim": {
+   "refs": [
+    "c_duvar"
+   ],
+   "note": ""
+  },
+  "c_ust_uste_cisimler": {
+   "refs": [
+    "c_ust_uste"
+   ],
+   "note": ""
+  },
+  "c_arac_icindeki_asili_cisim": {
+   "refs": [
+    "c_ivmeli_arac"
+   ],
+   "note": ""
+  },
+  "c_asansorde_gorunen_agirlik": {
+   "refs": [
+    "c_asansor"
+   ],
+   "note": ""
+  }
+ }
+}

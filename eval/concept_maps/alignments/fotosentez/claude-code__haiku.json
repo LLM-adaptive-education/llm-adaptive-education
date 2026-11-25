@@ -1,0 +1,104 @@
+{
+ "topic": "fotosentez",
+ "model": "claude-code__haiku",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_fotosentez_tanimi": {
+   "refs": [
+    "c_fotosentez_tanim"
+   ],
+   "note": ""
+  },
+  "c_fotosentez_yapan_canlilar": {
+   "refs": [
+    "c_fotosentez_tanim"
+   ],
+   "note": ""
+  },
+  "c_ototrof_heterotrof": {
+   "refs": [
+    "c_ototrof_heterotrof"
+   ],
+   "note": ""
+  },
+  "c_enerji_akisi": {
+   "refs": [
+    "c_ekosistem"
+   ],
+   "note": ""
+  },
+  "c_genel_denklem": {
+   "refs": [
+    "c_genel_denklem"
+   ],
+   "note": ""
+  },
+  "c_karbon_ve_hidrojen_kaynaklari": {
+   "refs": [
+    "c_karbon_hidrojen"
+   ],
+   "note": ""
+  },
+  "c_oksijenin_kaynagi": {
+   "refs": [
+    "c_oksijen_kaynagi"
+   ],
+   "note": ""
+  },
+  "c_kloroplast_zarlari_ve_stroma": {
+   "refs": [
+    "c_zar_stroma"
+   ],
+   "note": ""
+  },
+  "c_tilakoit_ve_granum": {
+   "refs": [
+    "c_tilakoit_granum"
+   ],
+   "note": ""
+  },
+  "c_kloroplastin_dna_ve_protein": {
+   "refs": [
+    "c_kloroplast_ozellik"
+   ],
+   "note": ""
+  },
+  "c_gorunur_isik": {
+   "refs": [
+    "c_foton_dalga",
+    "c_spektrum_gorunur"
+   ],
+   "note": "fotonu ve görünür ışığı birlikte anlatıyor"
+  },
+  "c_isigin_etkilesimi": {
+   "refs": [
+    "c_isik_madde"
+   ],
+   "note": ""
+  },
+  "c_klorofil": {
+   "refs": [
+    "c_klorofil"
+   ],
+   "note": ""
+  },
+  "c_karotenoitler": {
+   "refs": [
+    "c_karotenoit"
+   ],
+   "note": ""
+  },
+  "c_deneyin_duzenegi": {
+   "refs": [
+    "c_engelmann"
+   ],
+   "note": "referansta tek alt kavram"
+  },
+  "c_deneyin_sonucu": {
+   "refs": [
+    "c_engelmann"
+   ],
+   "note": "referansta tek alt kavram"
+  }
+ }
+}
