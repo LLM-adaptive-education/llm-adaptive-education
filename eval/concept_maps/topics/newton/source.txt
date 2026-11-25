@@ -1,0 +1,345 @@
+ÜNİTE 1 – BÖLÜM 3: KUVVET VE HAREKET
+Newton'ın Hareket Yasaları
+
+(Not: Vektörel büyüklükler düz metinde ok işareti olmadan yazılmıştır. Alt indisler "_" ile gösterilmiştir; örn. F_net, m_K. Şekiller [Şekil: ...] biçiminde kısaca tarif edilmiştir.)
+
+======================================================================
+[Sayfa 21]
+======================================================================
+
+NEWTON'IN HAREKET YASALARI
+
+--- Tarihsel Süreç ---
+
+• Johannes Kepler ve Galileo Galilei'nin uzaydaki cisimlerin hareketleri hakkında yaptıkları detaylı sözel ve bilimsel açıklamalardan etkilenen Newton, evrendeki bütün maddelerin hareketleri için geçerli üç Temel Hareket Yasası çıkarmıştır.
+
+• Newton'ın Eylemsizlik Yasası, Galileo'nun 1600'lü yıllarda yaptığı eğik düzlem deneyleri sırasında sürtünmesiz bir ortamda bırakılan bir topun sonsuza kadar hareketini sürdüreceği çıkarımından etkilenmiştir.
+
+• Newton'ın ikinci yasası (F = m·a) sayesinde, öncesinde deneme yanılma ile ayarlanan gülle atışları, topun hareketi için gerekli hesaplamaları yapan mühendisleri ortaya çıkarmıştır.
+
+• Newton'ın Etki Tepki yasasından etkilenen mühendisler, Sanayi Devrimi sırasında buhar basıncının pistonu hareket ettirmesini kullanarak buhar makinelerini geliştirmiştir.
+
+
+1. YASA: EYLEMSİZLİK YASASI
+
+• Cisme etki eden net kuvvet sıfır ise cisim ya durur ya da sabit hızla hareketine devam eder.
+
+    F_net = 0
+
+• Net kuvvetin sıfır olması nedeniyle cismin hareket özelliği değişmez. Buna eylemsizlik denir.
+    – Bir yük gemisinin limana yanaşmadan çok önce motorlarının kapatılmasının sebebi, eylemsizlik nedeniyle hareketine devam edecek olmasıdır.
+
+
+2. YASA: TEMEL YASA
+
+• Net bir kuvvetin etkisindeki cisimler ivmeli hareket yapar. Şekildeki gibi yatay ve sürtünmesiz düzlemde bulunan bir cisme farklı büyüklükte net kuvvetler uygulandığında cismin uygulanan kuvvetle doğru orantılı ivme kazandığı gözlenir.
+
+  [Şekil: Yatay sürtünmesiz zeminde aynı cisme F uygulanınca ivme a, 2F uygulanınca 2a, 3F uygulanınca 3a oluyor.]
+
+• Cisme uygulanan net kuvvetin cismin kazandığı ivmeye oranı sabittir ve bu sabit değer, cismin kütlesine eşittir.
+
+    F/a = 2F/2a = 3F/3a = sabit = m
+
+• Cismin ivmesi; net kuvvetle doğru, kütle ile ters orantılıdır. Buna "Temel Yasa" denir.
+
+    F_net / a = m   ⇒   F_net = m·a
+
+    – SI'da kütle birimi kg, ivme birimi m/s², kuvvet birimi newton'dır (N).
+    – F ve a, yönleri aynı olan vektörel büyüklüklerdir.
+
+• Bir cismin net kuvvet - ivme grafiğinin eğimi, cismin kütlesini verir.
+
+  [Grafik: Dikey eksen "Net kuvvet", yatay eksen "İvme". Orijinden geçen doğru; F değerine karşılık a ivmesi, doğrunun yatayla yaptığı açı α.]
+
+    tanα = F / a = m
+
+
+======================================================================
+[Sayfa 22]
+======================================================================
+
+ÖRNEK
+Sürtünmesiz yatay düzlemdeki 5 kg kütleli cisme 25 N'lik ve 50 N'lik kuvvetler şekildeki gibi uygulanıyor.
+
+  [Şekil: 5 kg'lık cisme soldan +x yönünde F1 = 25 N yatay kuvvet; sağ taraftan, yatayla 37° açı yapacak şekilde aşağı-sola doğru F2 = 50 N kuvvet uygulanıyor. Yön: -x ← → +x]
+
+Buna göre, cismin hareket yönü ve ivmesi nedir?
+(sin37° = 0,6, cos37° = 0,8)
+
+A) –x yönünde, 1 m/s²
+B) –x yönünde, 3 m/s²
+C) +x yönünde, 1 m/s²
+D) +x yönünde, 3 m/s²
+E) –x yönünde, 5 m/s²
+
+
+3. YASA: ETKİ - TEPKİ YASASI
+
+• Cisimlerden biri diğerine etki uyguluyorsa diğer cisim de etkiye karşı tepki uygular. Etki ve tepki kuvvetleri zıt yönlü, eşit büyüklükte ve farklı cisimler üzerindedir.
+
+  [Şekil: Bir kişi sandığı itiyor; kişinin sandığa uyguladığı kuvvet F_etki, sandığın kişiye uyguladığı kuvvet F_tepki.]
+
+    F_etki = –F_tepki
+
+• Her etkiye karşı eşit ve zıt yönlü bir tepki vardır.
+    – Bir sandığı ittirdiğimizde, sandığa etki kuvveti uygulamış oluruz. Sandık da elimize, bizim uyguladığımız etkiye eşit büyüklükte fakat zıt yönlü bir tepki kuvveti uygular.
+    – Bir top yere çarptığında yer topa, topun yere uyguladığı etkiye eşit büyüklükte fakat zıt yönlü bir tepki uygular. Bu sebeple top geri seker.
+
+
+ÖSYM BENZERİ
+Bir tenis sporcusu elindeki raketle topa vurmuştur.
+
+Bu olayda,
+I.   Raketin topa uyguladığı kuvvet etki kuvveti, topun rakete uyguladığı kuvvet tepki kuvvetidir.
+II.  Raketin topa uyguladığı kuvvet, topun rakete uyguladığı kuvvete eşittir.
+III. Raketin topa uyguladığı kuvvet ile topun rakete uyguladığı kuvvetin bileşkesi sıfırdır.
+
+yargılarından hangileri doğrudur?
+
+A) Yalnız I     B) Yalnız II     C) I ve II     D) I ve III     E) II ve III
+
+
+ÖRNEK
+X, Y ve Z cisimlerine uygulanan net kuvvet ile cisimlerin kazandıkları ivmeler arasındaki ivme - kuvvet grafiği şekildeki gibidir.
+
+  [Grafik: Dikey eksen "İvme" (0–4), yatay eksen "Kuvvet" (0–4). Orijinden geçen üç doğru:
+   X: kuvvet 2 iken ivme 4,
+   Y: kuvvet 4 iken ivme 4,
+   Z: kuvvet 4 iken ivme 3.]
+
+X, Y ve Z'nin kütleleri sırasıyla m_X, m_Y ve m_Z olduğuna göre, bunlar arasındaki ilişki aşağıdakilerin hangisinde doğru olarak verilmiştir?
+
+A) m_Y < m_Z < m_X
+B) m_X < m_Z < m_Y
+C) m_X < m_Y < m_Z
+D) m_Z < m_Y < m_X
+E) m_Z < m_X < m_Y
+
+
+======================================================================
+[Sayfa 23]
+======================================================================
+
+SERBEST CİSİM DİYAGRAMI VE TEMEL YASANIN UYGULANMASI
+
+• Bir ya da daha fazla cisimden oluşan sistemlerde her bir cisme etki eden tüm kuvvetlerin uygulama noktaları, yönleri ve büyüklüklerinin gösterilmesine serbest cisim diyagramı denir.
+
+• Serbest cisim diyagramından yararlanarak cisim ya da sisteme etki eden net kuvvet, F_net = m_toplam·a uygulanarak ivme bulunur.
+
+• Temel Yasa, sistem için uygulanabildiği gibi sistem içindeki cisimlere de uygulanabilir. Bazı sürtünmesi önemsiz sistemlerin serbest cisim diyagramları aşağıdaki gibidir.
+
+  – Birbirini iten yan yana konulmuş cisimler:
+    [Şekil: Yatay zeminde yan yana K ve L; K'ye soldan F uygulanıyor. K'ye etkiyen: N_K (yukarı), G_K (aşağı), F, N_LK (L'nin K'ye tepkisi, sola). L'ye etkiyen: N_L, G_L, N_KL (sağa). İvme a sağa.]
+      F_net(sistem) = F = (m_K + m_L)·a
+      F_net(K cismi) = F – N_LK = m_K·a
+      F_net(L cismi) = N_KL = m_L·a
+
+  – Birbirini çeken iple bağlanmış cisimler:
+    [Şekil: K ve L iple bağlı; L'ye sağa F uygulanıyor. İpteki gerilme K'yi sağa (T_LK), L'yi sola (T_KL) çekiyor. İvme a sağa.]
+      F_net(sistem) = F = (m_K + m_L)·a
+      F_net(K cismi) = T_LK = m_K·a
+      F_net(L cismi) = F – T_KL = m_L·a
+
+  – Birbirine iple bağlı yatay ve düşeydeki cisimler:
+    [Şekil: K yatay masada, ip makaradan geçerek düşeyde asılı L'ye bağlı. K'de: N_K, G_K, T_K (sağa). L'de: T_L (yukarı), G_L (aşağı).]
+      F_net(sistem) = G_L = (m_K + m_L)·a
+      F_net(K cismi) = T_K = m_K·a
+      F_net(L cismi) = G_L – T_L = m_L·a
+
+  – Makaranın etrafından geçen iple birbirine bağlı cisimler:
+    [Şekil: Tavana sabit makara; bir uçta K, diğer uçta L asılı. K yukarı, L aşağı ivmeleniyor. K'de: T_K (yukarı), G_K (aşağı). L'de: T_L (yukarı), G_L (aşağı).]
+      F_net(sistem) = G_L – G_K = (m_K + m_L)·a
+      F_net(K cismi) = T_K – G_K = m_K·a
+      F_net(L cismi) = G_L – T_L = m_L·a
+
+  – Eğik düzlemden aşağıya doğru hızlanan ya da yukarıya doğru yavaşlayan cisim:
+    [Şekil: Eğim açısı α olan sürtünmesiz eğik düzlemde cisim; N dik, G düşey aşağı, ivme a eğim boyunca aşağı.]
+      F_net = G·sinα = m·a
+
+  – Eğik düzlem üzerinde iple birbirine bağlı cisimler:
+    [Şekil: K eğik düzlem üzerinde, ip tepedeki makaradan geçerek düşeyde asılı L'ye bağlı. K yukarı doğru ivmeleniyor. K'de: N_K, T_K, G_K. L'de: T_L, G_L.]
+      F_net(sistem) = G_L – G_K·sinα = (m_K + m_L)·a
+      F_net(K cismi) = T_K – G_K·sinα = m_K·a
+      F_net(L cismi) = G_L – T_L = m_L·a
+
+--- NOT ---
+Newton'ın 2. yasası kullanılarak cisimlere etki eden ivmenin değeri ve yönü bulunur. Cismin hızının yönü ya da değeri bulunmaz.
+• Eğer ivme ile cismin hızı aynı yönde çıkarsa buradan cismin hızlanan hareket yaptığı sonucuna ulaşılır.
+• Eğer ivme ile cismin hızı zıt yönde çıkarsa buradan cismin yavaşlayan hareket yaptığı sonucuna ulaşılır.
+
+
+======================================================================
+[Sayfa 24]
+======================================================================
+
+ÖRNEK
+Sürtünmesiz yatay düzlemdeki iple birbirine bağlı K ve L cisimlerinin kütleleri sırasıyla 5 kg ve 4 kg'dır. Bu cisimlere 45 N büyüklüğündeki yatay F kuvveti şekildeki gibi uygulanıyor.
+
+  [Şekil: Solda K, sağda L; aralarında ip. L'ye sağa doğru F = 45 N uygulanıyor.]
+
+Buna göre,
+I.   K'nin ivmesinin büyüklüğü 5 m/s²'dir.
+II.  L'ye etki eden net kuvvetin büyüklüğü 20 N'dir.
+III. İpteki gerilme kuvvetinin büyüklüğü 25 N'dir.
+
+yargılarından hangileri doğrudur?
+
+A) Yalnız I     B) Yalnız II     C) I ve II     D) II ve III     E) I, II ve III
+
+
+ÖSYM BENZERİ
+Özdeş K ve L sandıkları, yer çekimi ivmesinin 10 m/s² olarak kabul edildiği sürtünmesiz ortamda yatay düzleme paralel, esnemeyen iplerle şekillerdeki gibi sabit, özdeş ve ağırlıksız makaralar yardımıyla çekilmektedir. K sandığı, 50 N ağırlıklı tuğla kullanılarak; L sandığı ise 50 N'lik kuvvetin etkisinde hareket ettiriliyor.
+
+  [Şekil 1: K sandığı yatay masada; ip makaradan geçip ucunda 50 N ağırlıklı tuğla asılı.]
+  [Şekil 2: L sandığı yatay masada; ip makaradan geçip ucu 50 N'lik kuvvetle aşağı çekiliyor.]
+
+L'nin ivmesinin büyüklüğü 2,5 m/s² olduğuna göre, K'yi çeken ipteki gerilme kuvvetinin büyüklüğü kaç N'dir?
+
+A) 20     B) 30     C) 40     D) 45     E) 50
+
+
+SÜRTÜNME KUVVETİ
+
+• Yatay düzlemde şekildeki gibi hareket eden cisme etki eden sürtünme kuvveti, cismin hareketine ters yöndedir. Buna göre cismin serbest cisim diyagramı aşağıdaki gibi çizilir.
+
+  [Şekil: Cisim F kuvvetiyle sağa hareket ediyor; sürtünme kuvveti sola, ağırlık aşağı, tepki yukarı. Serbest cisim diyagramında: N (yukarı), G (aşağı), F (sağa), F_s (sola).]
+
+• Sürtünme kuvvetinin büyüklüğü, sürtünen yüzeylerin cinsine [sürtünme katsayısı (k)] ve zeminin oluşturduğu tepki kuvvetine (N) bağlıdır.
+
+    F_s = k·N
+
+  – Durgun cisimlere etki eden sürtünme kuvvetinin değeri cisme uygulanan kuvvete eşit şiddette fakat zıt yönlüdür. Durgun bir cisme etki eden sürtünme kuvvetinin maksimum değeri F_smax = k_s·N formülü ile bulunur. Burada k_s statik sürtünme katsayısıdır. F_smax'tan küçük kuvvetler cismi harekete geçiremez.
+
+  – Hareket halindeki cisimlere cismin hareketine zıt yönde bir sürtünme kuvveti etki eder. Bu sürtünme kuvvetinin değeri sabit olup F_s = k_k·N formülü ile bulunur. Burada k_k kinetik sürtünme katsayısıdır.
+
+• Düşey duvara F kuvvetiyle bastırılmış cisim, aşağı yönde hareket ederken bu cisme etki eden kuvvetler, cisim üzerinde (serbest cisim diyagramı gibi) şekildeki gibi gösterilebilir.
+
+  [Şekil: Cisim düşey duvara F ile bastırılıyor; duvarın tepkisi N, sürtünme f_s yukarı, ağırlık G aşağı; hareket yönü aşağı.]
+
+• Cismi düşey duvara sıkıştıran yatay F kuvvetine tepki olarak oluşan N kuvveti sürtünme kuvvetini ortaya çıkarır.
+  – Cisim sabit hızla aşağı hareket ediyor ise,
+        G = f_s olur.
+  – Cisim aşağı yönde ivmeli hareket ediyorsa,
+        G – f_s = m·a   ⇒   m·g – k·F = m·a olur.
+
+
+======================================================================
+[Sayfa 25]
+======================================================================
+
+ÖRNEK
+Şekil 1, Şekil 2 ve Şekil 3'teki düzeneklerde cisimlerin kütleleri, cisimlerle yüzeyler arasındaki kinetik (k_k) ya da statik (k_s) sürtünme katsayıları ve cisimlere etki eden yatay kuvvetlerin değerleri verilmiştir.
+
+  [Şekil 1: Yatay zeminde 3 kg'lık cisme 15 N yatay kuvvet; k_s = 0,6, k_k = 0,3]
+  [Şekil 2: Yatay zeminde 4 kg'lık cisme 20 N yatay kuvvet; k_s = 0,3, k_k = 0,2]
+  [Şekil 3: 1 kg'lık cisim düşey duvara 50 N yatay kuvvetle bastırılıyor; k_s = 0,5]
+
+Cisimlere etki eden sürtünme kuvvetlerinin büyüklükleri sırasıyla F1, F2 ve F3 olduğuna göre, bunlar arasındaki ilişki aşağıdakilerin hangisinde doğru olarak verilmiştir? (g = 10 m/s²)
+
+A) F1 < F2 < F3
+B) F2 < F3 < F1
+C) F2 < F1 < F3
+D) F3 < F1 < F2
+E) F3 < F2 < F1
+(Not: Orijinal PDF'te şıklar üst üste binmiş; D ve E şıkları okunabildiği kadarıyla yazılmıştır.)
+
+
+ÜST ÜSTE CİSİMLERİN BİRLİKTE HAREKETİ
+
+• Şekildeki gibi üst üste konulmuş K ve L cisimlerinin birlikte hareket etmesi, iki cisim arasındaki sürtünme kuvvetine bağlıdır. L cisminin K ile birlikte hareket etmesini sağlayan kuvvet sürtünme kuvvetidir ve L cismi için cisimlerin hareket yönündedir.
+
+  [Şekil: Yatay zeminde K, üzerinde L; K'ye sağa F uygulanıyor, ivme a sağa.]
+
+  – Sistemin birlikte hareket edebileceği maksimum ivme değerini cisimler arasındaki sürtünme kuvveti belirler. L cismine etki eden net kuvvet, sürtünme kuvvetidir.
+        F_net(L) = f_s = m_L·a
+        k·m_L·g = m_L·a
+        a = k·g
+
+  – Yatay düzlemde sürtünme yoksa K ve L'nin ortak hareketi sırasında sistemin ivmesi aşağıdaki gibi hesaplanır.
+        F_net = m·a
+        F = (m_K + m_L)·a
+
+
+ÖRNEK
+Ali, sürtünmesi önemsiz yatay masada kütlesi 2 kg olan K kitabı ile kütlesi 1 kg olan L kitabını üst üste koyarak şekildeki gibi dinamometre bağladığı bir iple çektiğinde, kitapların birlikte hareket edebilmesini sağlayan en büyük yatay kuvvetin büyüklüğünün 15 N olduğunu görüyor.
+
+  [Şekil: Masada altta K kitabı, üstte L kitabı; K kitabı dinamometreli iple Ali tarafından yatay çekiliyor.]
+
+Buna göre, K ve L kitapları arasındaki sürtünme katsayısı kaçtır? (g = 10 N/kg)
+
+A) 0,2     B) 0,3     C) 0,4     D) 0,5     E) 0,6
+
+
+İVMELİ HAREKET EDEN ARAÇ İÇİNDEKİ CİSİMLER
+
+• Şekildeki gibi bir kamyonun kasasının tavanına asılmış cisim düşey ile bir açı yapıyorsa bu durumun nedeni aracın ivmeli hareket etmesidir.
+
+  [Şekil: Kamyon kasasının tavanına iple asılı cisim, düşeyle θ açısı yapacak şekilde 2 yönüne (geriye) sapmış. Kuvvetler: T (ip gerilmesi), G (ağırlık). Kuvvet üçgeni: T, G ve F_net (1 yönünde). Yönler: 2 ← → 1]
+
+  – Aracın ivmesi cisme etki eden net kuvvetin yönü olan 1 yönüdür. Öyleyse araç, 1 yönünde hızlanan ya da 2 yönünde yavaşlayan hareket yapmaktadır.
+
+  – İp gerilmesi ile ağırlığın bileşkesi cisme etki eden net kuvvettir ve cismin araç ile birlikte ivmeli hareket etmesini sağlayan kuvvettir. Şekildeki kuvvet üçgeninden,
+
+        tanθ = F_net / G = (m·a) / (m·g) = a / g
+
+        a = g·tanθ
+
+
+======================================================================
+[Sayfa 26]
+======================================================================
+
+ÖRNEK
+Bir vagonun tavanına asılı tutacaklarının görünümü, vagonun yaptığı bir hareket sırasında şekildeki gibi olmaktadır.
+
+  [Şekil: Vagon tavanındaki tutacaklar düşeye göre 1 yönüne doğru eğilmiş (alt uçları 1 yönünde). Yönler: 2 ← → 1]
+
+Buna göre vagon;
+I.   1 yönünde yavaşlayan,
+II.  2 yönünde sabit hızlı,
+III. 2 yönünde hızlanan
+
+hareketlerinden hangilerini yapıyor olabilir?
+
+A) Yalnız I     B) Yalnız II     C) I ve II     D) I ve III     E) I, II ve III
+
+
+ASANSÖRDEKİ CİSİMLER
+
+• Şekildeki gibi bir asansörün tavanına ip ile bağlı bir taşın ağırlığı asansörün ivmeli hareketi sırasında gerçeğinden farklı ölçülür.
+
+  [Şekil: Asansörün tavanından iple asılı taş. Yukarı ↑ / Aşağı ↓]
+
+• Asansör yukarı yönde hızlanıyor ya da aşağı yönde yavaşlıyorsa ivmeli hareket yapan taşın ivmesi yukarı yöndedir. Bu durumda,
+  – F_net = T – mg = ma   ⇒   T = mg + ma olur. Taşın ağırlığına eşit olması gereken ip gerilmesi gerçek değeri olan mg'den ma kadar daha fazladır.
+
+• Asansör yukarı yönde yavaşlıyor ya da aşağı yönde hızlanıyorsa ivmeli hareket yapan taşın ivmesi aşağı yöndedir. Bu durumda,
+  – F_net = mg – T = ma   ⇒   T = mg – ma olur. Taşın ağırlığına eşit olması gereken ip gerilmesi gerçek değeri olan mg'den ma kadar daha azdır.
+
+
+ÖRNEK
+Durgun bir asansörün içindeki baskülün üzerinde bulunan şekildeki kaptaki suyun kütlesi 500 g olarak ölçülmüştür.
+
+  [Şekil: Asansörün tabanında baskül, baskülün üzerinde su dolu kap. Yukarı ↑ / Aşağı ↓]
+
+Buna göre asansör;
+I.   yukarı yönde yavaşlayan,
+II.  aşağı yönde sabit hızlı,
+III. aşağı yönde yavaşlayan
+
+hareketlerinden hangilerini yaparken suyun kütlesi 600 g olarak ölçülebilir?
+
+A) Yalnız I     B) Yalnız III     C) I ve II     D) I ve III     E) I, II ve III
+
+
+GÜNLÜK HAYAT VE TEKNOLOJİDEKİ YERİ
+
+• Şişirilmiş bir balonu bıraktığınızda, hava bir yönde hızla dışarı çıkar ve balon ters yönde hareket eder. Havanın çıkışı ve balonun hareketi etki tepkidir.
+
+• Modern uzay teknolojisinde, Newton'ın İkinci Yasası, bir roketi uzaya fırlatmak için gereken kuvvetin hesaplanmasında temel rol oynar.
+
+• Otomobil hava yastıkları ve emniyet kemerleri Newton'ın Yasaları'na göre tasarlanmıştır. Bir çarpışma sırasında otomobil aniden durduğunda, içindeki yolcular atalet (eylemsizlik) nedeniyle ileri doğru hareket etmeye devam eder (Birinci Yasa). Emniyet kemerleri bu hareketi durduracak kuvveti sağlar. Hava yastıkları, kuvveti daha geniş bir alana yayarak ve yolcunun durma süresini artırarak ivmeyi (İkinci Yasa) azaltır ve yaralanmayı en aza indirir.
+
+• Dronlar uçmak için Newton'ın Üçüncü Yasası'ndan yararlanır. Pervanelerin hızını ayarlayarak, dron hareketini kontrol eder; her hareket ayarı, dronun yön değiştirmesini sağlayan eşit ve zıt bir kuvvet içerir.
+
+• Sporcuların performansını izlemek için kullanılan giyilebilir sensörler, koşma, zıplama veya bisiklet sürme sırasında ivme ve kuvveti hesaplamak için Newton'ın İkinci Yasası'nı kullanır. Bu sensörler, performansı optimize etmek ve sakatlanmaları önlemek için bu kuvvetleri izler.

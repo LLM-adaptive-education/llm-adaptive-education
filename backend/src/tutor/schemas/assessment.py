@@ -50,7 +50,16 @@ class AssessmentResult(Strict):
     learner_id: Id
     answers: list[Answer]
     concept_scores: dict[str, float] = Field(
-        default_factory=dict, description="Kavram id → doğru oranı (0–1). Kodla hesaplanır."
+        default_factory=dict,
+        description=(
+            "Kavram id → bilme puanı (0–1). Kodla hesaplanır: doğrudan ölçülen kavramda doğru "
+            "oranı, ölçülmeyende harita üzerinden çıkarım (P44), ana kavramda alt kavramlarının "
+            "ortalaması. Hiç kanıtı olmayan kavram burada yer almaz."
+        ),
+    )
+    inferred: list[Id] = Field(
+        default_factory=list,
+        description="Puanı doğrudan soruyla değil, çıkarımla bulunan kavramlar (P44).",
     )
 
 

@@ -1,0 +1,123 @@
+{
+ "topic": "newton",
+ "model": "openai__gpt-6.1-terra",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_net_kuvvet_sifir": {
+   "refs": [
+    "c_net_kuvvet_sifir"
+   ],
+   "note": ""
+  },
+  "c_eylemsizlik_uygulamalari": {
+   "refs": [
+    "c_eylemsizlik"
+   ],
+   "note": ""
+  },
+  "c_kuvvet_kutle_ivme": {
+   "refs": [
+    "c_fma"
+   ],
+   "note": ""
+  },
+  "c_kuvvet_bilesenleri": {
+   "refs": [
+    "c_net_kuvvet"
+   ],
+   "note": "bileşenlerle net kuvvet bulma; referansta eylemsizlik altında"
+  },
+  "c_kuvvet_ivme_grafikleri": {
+   "refs": [
+    "c_kuvvet_ivme_grafigi"
+   ],
+   "note": ""
+  },
+  "c_ivme_hiz_yonleri": {
+   "refs": [
+    "c_ivme_hiz_yonu"
+   ],
+   "note": ""
+  },
+  "c_kuvvet_cifti": {
+   "refs": [
+    "c_etki_tepki_esit_zit",
+    "c_etki_tepki_farkli_cisim"
+   ],
+   "note": "tanımı farklı cisimleri de içeriyor"
+  },
+  "c_etki_tepki_ornekleri": {
+   "refs": [
+    "c_etki_tepki_esit_zit"
+   ],
+   "note": "örnekler referansta eşit-zıt alt kavramının içinde"
+  },
+  "c_serbest_cisim_diyagrami": {
+   "refs": [
+    "c_serbest_cisim"
+   ],
+   "note": ""
+  },
+  "c_yatay_bagli_sistemler": {
+   "refs": [
+    "c_sistem_tek_cisim",
+    "c_temas_ip"
+   ],
+   "note": ""
+  },
+  "c_makarali_sistemler": {
+   "refs": [
+    "c_makara"
+   ],
+   "note": ""
+  },
+  "c_egik_duzlem": {
+   "refs": [
+    "c_egik_duzlem"
+   ],
+   "note": ""
+  },
+  "c_statik_surtunme": {
+   "refs": [
+    "c_statik"
+   ],
+   "note": ""
+  },
+  "c_kinetik_surtunme": {
+   "refs": [
+    "c_kinetik"
+   ],
+   "note": ""
+  },
+  "c_duvarda_surtunme": {
+   "refs": [
+    "c_duvar"
+   ],
+   "note": ""
+  },
+  "c_ortak_ivme_surtunme": {
+   "refs": [
+    "c_ust_uste"
+   ],
+   "note": "referansta tek alt kavram"
+  },
+  "c_maksimum_ortak_ivme": {
+   "refs": [
+    "c_ust_uste"
+   ],
+   "note": "referansta tek alt kavram"
+  },
+  "c_aracta_asili_cisim": {
+   "refs": [
+    "c_ivmeli_arac"
+   ],
+   "note": ""
+  },
+  "c_asansorde_gorunen_agirlik": {
+   "refs": [
+    "c_asansor"
+   ],
+   "note": ""
+  }
+ }
+}

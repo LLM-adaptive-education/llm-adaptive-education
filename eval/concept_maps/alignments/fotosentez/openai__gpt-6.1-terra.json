@@ -1,0 +1,87 @@
+{
+ "topic": "fotosentez",
+ "model": "openai__gpt-6.1-terra",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_fotosentez_tanimi": {
+   "refs": [
+    "c_fotosentez_tanim"
+   ],
+   "note": ""
+  },
+  "c_beslenme_tipleri": {
+   "refs": [
+    "c_ototrof_heterotrof"
+   ],
+   "note": ""
+  },
+  "c_fotosentetik_canlilar": {
+   "refs": [
+    "c_fotosentez_tanim"
+   ],
+   "note": ""
+  },
+  "c_stroma_ve_zarlar": {
+   "refs": [
+    "c_zar_stroma"
+   ],
+   "note": ""
+  },
+  "c_tilakoit_ve_granum": {
+   "refs": [
+    "c_tilakoit_granum"
+   ],
+   "note": ""
+  },
+  "c_kloroplast_protein_eslenme": {
+   "refs": [
+    "c_kloroplast_ozellik"
+   ],
+   "note": ""
+  },
+  "c_genel_denklem": {
+   "refs": [
+    "c_genel_denklem"
+   ],
+   "note": ""
+  },
+  "c_hidrojen_kaynaklari": {
+   "refs": [
+    "c_karbon_hidrojen"
+   ],
+   "note": ""
+  },
+  "c_oksijenin_kaynagi": {
+   "refs": [
+    "c_oksijen_kaynagi"
+   ],
+   "note": ""
+  },
+  "c_isik_ve_spektrum": {
+   "refs": [
+    "c_foton_dalga",
+    "c_spektrum_gorunur"
+   ],
+   "note": "fotonu ve görünür ışığı birlikte anlatıyor"
+  },
+  "c_klorofil_ve_sogurma": {
+   "refs": [
+    "c_klorofil",
+    "c_pigment_sogurma"
+   ],
+   "note": "soğurulmayan ışığın yansıtılmasını da içeriyor"
+  },
+  "c_karotenoitler": {
+   "refs": [
+    "c_karotenoit"
+   ],
+   "note": ""
+  },
+  "c_engelmann_deneyi": {
+   "refs": [
+    "c_engelmann"
+   ],
+   "note": ""
+  }
+ }
+}

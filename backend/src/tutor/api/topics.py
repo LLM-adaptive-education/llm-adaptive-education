@@ -75,7 +75,10 @@ def get_topic(topic_id: str) -> TopicSummary:
         return TopicSummary(id=topic_id, ready=False)
     cmap = store.load("02_concept_map", ConceptMap)
     return TopicSummary(
-        id=topic_id, ready=True, topic=cmap.topic, concepts=[c.name for c in cmap.concepts]
+        id=topic_id,
+        ready=True,
+        topic=cmap.topic,
+        concepts=[cmap.concept(cid).name for cid in cmap.main_order()],
     )
 
 
@@ -92,7 +95,12 @@ def _score_and_save(store: RunStore, kind: str, body: AnswersIn) -> AssessmentRe
     if not store.has("02_concept_map"):
         raise HTTPException(409, "test henüz hazır değil")
     try:
-        result = score(store.load(f"03_{kind}_test", Assessment), body.learner_id, body.answers)
+        result = score(
+            store.load(f"03_{kind}_test", Assessment),
+            body.learner_id,
+            body.answers,
+            store.load("02_concept_map", ConceptMap),
+        )
     except AnswerError as e:
         raise HTTPException(422, str(e)) from e
     prefix = "04" if kind == "pre" else "06"
@@ -127,15 +135,17 @@ def _results(store: RunStore, learner_id: str) -> Results:
     return Results(
         topic=cmap.topic,
         concepts=[
-            ConceptResult(concept_id=c.id, name=c.name, pre=pre.get(c.id), post=post.get(c.id))
-            for c in cmap.concepts
+            ConceptResult(
+                concept_id=cid, name=cmap.concept(cid).name, pre=pre.get(cid), post=post.get(cid)
+            )
+            for cid in cmap.main_order()
         ],
     )
 
 
 @router.post("/{topic_id}/post-test/answers", response_model=Results)
 def submit_post_test(topic_id: str, body: AnswersIn) -> Results:
-    """Son testi puanlar ve ön test ile kavram bazında karşılaştırmayı döner (sonuç ekranı)."""
+    """Son testi puanlar ve ön test ile ana kavram bazında karşılaştırmayı döner (sonuç ekranı)."""
     store = _store(topic_id)
     _score_and_save(store, "post", body)
     return _results(store, body.learner_id)

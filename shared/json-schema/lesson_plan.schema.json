@@ -52,8 +52,47 @@
       "title": "MissedQuestion",
       "type": "object"
     },
+    "PlannedLink": {
+      "additionalProperties": false,
+      "description": "Plandaki iki kavram arasındaki yan bağlantı; Agent 2'ye adlarıyla verilir.",
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "special_case_of",
+            "uses",
+            "confused_with",
+            "contrasts_with",
+            "example_of",
+            "related"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "kind",
+        "description"
+      ],
+      "title": "PlannedLink",
+      "type": "object"
+    },
     "PlannedSegment": {
       "additionalProperties": false,
+      "description": "Bir ana kavramın segmenti.",
       "properties": {
         "segment_id": {
           "maxLength": 64,
@@ -63,6 +102,7 @@
           "type": "string"
         },
         "concept_id": {
+          "description": "Ana kavramın id'si.",
           "maxLength": 64,
           "minLength": 1,
           "pattern": "^[a-z0-9_\\-]+$",
@@ -79,6 +119,7 @@
           "type": "integer"
         },
         "depth": {
+          "description": "Alt kavramların en derini.",
           "enum": [
             "recap",
             "standard",
@@ -86,6 +127,14 @@
           ],
           "title": "Depth",
           "type": "string"
+        },
+        "subconcepts": {
+          "description": "Anlatılacak alt kavramlar, ön koşul sırasıyla. Bilinen ve hatırlatılması gerekmeyenler yer almaz.",
+          "items": {
+            "$ref": "#/$defs/PlannedSubconcept"
+          },
+          "title": "Subconcepts",
+          "type": "array"
         },
         "target_duration_sec": {
           "maximum": 600,
@@ -99,7 +148,7 @@
           "type": "string"
         },
         "missed_questions": {
-          "description": "Bu kavramı ölçen ve ön testte yanlış cevaplanan sorular (P13, P25).",
+          "description": "Bu ana kavramı (ya da alt kavramlarını) ölçen ve ön testte yanlış cevaplanan sorular (P13, P25).",
           "items": {
             "$ref": "#/$defs/MissedQuestion"
           },
@@ -113,11 +162,50 @@
         "concept_name",
         "order",
         "depth",
+        "subconcepts",
         "target_duration_sec",
         "goal",
         "missed_questions"
       ],
       "title": "PlannedSegment",
+      "type": "object"
+    },
+    "PlannedSubconcept": {
+      "additionalProperties": false,
+      "description": "Segmentte anlatılacak alt kavram ve derinliği (P11).",
+      "properties": {
+        "concept_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "depth": {
+          "enum": [
+            "recap",
+            "standard",
+            "detailed"
+          ],
+          "title": "Depth",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concept_id",
+        "name",
+        "definition",
+        "depth"
+      ],
+      "title": "PlannedSubconcept",
       "type": "object"
     }
   },
@@ -182,6 +270,14 @@
       "title": "Glossary",
       "type": "array"
     },
+    "links": {
+      "description": "Plandaki kavramlar arasındaki yan bağlantılar.",
+      "items": {
+        "$ref": "#/$defs/PlannedLink"
+      },
+      "title": "Links",
+      "type": "array"
+    },
     "segments": {
       "items": {
         "$ref": "#/$defs/PlannedSegment"
@@ -201,6 +297,7 @@
     "tone",
     "pace",
     "glossary",
+    "links",
     "segments"
   ],
   "title": "LessonPlan",

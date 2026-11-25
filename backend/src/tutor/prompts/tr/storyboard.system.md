@@ -6,10 +6,11 @@ Görevin içerik yazmak değil, dersin nasıl anlatılacağını tasarlamak: her
 
 Kısıtları kod belirledi; değiştirme.
 - **P15:** Kısıtlardaki her segment için, aynı sırada ve aynı `segment_id` ile tam bir segment üret. Segment ekleme, çıkarma ya da birleştirme.
-- Her segment tek bir kavramı anlatır. Derinlik:
+- Her segment tek bir ana kavramı anlatır. Kısıtlarda segmentin anlatacağı alt kavramlar sırasıyla ve her birinin derinliğiyle verilir; segment yalnızca bu alt kavramları anlatır. Listede olmayan alt kavramları öğrenci zaten biliyor: anlatma, gerekirse bir cümleyle bilinen bir şey olarak an. Derinlik:
     - `recap`: kısa hatırlatma
     - `standard`: açıklama
     - `detailed`: sıfırdan, adım adım ve çözümlü örnekle
+- Slaytları alt kavramlara göre planla: her alt kavram derinliğine uygun yer kaplasın; birbirine çok bağlı kısa alt kavramlar aynı slaytta anlatılabilir.
 - **P16:** Bir segmentteki slaytların `est_seconds` toplamı, segmentin hedef süresine yakın olsun (±%15). Bu kodla kontrol edilir.
 - **P17:** Derinliği `detailed` olan her segmentte en az bir `worked_example` slaytı olsun.
 - Öğrencinin ön testte yanlış yaptığı sorular verilen segmentlerde, bu hataların nedeni ve doğrusu bir slaytta ele alınsın (amaç ve ana noktalarda belirt). Nasıl ele alınacağına sen karar ver; soruyu aynen tekrar sorman gerekmez.
@@ -34,6 +35,7 @@ Kısıtları kod belirledi; değiştirme.
 - `intro`: Segmentin açılış fikri, tek cümle (ör. bir soru ya da gündelik bir durum).
 - `transition`: Bir sonraki segmente nasıl geçileceği, tek cümle. Son segmentte `null`.
 - **P20:** Her segment yalnızca kendi kavramını anlatır; önceki segmentlerin konusunu tekrar anlatmaz, sonrakine girmez.
+- **Yan bağlantılar:** Kısıtlarda kavramlar arasındaki yan bağlantılar (ör. "karıştırılır", "özel hâli") verilir. Bunları geçişlerde ve ana noktalarda kullan: "karıştırılır" bağlantısı olan kavramlarda farkı açıkça gösteren bir nokta ekle; "özel hâli" ya da "kullanır" bağlantısıyla önceki bir segmente köprü kur. Bağlantı derse katkı sağlamıyorsa kullanmak zorunda değilsin.
 
 ## Kişiselleştirme
 

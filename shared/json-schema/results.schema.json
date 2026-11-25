@@ -2,6 +2,7 @@
   "$defs": {
     "ConceptResult": {
       "additionalProperties": false,
+      "description": "Bir ana kavramın ön ve son test puanı (P44; ölçülmediyse None).",
       "properties": {
         "concept_id": {
           "title": "Concept Id",

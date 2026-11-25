@@ -1,0 +1,602 @@
+{
+  "topic": "Kurtuluş Savaşı: hazırlık dönemi",
+  "language": "tr",
+  "concepts": [
+    {
+      "id": "c_mondros_isgaller",
+      "name": "Mondros Ateşkesi ve işgallerin başlaması",
+      "definition": "30 Ekim 1918'de imzalanan Mondros Ateşkesi savaşı bitirdi ama yoruma açık maddeleriyle Osmanlı topraklarının işgaline zemin hazırladı.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_001"
+        },
+        {
+          "chunk_id": "ch_002"
+        },
+        {
+          "chunk_id": "ch_003"
+        }
+      ]
+    },
+    {
+      "id": "c_mondros",
+      "name": "Mondros Ateşkes Antlaşması ve 7. ile 24. maddeler",
+      "definition": "7. madde İtilaf Devletlerine güvenliklerini tehlikede gördükleri stratejik noktaları, 24. madde karışıklık çıkarsa Doğu Anadolu'daki altı vilayeti işgal imkânı verdi.",
+      "parent_id": "c_mondros_isgaller",
+      "source_refs": [
+        {
+          "chunk_id": "ch_001"
+        },
+        {
+          "chunk_id": "ch_002"
+        }
+      ]
+    },
+    {
+      "id": "c_istanbul_donanma",
+      "name": "İtilaf donanmalarının İstanbul'a gelişi (13 Kasım 1918)",
+      "definition": "Ateşkesin ardından İtilaf donanmaları İstanbul'a geldi; bu olay İstanbul'un resmî işgalinden ayrıdır.",
+      "parent_id": "c_mondros_isgaller",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        },
+        {
+          "chunk_id": "ch_024"
+        }
+      ]
+    },
+    {
+      "id": "c_izmir_isgali",
+      "name": "İzmir'in işgali ve toplumsal tepki (15 Mayıs 1919)",
+      "definition": "Yunan kuvvetlerinin İzmir'e çıkması ülke çapında mitinglere, basın faaliyetlerine, cemiyetlere ve yerel direnişe yol açtı.",
+      "parent_id": "c_mondros_isgaller",
+      "source_refs": [
+        {
+          "chunk_id": "ch_003"
+        }
+      ]
+    },
+    {
+      "id": "c_temel_kavramlar",
+      "name": "Millî Mücadele'nin temel kavramları",
+      "definition": "Millî Mücadele, işgallere karşı Anadolu ve Trakya'da sürdürülen askerî, siyasi ve toplumsal direniştir; bağımsızlık, egemenlik ve örgütlenme kavramları etrafında gelişti.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_003"
+        },
+        {
+          "chunk_id": "ch_004"
+        },
+        {
+          "chunk_id": "ch_021"
+        }
+      ]
+    },
+    {
+      "id": "c_bagimsizlik",
+      "name": "Millî bağımsızlık",
+      "definition": "Bir milletin siyasi kararlarını başka devletlerin egemenliğine bağlı olmadan alabilmesidir; Millî Mücadele'nin temel hedefidir.",
+      "parent_id": "c_temel_kavramlar",
+      "source_refs": [
+        {
+          "chunk_id": "ch_003"
+        },
+        {
+          "chunk_id": "ch_004"
+        },
+        {
+          "chunk_id": "ch_021"
+        },
+        {
+          "chunk_id": "ch_023"
+        }
+      ]
+    },
+    {
+      "id": "c_egemenlik",
+      "name": "Millî egemenlik",
+      "definition": "Yönetimde en üstün karar yetkisinin millete dayanmasıdır; bağımsızlığı destekler ama aynı anlama gelmez.",
+      "parent_id": "c_temel_kavramlar",
+      "source_refs": [
+        {
+          "chunk_id": "ch_004"
+        },
+        {
+          "chunk_id": "ch_021"
+        },
+        {
+          "chunk_id": "ch_023"
+        }
+      ]
+    },
+    {
+      "id": "c_manda_himaye",
+      "name": "Manda ve himaye",
+      "definition": "Bir ülkenin yönetiminin başka bir devletin denetimine ya da korumasına bırakılmasıdır; bazı çevreler savundu, Erzurum ve Sivas kongreleri reddetti.",
+      "parent_id": "c_temel_kavramlar",
+      "source_refs": [
+        {
+          "chunk_id": "ch_006"
+        },
+        {
+          "chunk_id": "ch_011"
+        },
+        {
+          "chunk_id": "ch_012"
+        },
+        {
+          "chunk_id": "ch_023"
+        }
+      ]
+    },
+    {
+      "id": "c_cemiyetler_direnis",
+      "name": "Cemiyetler ve yerel direniş",
+      "definition": "Mondros'tan sonra işgallere karşı yerel cemiyetler ve düzensiz direniş güçleri ortaya çıktı; bunların ortak hedefte birleştirilmesi hazırlık döneminin temel sürecidir.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_004"
+        },
+        {
+          "chunk_id": "ch_005"
+        },
+        {
+          "chunk_id": "ch_006"
+        }
+      ]
+    },
+    {
+      "id": "c_kuvayi_milliye",
+      "name": "Kuvâ-yi Milliye",
+      "definition": "İşgallere karşı gönüllüler ve yerel liderlerle kurulan düzensiz direniş güçleridir; direnişi canlı tuttu ama komuta, disiplin ve kaynak sorunları yaşadı.",
+      "parent_id": "c_cemiyetler_direnis",
+      "source_refs": [
+        {
+          "chunk_id": "ch_004"
+        },
+        {
+          "chunk_id": "ch_023"
+        }
+      ]
+    },
+    {
+      "id": "c_mudafaa_hukuk",
+      "name": "Müdafaa-i Hukuk ve Redd-i İlhak cemiyetleri",
+      "definition": "Bölgelerinin haklarını savunmak için kurulan, başlangıçta yerel çalışan yararlı cemiyetlerdir; Redd-i İlhak, bir bölgenin başka devlete katılmasına karşı çıkmaktır.",
+      "parent_id": "c_cemiyetler_direnis",
+      "source_refs": [
+        {
+          "chunk_id": "ch_005"
+        },
+        {
+          "chunk_id": "ch_006"
+        },
+        {
+          "chunk_id": "ch_023"
+        }
+      ]
+    },
+    {
+      "id": "c_farkli_cemiyetler",
+      "name": "Farklı amaçlı cemiyetler",
+      "definition": "İşgalleri destekleyen, ayrı devlet kurmak ya da büyük bir devletin himayesine girmek isteyen gruplar da vardı; dönemin cemiyetleri tek amaçlı değildi.",
+      "parent_id": "c_cemiyetler_direnis",
+      "source_refs": [
+        {
+          "chunk_id": "ch_006"
+        }
+      ]
+    },
+    {
+      "id": "c_samsun_amasya",
+      "name": "Samsun'dan Amasya'ya: örgütlenmenin başlaması",
+      "definition": "Mustafa Kemal'in Samsun'a çıkışıyla başlayan süreçte Havza ve Amasya genelgeleriyle toplumsal tepki örgütlendi ve mücadelenin siyasi çerçevesi çizildi.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_006"
+        },
+        {
+          "chunk_id": "ch_007"
+        },
+        {
+          "chunk_id": "ch_008"
+        },
+        {
+          "chunk_id": "ch_009"
+        },
+        {
+          "chunk_id": "ch_010"
+        }
+      ]
+    },
+    {
+      "id": "c_samsun",
+      "name": "Samsun'a çıkış (19 Mayıs 1919)",
+      "definition": "Dokuzuncu Ordu Müfettişi olarak Samsun'a ulaşan Mustafa Kemal, direnişin tek merkezden örgütlenmesi düşüncesini geliştirdi; bu tarih örgütlü mücadelenin sembolik başlangıcıdır.",
+      "parent_id": "c_samsun_amasya",
+      "source_refs": [
+        {
+          "chunk_id": "ch_006"
+        },
+        {
+          "chunk_id": "ch_007"
+        }
+      ]
+    },
+    {
+      "id": "c_havza",
+      "name": "Havza Genelgesi (28 Mayıs 1919)",
+      "definition": "İşgallerin düzenli ve geniş katılımlı mitinglerle protesto edilmesini ve kamuoyunun harekete geçirilmesini istedi; işlevi toplumsal seferberliktir.",
+      "parent_id": "c_samsun_amasya",
+      "source_refs": [
+        {
+          "chunk_id": "ch_008"
+        },
+        {
+          "chunk_id": "ch_024"
+        }
+      ]
+    },
+    {
+      "id": "c_amasya_genelgesi",
+      "name": "Amasya Genelgesi (22 Haziran 1919)",
+      "definition": "Vatanın bütünlüğünün ve milletin bağımsızlığının tehlikede olduğunu, İstanbul hükûmetinin görevini yapamadığını ve milletin bağımsızlığını yine milletin azim ve kararının kurtaracağını açıkladı; Sivas'ta kongre planladı.",
+      "parent_id": "c_samsun_amasya",
+      "source_refs": [
+        {
+          "chunk_id": "ch_009"
+        },
+        {
+          "chunk_id": "ch_010"
+        },
+        {
+          "chunk_id": "ch_024"
+        }
+      ]
+    },
+    {
+      "id": "c_kongreler",
+      "name": "Erzurum ve Sivas kongreleri",
+      "definition": "1919'daki iki kongrede ortak ilkeler kabul edildi, yerel örgütler birleştirildi ve Temsil Heyeti kuruldu.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_010"
+        },
+        {
+          "chunk_id": "ch_011"
+        },
+        {
+          "chunk_id": "ch_012"
+        },
+        {
+          "chunk_id": "ch_013"
+        }
+      ]
+    },
+    {
+      "id": "c_erzurum",
+      "name": "Erzurum Kongresi (23 Temmuz–7 Ağustos 1919)",
+      "definition": "Toplanışı bölgesel, kararları ulusaldır: vatanın bölünmezliği, işgale karşı birlikte direnme, manda ve himayenin reddi.",
+      "parent_id": "c_kongreler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_010"
+        },
+        {
+          "chunk_id": "ch_011"
+        },
+        {
+          "chunk_id": "ch_024"
+        }
+      ]
+    },
+    {
+      "id": "c_sivas",
+      "name": "Sivas Kongresi (4–11 Eylül 1919)",
+      "definition": "Ülke çapında temsil hedefledi; Erzurum ilkelerini benimsedi, manda ve himayeyi reddetti, cemiyetleri Anadolu ve Rumeli Müdafaa-i Hukuk Cemiyeti adı altında birleştirdi.",
+      "parent_id": "c_kongreler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_012"
+        },
+        {
+          "chunk_id": "ch_013"
+        },
+        {
+          "chunk_id": "ch_024"
+        }
+      ]
+    },
+    {
+      "id": "c_temsil_heyeti",
+      "name": "Temsil Heyeti",
+      "definition": "Erzurum'da kurulan, kongre kararlarını izleyen ve Millî Mücadele'yi temsil eden heyettir; Sivas'tan sonra temsil alanı ülke çapına genişledi.",
+      "parent_id": "c_kongreler",
+      "source_refs": [
+        {
+          "chunk_id": "ch_011"
+        },
+        {
+          "chunk_id": "ch_012"
+        },
+        {
+          "chunk_id": "ch_023"
+        },
+        {
+          "chunk_id": "ch_024"
+        }
+      ]
+    },
+    {
+      "id": "c_ankara_misak",
+      "name": "Ankara'ya geçiş ve Misak-ı Millî",
+      "definition": "Amasya Görüşmeleri, Temsil Heyeti'nin Ankara'ya gelişi ve Misak-ı Millî ile Millî Mücadele siyasi muhatap ve somut hedef kazandı; İstanbul'un işgali Ankara'da yeni meclisin yolunu açtı.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_013"
+        },
+        {
+          "chunk_id": "ch_014"
+        },
+        {
+          "chunk_id": "ch_015"
+        }
+      ]
+    },
+    {
+      "id": "c_amasya_gorusmeleri",
+      "name": "Amasya Görüşmeleri (20–22 Ekim 1919)",
+      "definition": "İstanbul hükûmetinin temsilcisi Salih Paşa ile Temsil Heyeti arasındaki görüşmelerdir; Anadolu hareketini siyasi muhatap yaptı, Mebusan Meclisi'nin toplanması ele alındı.",
+      "parent_id": "c_ankara_misak",
+      "source_refs": [
+        {
+          "chunk_id": "ch_013"
+        },
+        {
+          "chunk_id": "ch_014"
+        }
+      ]
+    },
+    {
+      "id": "c_ankara",
+      "name": "Temsil Heyeti'nin Ankara'ya gelişi (27 Aralık 1919)",
+      "definition": "Ankara; konumu, ulaşım ve haberleşme olanakları, Batı Cephesi'ne yakınlığı ve güvenliği nedeniyle Millî Mücadele'nin merkezi oldu.",
+      "parent_id": "c_ankara_misak",
+      "source_refs": [
+        {
+          "chunk_id": "ch_014"
+        }
+      ]
+    },
+    {
+      "id": "c_misak",
+      "name": "Son Osmanlı Mebusan Meclisi ve Misak-ı Millî",
+      "definition": "12 Ocak 1920'de açılan meclis, 28 Ocak 1920'de barışta esas alınacak bağımsızlık ve ülke bütünlüğü koşullarını Misak-ı Millî olarak kabul etti; bu bir barış antlaşması değildir.",
+      "parent_id": "c_ankara_misak",
+      "source_refs": [
+        {
+          "chunk_id": "ch_014"
+        },
+        {
+          "chunk_id": "ch_015"
+        }
+      ]
+    },
+    {
+      "id": "c_istanbul_isgal",
+      "name": "İstanbul'un resmî işgali (16 Mart 1920)",
+      "definition": "Misak-ı Millî'ye tepki olarak İstanbul resmen işgal edildi ve milletvekilleri tutuklandı; meclisin dağılması Ankara'da yeni meclis kurulmasını hızlandırdı.",
+      "parent_id": "c_ankara_misak",
+      "source_refs": [
+        {
+          "chunk_id": "ch_002"
+        },
+        {
+          "chunk_id": "ch_015"
+        },
+        {
+          "chunk_id": "ch_024"
+        }
+      ]
+    },
+    {
+      "id": "c_tbmm_donemi",
+      "name": "TBMM, düzenli ordu ve Sevr",
+      "definition": "23 Nisan 1920'de açılan TBMM yeni yönetim merkezi oldu, düzenli orduyu kurdu ve Sevr Antlaşması'nı reddetti.",
+      "source_refs": [
+        {
+          "chunk_id": "ch_016"
+        },
+        {
+          "chunk_id": "ch_017"
+        },
+        {
+          "chunk_id": "ch_018"
+        },
+        {
+          "chunk_id": "ch_019"
+        }
+      ]
+    },
+    {
+      "id": "c_tbmm",
+      "name": "TBMM'nin açılışı ve meclis hükûmeti (23 Nisan 1920)",
+      "definition": "Olağanüstü yetkili meclis yasama ve yürütmeyi kendinde topladı (meclis hükûmeti sistemi); millî egemenliğin kurumsallaşmasıdır, Osmanlı kurumları aynı gün ortadan kalkmadı.",
+      "parent_id": "c_tbmm_donemi",
+      "source_refs": [
+        {
+          "chunk_id": "ch_016"
+        },
+        {
+          "chunk_id": "ch_017"
+        }
+      ]
+    },
+    {
+      "id": "c_duzenli_ordu",
+      "name": "Kuvâ-yi Milliye'den düzenli orduya geçiş",
+      "definition": "Komuta birliği, lojistik ve disiplin sorunları nedeniyle TBMM 1920'nin ikinci yarısında tek komuta altında düzenli ordu kurdu.",
+      "parent_id": "c_tbmm_donemi",
+      "source_refs": [
+        {
+          "chunk_id": "ch_017"
+        },
+        {
+          "chunk_id": "ch_018"
+        }
+      ]
+    },
+    {
+      "id": "c_sevr",
+      "name": "Sevr Antlaşması (10 Ağustos 1920)",
+      "definition": "Osmanlı temsilcilerine imzalatılan, toprak bütünlüğünü ve bağımsızlığı yok eden antlaşmadır; TBMM reddetti ve uygulanamadı. 1923'teki Lozan Antlaşması'yla karıştırılmamalıdır.",
+      "parent_id": "c_tbmm_donemi",
+      "source_refs": [
+        {
+          "chunk_id": "ch_018"
+        },
+        {
+          "chunk_id": "ch_019"
+        },
+        {
+          "chunk_id": "ch_025"
+        }
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "prerequisite_id": "c_mondros",
+      "concept_id": "c_istanbul_donanma"
+    },
+    {
+      "prerequisite_id": "c_mondros",
+      "concept_id": "c_izmir_isgali"
+    },
+    {
+      "prerequisite_id": "c_izmir_isgali",
+      "concept_id": "c_kuvayi_milliye"
+    },
+    {
+      "prerequisite_id": "c_izmir_isgali",
+      "concept_id": "c_mudafaa_hukuk"
+    },
+    {
+      "prerequisite_id": "c_bagimsizlik",
+      "concept_id": "c_amasya_genelgesi"
+    },
+    {
+      "prerequisite_id": "c_egemenlik",
+      "concept_id": "c_amasya_genelgesi"
+    },
+    {
+      "prerequisite_id": "c_havza",
+      "concept_id": "c_amasya_genelgesi"
+    },
+    {
+      "prerequisite_id": "c_manda_himaye",
+      "concept_id": "c_erzurum"
+    },
+    {
+      "prerequisite_id": "c_amasya_genelgesi",
+      "concept_id": "c_sivas"
+    },
+    {
+      "prerequisite_id": "c_erzurum",
+      "concept_id": "c_sivas"
+    },
+    {
+      "prerequisite_id": "c_mudafaa_hukuk",
+      "concept_id": "c_sivas"
+    },
+    {
+      "prerequisite_id": "c_erzurum",
+      "concept_id": "c_temsil_heyeti"
+    },
+    {
+      "prerequisite_id": "c_temsil_heyeti",
+      "concept_id": "c_amasya_gorusmeleri"
+    },
+    {
+      "prerequisite_id": "c_temsil_heyeti",
+      "concept_id": "c_ankara"
+    },
+    {
+      "prerequisite_id": "c_amasya_gorusmeleri",
+      "concept_id": "c_misak"
+    },
+    {
+      "prerequisite_id": "c_misak",
+      "concept_id": "c_istanbul_isgal"
+    },
+    {
+      "prerequisite_id": "c_istanbul_isgal",
+      "concept_id": "c_tbmm"
+    },
+    {
+      "prerequisite_id": "c_egemenlik",
+      "concept_id": "c_tbmm"
+    },
+    {
+      "prerequisite_id": "c_kuvayi_milliye",
+      "concept_id": "c_duzenli_ordu"
+    },
+    {
+      "prerequisite_id": "c_tbmm",
+      "concept_id": "c_duzenli_ordu"
+    },
+    {
+      "prerequisite_id": "c_misak",
+      "concept_id": "c_sevr"
+    },
+    {
+      "prerequisite_id": "c_tbmm",
+      "concept_id": "c_sevr"
+    }
+  ],
+  "links": [
+    {
+      "source_id": "c_havza",
+      "target_id": "c_amasya_genelgesi",
+      "kind": "confused_with",
+      "description": "Havza protesto ve toplumsal seferberliği, Amasya mücadelenin gerekçesini, hedefini ve yöntemini anlatır."
+    },
+    {
+      "source_id": "c_erzurum",
+      "target_id": "c_sivas",
+      "kind": "confused_with",
+      "description": "Erzurum bölgesel toplanıp ulusal kararlar aldı; Sivas geniş temsille toplandı ve cemiyetleri birleştirdi."
+    },
+    {
+      "source_id": "c_temsil_heyeti",
+      "target_id": "c_tbmm",
+      "kind": "confused_with",
+      "description": "Temsil Heyeti kongreler döneminin koordinasyon kuruludur; TBMM 1920'de açılan ve yasama yetkisini kullanan meclistir."
+    },
+    {
+      "source_id": "c_istanbul_donanma",
+      "target_id": "c_istanbul_isgal",
+      "kind": "confused_with",
+      "description": "Donanmaların gelişi 13 Kasım 1918, İstanbul'un resmî işgali 16 Mart 1920'dir."
+    },
+    {
+      "source_id": "c_misak",
+      "target_id": "c_sevr",
+      "kind": "confused_with",
+      "description": "Misak-ı Millî millî talepleri içeren siyasi kararlardır; Sevr imzalatılan, TBMM'nin reddettiği ve uygulanamayan bir antlaşmadır."
+    },
+    {
+      "source_id": "c_egemenlik",
+      "target_id": "c_bagimsizlik",
+      "kind": "confused_with",
+      "description": "İki kavram birbirini destekler ama aynı anlama gelmez; bağımsız bir devletin iç yönetimi millî egemenliğe dayanmayabilir."
+    },
+    {
+      "source_id": "c_kuvayi_milliye",
+      "target_id": "c_duzenli_ordu",
+      "kind": "contrasts_with",
+      "description": "Kuvâ-yi Milliye yerel ve düzensizdir; düzenli ordu tek komuta altında, merkezî ve sürekli bir yapıdır."
+    }
+  ]
+}

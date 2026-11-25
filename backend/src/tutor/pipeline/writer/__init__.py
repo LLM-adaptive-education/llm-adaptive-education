@@ -26,7 +26,7 @@ from tutor.schemas import (
 from tutor.schemas.lesson import SceneObject
 
 from ..llm_step import generate_validated, warn
-from ..planner import format_missed
+from ..planner import format_missed, format_subconcepts
 from ..topic import render_markdown, slug
 from .models import ObjOut, SceneOut, SegmentOut
 from .rules import check_segment
@@ -71,7 +71,7 @@ def format_brief(plan: LessonPlan, board: LessonStoryboard, current: PlannedSegm
 def format_segment(planned: PlannedSegment, board_seg: StoryboardSegment) -> str:
     words = round(planned.target_duration_sec * settings.words_per_second)
     lines = [
-        f"Kavram: {planned.concept_name}",
+        f"Ana kavram: {planned.concept_name}",
         f"Derinlik: {planned.depth}",
         f"Hedef: {planned.goal}",
         f"Hedef kelime sayısı: yaklaşık {words}",
@@ -79,6 +79,7 @@ def format_segment(planned: PlannedSegment, board_seg: StoryboardSegment) -> str
         f"Açılış: {board_seg.intro}",
         f"Geçiş: {board_seg.transition or 'yok'}",
     ]
+    lines += format_subconcepts(planned)
     lines += format_missed(planned.missed_questions)
     lines += ["", "Slaytlar (her slayt bir sahne; aynı sırada ve aynı türde yaz):"]
     for n, sl in enumerate(board_seg.slides, start=1):
@@ -104,7 +105,7 @@ async def write_segment(
     client: LLMClient | None = None,
 ) -> Segment:
     board_seg = board.segment(planned.segment_id)
-    concept = next(c for c in cmap.concepts if c.id == planned.concept_id)
+    source_refs = segment_source_refs(cmap, planned)
     rule = (
         "Sadece konu bilgisindeki olguları kullan; dış bilgi kullanma."
         if knowledge.strict_sources
@@ -120,9 +121,16 @@ async def write_segment(
             "knowledge": render_markdown(knowledge),
         },
         output_type=SegmentOut,
-        build=lambda out: to_segment(out, planned, board_seg, concept.source_refs),
+        build=lambda out: to_segment(out, planned, board_seg, source_refs),
         client=client,
     )
+
+
+def segment_source_refs(cmap: ConceptMap, planned: PlannedSegment) -> list[SourceRef]:
+    """P30: segmentin kaynakları; ana kavramın ve anlatılan alt kavramların etiketleri."""
+    ids = [planned.concept_id] + [s.concept_id for s in planned.subconcepts]
+    refs = [r for cid in ids for r in cmap.concept(cid).source_refs]
+    return list({r.model_dump_json(): r for r in refs}.values())
 
 
 def to_segment(
@@ -230,4 +238,10 @@ def _clip(text: str, limit: int, object_id: str, rule: str = "uzunluk") -> str:
     return text[: limit - 1].rstrip() + "…"
 
 
-__all__ = ["format_brief", "format_segment", "to_segment", "write_segment"]
+__all__ = [
+    "format_brief",
+    "format_segment",
+    "segment_source_refs",
+    "to_segment",
+    "write_segment",
+]

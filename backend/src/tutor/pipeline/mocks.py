@@ -4,6 +4,7 @@ Yanıtlar prompt'taki veriden (kaynak parçaları, kısıtlar, slayt tarifleri) 
 kurallara uyar; böylece pipeline API anahtarı olmadan uçtan uca çalışır.
 İçerik kalitesi önemsizdir."""
 
+import itertools
 import re
 
 from pydantic import BaseModel
@@ -11,9 +12,11 @@ from pydantic import BaseModel
 from .storyboard.models import SlideOut, StoryboardOut, StoryboardSegmentOut
 from .topic.models import (
     ConceptOut,
+    LinkOut,
     OptionOut,
     PrerequisiteOut,
     QuestionOut,
+    SubconceptOut,
     TopicPackageOut,
 )
 from .writer.models import ObjOut, SceneOut, SegmentOut, StepOut
@@ -22,12 +25,25 @@ _CHUNK = re.compile(r"^\[(ch_\d+)\][^\n]*\n(.+?)(?=\n\n\[ch_|\Z)", re.S | re.M)
 
 
 def topic_package(system: str, user: str) -> TopicPackageOut:
+    """Her kaynak parçası bir ana kavram, her ana kavramın iki alt kavramı (tanım ve uygulama).
+    Testte her ana kavram için bir temel soru (1. alt kavram) ve bir ileri soru (iki alt kavram
+    birlikte) bulunur; çıkarım (P44) böylece mock'la da denenebilir."""
     chunks = _CHUNK.findall(user)[:5]
     concepts = []
     for n, (chunk_id, text) in enumerate(chunks, start=1):
         words = re.findall(r"\w+", text)
         name = " ".join(words[:3]) or f"Kavram {n}"
         definition = re.split(r"(?<=[.!?])\s", text.strip())[0][:200]
+        subconcepts = [
+            SubconceptOut(
+                key=f"kavram_{n}_{k}",
+                name=f"{name}: {label}",
+                definition=f"{definition} ({label})",
+                chunk_ids=[chunk_id],
+                external=False,
+            )
+            for k, label in enumerate(("tanım", "uygulama"), start=1)
+        ]
         concepts.append(
             ConceptOut(
                 key=f"kavram_{n}",
@@ -35,19 +51,31 @@ def topic_package(system: str, user: str) -> TopicPackageOut:
                 definition=definition,
                 chunk_ids=[chunk_id],
                 external=False,
+                subconcepts=subconcepts,
             )
         )
-    prerequisites = [
+    prerequisites = [  # alt kavramlar arasında: tanım → uygulama → sonraki kavramın tanımı
         PrerequisiteOut(prerequisite_key=a.key, concept_key=b.key)
-        for a, b in zip(concepts, concepts[1:], strict=False)
+        for a, b in itertools.pairwise(s for c in concepts for s in c.subconcepts)
     ]
+    links = [
+        LinkOut(
+            source_key=b.subconcepts[0].key,
+            target_key=a.subconcepts[0].key,
+            kind="confused_with",
+            description=f"{b.name} ile {a.name} sık karıştırılır.",
+        )
+        for a, b in itertools.pairwise(concepts)
+    ][:1]
 
-    def question(c: ConceptOut, kind: str) -> QuestionOut:
+    def question(c: ConceptOut, kind: str, advanced: bool) -> QuestionOut:
         stem = (
             f"{c.name} için hangisi doğrudur?"
             if kind == "pre"
             else f"Aşağıdakilerden hangisi {c.name} kavramını doğru açıklar?"
         )
+        if advanced:
+            stem = f"{stem} (uygulama)"
         return QuestionOut(
             stem=stem,
             options=[
@@ -55,15 +83,26 @@ def topic_package(system: str, user: str) -> TopicPackageOut:
                 OptionOut(text=f"{c.name} ile ilgisi yoktur", correct=False),
                 OptionOut(text=f"{c.name} tersine işler", correct=False),
             ],
-            concept_keys=[c.key],
+            concept_keys=[s.key for s in (c.subconcepts if advanced else c.subconcepts[:1])],
         )
+
+    def test(kind: str) -> list[QuestionOut]:
+        return [question(c, kind, advanced) for c in concepts for advanced in (False, True)]
+
+    def section(c: ConceptOut, text: str) -> str:
+        subs = "\n\n".join(f"### {s.name}\n\n{s.definition}" for s in c.subconcepts)
+        return f"## {c.name}\n\n{text.strip()[:400]}\n\n{subs}"
 
     return TopicPackageOut(
         concepts=concepts,
         prerequisites=prerequisites,
-        knowledge="\n\n".join(text.strip()[:400] for _, text in chunks) or "Konu anlatımı.",
-        pre_test=[question(c, "pre") for c in concepts],
-        post_test=[question(c, "post") for c in concepts],
+        links=links,
+        knowledge="\n\n".join(
+            section(c, text) for c, (_, text) in zip(concepts, chunks, strict=True)
+        )
+        or "Konu anlatımı.",
+        pre_test=test("pre"),
+        post_test=test("post"),
     )
 
 

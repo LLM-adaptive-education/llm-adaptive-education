@@ -19,7 +19,7 @@ from tutor.schemas import (
 )
 
 from ..llm_step import generate_validated, warn
-from ..planner import format_missed
+from ..planner import format_missed, format_subconcepts
 from ..topic.markdown import render_markdown
 from .models import StoryboardOut, StoryboardSegmentOut
 from .rules import check_storyboard
@@ -37,7 +37,11 @@ def format_constraints(plan: LessonPlan) -> str:
             f"hedef süre: {s.target_duration_sec} sn"
         )
         lines.append(f"  Hedef: {s.goal}")
+        lines += format_subconcepts(s, indent="  ")
         lines += format_missed(s.missed_questions, indent="  ")
+    if plan.links:
+        lines += ["", "Kavramlar arasındaki yan bağlantılar:"]
+        lines += [f"- {k.source} → {k.target} ({k.kind}): {k.description}" for k in plan.links]
     return "\n".join(lines)
 
 

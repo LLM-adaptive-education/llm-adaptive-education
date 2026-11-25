@@ -1,0 +1,531 @@
+[
+ {
+  "topic": "fotosentez",
+  "model": "claude-code__haiku",
+  "main_concepts": 5,
+  "subconcepts": 16,
+  "ref_main_concepts": 5,
+  "ref_subconcepts": 17,
+  "sub_recall": 0.882,
+  "sub_precision": 1.0,
+  "sub_f1": 0.938,
+  "one_to_one": 0.647,
+  "main_recall": 1.0,
+  "main_precision": 1.0,
+  "hierarchy": 1.0,
+  "prereq_precision": 0.8,
+  "prereq_recall": 0.438,
+  "prereq_judged": 10,
+  "order_tau": 0.778,
+  "confusions_caught": 1,
+  "confusions_total": 2,
+  "missing_ref_subconcepts": [
+   "Pigment ve ışık soğurma",
+   "Yaprakların yeşil görünmesi"
+  ],
+  "not_concepts": [],
+  "misplaced": [],
+  "merged": [
+   "Elektromanyetik spektrum ve görünür ışık"
+  ],
+  "split": [
+   "Fotosentezin tanımı ve fotosentez yapan canlılar",
+   "Dalga boyu ve fotosentez hızı: Engelmann deneyi"
+  ],
+  "unmeasured": 5,
+  "warnings": 0,
+  "seconds": null,
+  "output_tokens": null
+ },
+ {
+  "topic": "fotosentez",
+  "model": "gemini__gemini-2.5-flash",
+  "main_concepts": 5,
+  "subconcepts": 31,
+  "ref_main_concepts": 5,
+  "ref_subconcepts": 17,
+  "sub_recall": 1.0,
+  "sub_precision": 1.0,
+  "sub_f1": 1.0,
+  "one_to_one": 0.412,
+  "main_recall": 1.0,
+  "main_precision": 1.0,
+  "hierarchy": 0.967,
+  "prereq_precision": 0.7,
+  "prereq_recall": 0.438,
+  "prereq_judged": 10,
+  "order_tau": 1.0,
+  "confusions_caught": 0,
+  "confusions_total": 2,
+  "missing_ref_subconcepts": [],
+  "not_concepts": [],
+  "misplaced": [
+   "Fotosentez Reaktanları ve Ürünleri"
+  ],
+  "merged": [
+   "Klorofilin Özellikleri"
+  ],
+  "split": [
+   "Fotosentezin tanımı ve fotosentez yapan canlılar",
+   "Ototrof, fotoototrof ve heterotrof canlılar",
+   "Çift zar ve stroma",
+   "Genel denklem: girenler ve ürünler",
+   "Karbon ve hidrojen kaynağı",
+   "Işığın doğası: foton ve dalga boyu",
+   "Elektromanyetik spektrum ve görünür ışık",
+   "Pigment ve ışık soğurma",
+   "Klorofil: soğurduğu ışık ve görevi"
+  ],
+  "unmeasured": 14,
+  "warnings": 5,
+  "seconds": 97.0,
+  "output_tokens": 10137
+ },
+ {
+  "topic": "fotosentez",
+  "model": "openai__gpt-5-mini",
+  "main_concepts": 5,
+  "subconcepts": 15,
+  "ref_main_concepts": 5,
+  "ref_subconcepts": 17,
+  "sub_recall": 0.882,
+  "sub_precision": 1.0,
+  "sub_f1": 0.938,
+  "one_to_one": 0.412,
+  "main_recall": 0.8,
+  "main_precision": 1.0,
+  "hierarchy": 0.889,
+  "prereq_precision": 0.8,
+  "prereq_recall": 0.312,
+  "prereq_judged": 5,
+  "order_tau": 0.667,
+  "confusions_caught": 0,
+  "confusions_total": 2,
+  "missing_ref_subconcepts": [
+   "Işığın madde ile etkileşimi",
+   "Dalga boyu ve fotosentez hızı: Engelmann deneyi"
+  ],
+  "not_concepts": [],
+  "misplaced": [
+   "Işığın özellikleri (foton, dalga boyu, spektrum)"
+  ],
+  "merged": [
+   "Işığın özellikleri (foton, dalga boyu, spektrum)",
+   "Pigmentlerin ışık soğurma ve yansıtma özellikleri",
+   "Pigment türleri ve rolleri (klorofil, karotenoitler)"
+  ],
+  "split": [
+   "Çift zar ve stroma",
+   "Tilakoit, granum ve grana",
+   "Klorofil: soğurduğu ışık ve görevi"
+  ],
+  "unmeasured": 7,
+  "warnings": 2,
+  "seconds": 86.8,
+  "output_tokens": 9182
+ },
+ {
+  "topic": "fotosentez",
+  "model": "openai__gpt-6.1-terra",
+  "main_concepts": 4,
+  "subconcepts": 13,
+  "ref_main_concepts": 5,
+  "ref_subconcepts": 17,
+  "sub_recall": 0.824,
+  "sub_precision": 1.0,
+  "sub_f1": 0.903,
+  "one_to_one": 0.529,
+  "main_recall": 0.8,
+  "main_precision": 1.0,
+  "hierarchy": 0.867,
+  "prereq_precision": 0.889,
+  "prereq_recall": 0.562,
+  "prereq_judged": 9,
+  "order_tau": 1.0,
+  "confusions_caught": 0,
+  "confusions_total": 2,
+  "missing_ref_subconcepts": [
+   "Fotosentezin ekosistemdeki rolü",
+   "Işığın madde ile etkileşimi",
+   "Yaprakların yeşil görünmesi"
+  ],
+  "not_concepts": [],
+  "misplaced": [
+   "Işık ve görünür spektrum"
+  ],
+  "merged": [
+   "Işık ve görünür spektrum",
+   "Klorofil ve ışığın soğurulması"
+  ],
+  "split": [
+   "Fotosentezin tanımı ve fotosentez yapan canlılar"
+  ],
+  "unmeasured": 0,
+  "warnings": 0,
+  "seconds": 88.3,
+  "output_tokens": 7350
+ },
+ {
+  "topic": "kurtulus_savasi",
+  "model": "claude-code__haiku",
+  "main_concepts": 7,
+  "subconcepts": 20,
+  "ref_main_concepts": 7,
+  "ref_subconcepts": 22,
+  "sub_recall": 0.864,
+  "sub_precision": 1.0,
+  "sub_f1": 0.927,
+  "one_to_one": 0.727,
+  "main_recall": 1.0,
+  "main_precision": 1.0,
+  "hierarchy": 0.85,
+  "prereq_precision": 0.923,
+  "prereq_recall": 0.455,
+  "prereq_judged": 13,
+  "order_tau": 0.905,
+  "confusions_caught": 5,
+  "confusions_total": 6,
+  "missing_ref_subconcepts": [
+   "Manda ve himaye",
+   "Farklı amaçlı cemiyetler",
+   "Temsil Heyeti'nin Ankara'ya gelişi (27 Aralık 1919)"
+  ],
+  "not_concepts": [],
+  "misplaced": [
+   "Kuvâ-yi Milliye",
+   "TBMM'nin açılışı (23 Nisan 1920)",
+   "İstanbul'un işgali"
+  ],
+  "merged": [
+   "İstanbul'un işgali"
+  ],
+  "split": [
+   "Müdafaa-i Hukuk ve Redd-i İlhak cemiyetleri"
+  ],
+  "unmeasured": 7,
+  "warnings": 0,
+  "seconds": null,
+  "output_tokens": null
+ },
+ {
+  "topic": "kurtulus_savasi",
+  "model": "gemini__gemini-2.5-flash",
+  "main_concepts": 6,
+  "subconcepts": 25,
+  "ref_main_concepts": 7,
+  "ref_subconcepts": 22,
+  "sub_recall": 0.955,
+  "sub_precision": 1.0,
+  "sub_f1": 0.977,
+  "one_to_one": 0.591,
+  "main_recall": 1.0,
+  "main_precision": 1.0,
+  "hierarchy": 0.92,
+  "prereq_precision": 0.533,
+  "prereq_recall": 0.364,
+  "prereq_judged": 15,
+  "order_tau": 0.4,
+  "confusions_caught": 4,
+  "confusions_total": 6,
+  "missing_ref_subconcepts": [
+   "Manda ve himaye"
+  ],
+  "not_concepts": [],
+  "misplaced": [
+   "TBMM'nin Açılışı",
+   "İstanbul'un İşgali"
+  ],
+  "merged": [
+   "İstanbul'un İşgali",
+   "Millî Egemenlik ve Millî Bağımsızlık"
+  ],
+  "split": [
+   "Mondros Ateşkes Antlaşması ve 7. ile 24. maddeler",
+   "Sivas Kongresi (4–11 Eylül 1919)",
+   "Son Osmanlı Mebusan Meclisi ve Misak-ı Millî",
+   "TBMM'nin açılışı ve meclis hükûmeti (23 Nisan 1920)"
+  ],
+  "unmeasured": 7,
+  "warnings": 1,
+  "seconds": 76.9,
+  "output_tokens": 12834
+ },
+ {
+  "topic": "kurtulus_savasi",
+  "model": "openai__gpt-5-mini",
+  "main_concepts": 7,
+  "subconcepts": 17,
+  "ref_main_concepts": 7,
+  "ref_subconcepts": 22,
+  "sub_recall": 0.727,
+  "sub_precision": 1.0,
+  "sub_f1": 0.842,
+  "one_to_one": 0.545,
+  "main_recall": 0.857,
+  "main_precision": 1.0,
+  "hierarchy": 0.944,
+  "prereq_precision": 0.667,
+  "prereq_recall": 0.182,
+  "prereq_judged": 9,
+  "order_tau": 0.571,
+  "confusions_caught": 4,
+  "confusions_total": 6,
+  "missing_ref_subconcepts": [
+   "Millî bağımsızlık",
+   "Millî egemenlik",
+   "Manda ve himaye",
+   "Farklı amaçlı cemiyetler",
+   "Amasya Görüşmeleri (20–22 Ekim 1919)",
+   "Temsil Heyeti'nin Ankara'ya gelişi (27 Aralık 1919)"
+  ],
+  "not_concepts": [],
+  "misplaced": [
+   "Halkın tepkileri: mitingler, basın ve yerel direniş"
+  ],
+  "merged": [
+   "İtilaf donanmalarının gelişi ve İstanbul'un resmi işgali"
+  ],
+  "split": [
+   "Müdafaa-i Hukuk ve Redd-i İlhak cemiyetleri",
+   "Sevr Antlaşması (10 Ağustos 1920)"
+  ],
+  "unmeasured": 5,
+  "warnings": 0,
+  "seconds": 92.5,
+  "output_tokens": 11390
+ },
+ {
+  "topic": "kurtulus_savasi",
+  "model": "openai__gpt-6.1-terra",
+  "main_concepts": 8,
+  "subconcepts": 18,
+  "ref_main_concepts": 7,
+  "ref_subconcepts": 22,
+  "sub_recall": 0.818,
+  "sub_precision": 1.0,
+  "sub_f1": 0.9,
+  "one_to_one": 0.682,
+  "main_recall": 0.857,
+  "main_precision": 1.0,
+  "hierarchy": 0.895,
+  "prereq_precision": 1.0,
+  "prereq_recall": 0.273,
+  "prereq_judged": 5,
+  "order_tau": 1.0,
+  "confusions_caught": 3,
+  "confusions_total": 6,
+  "missing_ref_subconcepts": [
+   "İtilaf donanmalarının İstanbul'a gelişi (13 Kasım 1918)",
+   "Manda ve himaye",
+   "Temsil Heyeti",
+   "İstanbul'un resmî işgali (16 Mart 1920)"
+  ],
+  "not_concepts": [],
+  "misplaced": [
+   "Bağımsızlık ve millî egemenlik"
+  ],
+  "merged": [
+   "Bağımsızlık ve millî egemenlik"
+  ],
+  "split": [
+   "TBMM'nin açılışı ve meclis hükûmeti (23 Nisan 1920)"
+  ],
+  "unmeasured": 6,
+  "warnings": 0,
+  "seconds": 107.0,
+  "output_tokens": 9391
+ },
+ {
+  "topic": "newton",
+  "model": "claude-code__haiku",
+  "main_concepts": 6,
+  "subconcepts": 15,
+  "ref_main_concepts": 6,
+  "ref_subconcepts": 20,
+  "sub_recall": 0.8,
+  "sub_precision": 1.0,
+  "sub_f1": 0.889,
+  "one_to_one": 0.4,
+  "main_recall": 1.0,
+  "main_precision": 1.0,
+  "hierarchy": 1.0,
+  "prereq_precision": 0.7,
+  "prereq_recall": 0.292,
+  "prereq_judged": 10,
+  "order_tau": 1.0,
+  "confusions_caught": 1,
+  "confusions_total": 1,
+  "missing_ref_subconcepts": [
+   "Net kuvvet",
+   "Net kuvvet–ivme grafiği",
+   "İvme ile hızın yönü",
+   "Sürtünmenin yönü ve büyüklüğü"
+  ],
+  "not_concepts": [],
+  "misplaced": [],
+  "merged": [
+   "Etki ve tepki kuvvet çifti",
+   "Makara, ip ve eğik düzlem sistemleri",
+   "Statik ve kinetik sürtünme"
+  ],
+  "split": [
+   "F_net = m·a bağıntısı ve birimler",
+   "Etki ve tepkinin farklı cisimlere etki etmesi"
+  ],
+  "unmeasured": 4,
+  "warnings": 0,
+  "seconds": null,
+  "output_tokens": null
+ },
+ {
+  "topic": "newton",
+  "model": "gemini__gemini-2.5-flash",
+  "main_concepts": 7,
+  "subconcepts": 24,
+  "ref_main_concepts": 6,
+  "ref_subconcepts": 20,
+  "sub_recall": 0.95,
+  "sub_precision": 0.917,
+  "sub_f1": 0.933,
+  "one_to_one": 0.4,
+  "main_recall": 1.0,
+  "main_precision": 0.857,
+  "hierarchy": 1.0,
+  "prereq_precision": 1.0,
+  "prereq_recall": 0.667,
+  "prereq_judged": 13,
+  "order_tau": 1.0,
+  "confusions_caught": 0,
+  "confusions_total": 1,
+  "missing_ref_subconcepts": [
+   "Net kuvvet"
+  ],
+  "not_concepts": [
+   {
+    "name": "Tarihsel Gelişim",
+    "note": "kavram değil: tarihçe"
+   },
+   {
+    "name": "Bilimsel ve Teknolojik Etki",
+    "note": "kavram değil: uygulama/örnek listesi"
+   }
+  ],
+  "misplaced": [],
+  "merged": [
+   "Etki-Tepki Özellikleri",
+   "Makaralı ve Eğik Düzlem Sistemleri",
+   "Statik ve Kinetik Sürtünme",
+   "Sürtünmenin Uygulanması"
+  ],
+  "split": [
+   "Eylemsizlik ve günlük hayattaki sonuçları",
+   "F_net = m·a bağıntısı ve birimler",
+   "Etki ve tepkinin eşit büyüklükte ve zıt yönde olması",
+   "Sürtünmenin yönü ve büyüklüğü"
+  ],
+  "unmeasured": 8,
+  "warnings": 3,
+  "seconds": 93.8,
+  "output_tokens": 10666
+ },
+ {
+  "topic": "newton",
+  "model": "openai__gpt-5-mini",
+  "main_concepts": 5,
+  "subconcepts": 16,
+  "ref_main_concepts": 6,
+  "ref_subconcepts": 20,
+  "sub_recall": 0.85,
+  "sub_precision": 0.875,
+  "sub_f1": 0.862,
+  "one_to_one": 0.15,
+  "main_recall": 0.833,
+  "main_precision": 0.8,
+  "hierarchy": 0.792,
+  "prereq_precision": 0.833,
+  "prereq_recall": 0.125,
+  "prereq_judged": 6,
+  "order_tau": 0.778,
+  "confusions_caught": 1,
+  "confusions_total": 1,
+  "missing_ref_subconcepts": [
+   "Net kuvvet",
+   "İvme ile hızın yönü",
+   "Duvara bastırılan cisim"
+  ],
+  "not_concepts": [
+   {
+    "name": "Tarihsel kaynaklar",
+    "note": "kavram değil: tarihçe"
+   },
+   {
+    "name": "Günlük hayat ve teknoloji uygulamaları",
+    "note": "kavram değil: uygulama/örnek listesi"
+   }
+  ],
+  "misplaced": [
+   "Eğim, tavan asılı cisimler ve asansör uygulamaları",
+   "Uygulamalar: bağlı cisimler, makaralar, eğik düzlem"
+  ],
+  "merged": [
+   "Birimler ve grafiksel gösterim",
+   "Uygulamalar: bağlı cisimler, makaralar, eğik düzlem",
+   "Etki–tepki tanımı",
+   "Sürtünme türleri ve katsayılar",
+   "İp, makara ve gerilme",
+   "Eğim, tavan asılı cisimler ve asansör uygulamaları"
+  ],
+  "split": [
+   "Eylemsizlik ve günlük hayattaki sonuçları",
+   "F_net = m·a bağıntısı ve birimler",
+   "Etki ve tepkinin eşit büyüklükte ve zıt yönde olması",
+   "Yan yana ve iple bağlı cisimler",
+   "Makaralı sistemler",
+   "Eğik düzlemde hareket"
+  ],
+  "unmeasured": 4,
+  "warnings": 3,
+  "seconds": 129.1,
+  "output_tokens": 12426
+ },
+ {
+  "topic": "newton",
+  "model": "openai__gpt-6.1-terra",
+  "main_concepts": 7,
+  "subconcepts": 19,
+  "ref_main_concepts": 6,
+  "ref_subconcepts": 20,
+  "sub_recall": 0.95,
+  "sub_precision": 1.0,
+  "sub_f1": 0.974,
+  "one_to_one": 0.7,
+  "main_recall": 1.0,
+  "main_precision": 1.0,
+  "hierarchy": 0.952,
+  "prereq_precision": 0.769,
+  "prereq_recall": 0.292,
+  "prereq_judged": 13,
+  "order_tau": 1.0,
+  "confusions_caught": 1,
+  "confusions_total": 1,
+  "missing_ref_subconcepts": [
+   "Sürtünmenin yönü ve büyüklüğü"
+  ],
+  "not_concepts": [],
+  "misplaced": [
+   "Kuvvetlerin bileşenleri ve net kuvvet"
+  ],
+  "merged": [
+   "Etki-tepki çiftinin özellikleri",
+   "Yatay bağlı cisimler"
+  ],
+  "split": [
+   "Etki ve tepkinin eşit büyüklükte ve zıt yönde olması",
+   "Üst üste cisimlerin birlikte hareketi"
+  ],
+  "unmeasured": 5,
+  "warnings": 0,
+  "seconds": 105.0,
+  "output_tokens": 9095
+ }
+]

@@ -1,0 +1,110 @@
+{
+ "topic": "kurtulus_savasi",
+ "model": "openai__gpt-5-mini",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_mondros_7_24_maddeleri": {
+   "refs": [
+    "c_mondros"
+   ],
+   "note": ""
+  },
+  "c_itilaf_donanmalarinin_gelisi_ve_istanbul_isgali": {
+   "refs": [
+    "c_istanbul_donanma",
+    "c_istanbul_isgal"
+   ],
+   "note": "kaynağın ayırdığı iki olay tek alt kavramda"
+  },
+  "c_mudafaa_i_hukuk_cemiyetleri": {
+   "refs": [
+    "c_mudafaa_hukuk"
+   ],
+   "note": ""
+  },
+  "c_redd_i_ilhak": {
+   "refs": [
+    "c_mudafaa_hukuk"
+   ],
+   "note": ""
+  },
+  "c_halkin_tepkileri_miting_ve_basin": {
+   "refs": [
+    "c_izmir_isgali"
+   ],
+   "note": "referansta İzmir'in işgali ve tepkiler"
+  },
+  "c_samsun_cikisi": {
+   "refs": [
+    "c_samsun"
+   ],
+   "note": ""
+  },
+  "c_havza_genelgesi": {
+   "refs": [
+    "c_havza"
+   ],
+   "note": ""
+  },
+  "c_amasya_genelgesi": {
+   "refs": [
+    "c_amasya_genelgesi"
+   ],
+   "note": ""
+  },
+  "c_erzurum_kongresi": {
+   "refs": [
+    "c_erzurum"
+   ],
+   "note": ""
+  },
+  "c_sivas_kongresi": {
+   "refs": [
+    "c_sivas"
+   ],
+   "note": ""
+  },
+  "c_temsil_heyeti": {
+   "refs": [
+    "c_temsil_heyeti"
+   ],
+   "note": ""
+  },
+  "c_misak_i_milli": {
+   "refs": [
+    "c_misak"
+   ],
+   "note": ""
+  },
+  "c_tbmm_acilisi": {
+   "refs": [
+    "c_tbmm"
+   ],
+   "note": ""
+  },
+  "c_kuvayi_milli": {
+   "refs": [
+    "c_kuvayi_milliye"
+   ],
+   "note": ""
+  },
+  "c_duzenli_ordunun_olusumu": {
+   "refs": [
+    "c_duzenli_ordu"
+   ],
+   "note": ""
+  },
+  "c_sevr_antlasmasi": {
+   "refs": [
+    "c_sevr"
+   ],
+   "note": ""
+  },
+  "c_sevr_ve_lozan_farki": {
+   "refs": [
+    "c_sevr"
+   ],
+   "note": "kaynak bu farkı Sevr bağlamında anlatıyor; referansta Sevr alt kavramının içinde"
+  }
+ }
+}

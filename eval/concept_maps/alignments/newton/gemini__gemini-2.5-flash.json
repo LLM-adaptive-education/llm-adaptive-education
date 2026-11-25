@@ -1,0 +1,151 @@
+{
+ "topic": "newton",
+ "model": "gemini__gemini-2.5-flash",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_tarihsel_gelisim": {
+   "refs": [],
+   "note": "kavram değil: tarihçe"
+  },
+  "c_bilimsel_ve_teknolojik_etki": {
+   "refs": [],
+   "note": "kavram değil: uygulama/örnek listesi"
+  },
+  "c_eylemsizlik_tanimi": {
+   "refs": [
+    "c_eylemsizlik"
+   ],
+   "note": ""
+  },
+  "c_net_kuvvetin_sifir_olmasi": {
+   "refs": [
+    "c_net_kuvvet_sifir"
+   ],
+   "note": ""
+  },
+  "c_eylemsizlik_uygulamalari": {
+   "refs": [
+    "c_eylemsizlik"
+   ],
+   "note": "örnekler referansta eylemsizlik alt kavramının içinde"
+  },
+  "c_kuvvet_ivme_iliskisi": {
+   "refs": [
+    "c_fma"
+   ],
+   "note": ""
+  },
+  "c_kutle_tanimi": {
+   "refs": [
+    "c_fma"
+   ],
+   "note": ""
+  },
+  "c_f_esittir_m_carpi_a": {
+   "refs": [
+    "c_fma"
+   ],
+   "note": ""
+  },
+  "c_birimler": {
+   "refs": [
+    "c_fma"
+   ],
+   "note": ""
+  },
+  "c_kuvvet_ivme_grafigi": {
+   "refs": [
+    "c_kuvvet_ivme_grafigi"
+   ],
+   "note": ""
+  },
+  "c_ivme_hiz_iliskisi": {
+   "refs": [
+    "c_ivme_hiz_yonu"
+   ],
+   "note": ""
+  },
+  "c_etki_tepki_tanimi": {
+   "refs": [
+    "c_etki_tepki_esit_zit"
+   ],
+   "note": ""
+  },
+  "c_etki_tepki_ozellikleri": {
+   "refs": [
+    "c_etki_tepki_esit_zit",
+    "c_etki_tepki_farkli_cisim"
+   ],
+   "note": "tanımı farklı cisimleri de içeriyor"
+  },
+  "c_etki_tepki_uygulamalari": {
+   "refs": [
+    "c_etki_tepki_esit_zit"
+   ],
+   "note": "örnekler referansta eşit-zıt alt kavramının içinde"
+  },
+  "c_serbest_cisim_diyagrami_tanimi": {
+   "refs": [
+    "c_serbest_cisim"
+   ],
+   "note": ""
+  },
+  "c_sistemlere_temel_yasa_uygulamasi": {
+   "refs": [
+    "c_sistem_tek_cisim"
+   ],
+   "note": ""
+  },
+  "c_yan_yana_ve_iple_bagli_cisimler": {
+   "refs": [
+    "c_temas_ip"
+   ],
+   "note": ""
+  },
+  "c_makarali_ve_egik_duzlem_sistemleri": {
+   "refs": [
+    "c_makara",
+    "c_egik_duzlem"
+   ],
+   "note": ""
+  },
+  "c_surtunme_kuvveti_tanimi_ve_yonu": {
+   "refs": [
+    "c_surtunme_buyukluk"
+   ],
+   "note": ""
+  },
+  "c_surtunme_katsayisi": {
+   "refs": [
+    "c_surtunme_buyukluk"
+   ],
+   "note": ""
+  },
+  "c_statik_ve_kinetik_surtunme": {
+   "refs": [
+    "c_statik",
+    "c_kinetik"
+   ],
+   "note": ""
+  },
+  "c_surtunmenin_uygulanmasi": {
+   "refs": [
+    "c_duvar",
+    "c_ust_uste"
+   ],
+   "note": ""
+  },
+  "c_arac_ici_cisimler": {
+   "refs": [
+    "c_ivmeli_arac"
+   ],
+   "note": ""
+  },
+  "c_asansordeki_cisimler": {
+   "refs": [
+    "c_asansor"
+   ],
+   "note": ""
+  }
+ }
+}

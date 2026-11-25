@@ -105,8 +105,8 @@ async def new_topic(topic_id: str) -> str:
 
 
 def answers_for(key: str, pre: Assessment, cmap: ConceptMap) -> list[Answer]:
-    order = cmap.topological_order() or [c.id for c in cmap.concepts]
-    weak = order[-1:]  # B'nin bilmediği kavram
+    last = cmap.main_order()[-1]
+    weak = [last, *(c.id for c in cmap.children(last))]  # B'nin bilmediği ana kavram
     answers = []
     for q in pre.questions:
         correct = next(i for i, o in enumerate(q.options) if o.correct)
@@ -177,7 +177,7 @@ def report(topic_id: str, dirs: dict[str, Path]) -> str:
                 f"{planned.target_duration_sec} / {spoken_seconds(seg)}",
                 str(len(planned.missed_questions)),
             )
-    for c in cmap.concepts:
+    for c in cmap.main_concepts():
         if c.id not in rows:
             continue
         cells = [c.name]
@@ -212,7 +212,8 @@ def report(topic_id: str, dirs: dict[str, Path]) -> str:
     lines += [
         "## Gözlemler",
         "",
-        f"- Kavram sayısı: {len(cmap.concepts)}",
+        f"- Kavram sayısı: {len(cmap.main_concepts())} ana, "
+        f"{len(cmap.concepts) - len(cmap.main_concepts())} alt",
         f"- İlk segment dışında selamlamayla başlayan segment: A {greetings['a']}, "
         f"B {greetings['b']}",
         f"- İlgi alanı kullanılan segment: A {themes['a']}/{len(lessons['a'].segments)}, "

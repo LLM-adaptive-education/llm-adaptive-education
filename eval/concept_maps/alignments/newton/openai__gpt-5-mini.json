@@ -1,0 +1,109 @@
+{
+ "topic": "newton",
+ "model": "openai__gpt-5-mini",
+ "aligned_by": "Claude (Opus 5.5), 12 Kasım 2026",
+ "subconcepts": {
+  "c_tarihsel_kaynaklar": {
+   "refs": [],
+   "note": "kavram değil: tarihçe"
+  },
+  "c_gunluk_uygulamalar": {
+   "refs": [],
+   "note": "kavram değil: uygulama/örnek listesi"
+  },
+  "c_eylemsizlik_tanimi": {
+   "refs": [
+    "c_eylemsizlik"
+   ],
+   "note": ""
+  },
+  "c_net_kuvvet_sifir": {
+   "refs": [
+    "c_net_kuvvet_sifir"
+   ],
+   "note": ""
+  },
+  "c_eylemsizlik_ornekleri": {
+   "refs": [
+    "c_eylemsizlik"
+   ],
+   "note": "örnekler referansta eylemsizlik alt kavramının içinde"
+  },
+  "c_formul_fma": {
+   "refs": [
+    "c_fma"
+   ],
+   "note": ""
+  },
+  "c_ivme_kutle_iliskisi": {
+   "refs": [
+    "c_fma"
+   ],
+   "note": ""
+  },
+  "c_birimler_grafik": {
+   "refs": [
+    "c_fma",
+    "c_kuvvet_ivme_grafigi"
+   ],
+   "note": ""
+  },
+  "c_uygulamalar_bagli_cisimler": {
+   "refs": [
+    "c_temas_ip",
+    "c_makara",
+    "c_egik_duzlem"
+   ],
+   "note": "üç alt kavram tek alt kavramda"
+  },
+  "c_etki_tepki_tanimi": {
+   "refs": [
+    "c_etki_tepki_esit_zit",
+    "c_etki_tepki_farkli_cisim"
+   ],
+   "note": "tanımı farklı cisimleri de içeriyor"
+  },
+  "c_etki_tepki_ornekler": {
+   "refs": [
+    "c_etki_tepki_esit_zit"
+   ],
+   "note": ""
+  },
+  "c_serbest_cisim_diyagrami": {
+   "refs": [
+    "c_serbest_cisim"
+   ],
+   "note": ""
+  },
+  "c_surtunme_turleri_katsayilar": {
+   "refs": [
+    "c_surtunme_buyukluk",
+    "c_statik",
+    "c_kinetik"
+   ],
+   "note": ""
+  },
+  "c_ip_makara_vegerilme": {
+   "refs": [
+    "c_sistem_tek_cisim",
+    "c_temas_ip",
+    "c_makara"
+   ],
+   "note": ""
+  },
+  "c_egritic_ve_asansor": {
+   "refs": [
+    "c_egik_duzlem",
+    "c_ivmeli_arac",
+    "c_asansor"
+   ],
+   "note": "üç farklı ana kavramdan alt kavram tek alt kavramda"
+  },
+  "c_ustuste_cisimler": {
+   "refs": [
+    "c_ust_uste"
+   ],
+   "note": ""
+  }
+ }
+}

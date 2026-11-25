@@ -3,21 +3,21 @@
   "kind": "post",
   "language": "tr",
   "questions": [
-    { "id": "q_post_01", "concept_ids": ["c_fotosentez"],
+    { "id": "q_post_01", "concept_ids": ["c_girdiler"],
       "stem": "Aşağıdakilerden hangisi fotosentez için gereklidir?",
       "options": [
         { "text": "Işık", "correct": true },
         { "text": "Oksijen" },
         { "text": "Glikoz" }
       ] },
-    { "id": "q_post_02", "concept_ids": ["c_klorofil"],
+    { "id": "q_post_02", "concept_ids": ["c_isik_sogurma"],
       "stem": "Klorofil en az hangi renk ışığı soğurur?",
       "options": [
         { "text": "Yeşil", "correct": true },
         { "text": "Kırmızı" },
         { "text": "Mavi" }
       ] },
-    { "id": "q_post_03", "concept_ids": ["c_denklem"],
+    { "id": "q_post_03", "concept_ids": ["c_denklem_taraflar"],
       "stem": "Fotosentezde karbondioksit ne olarak yer alır?",
       "options": [
         { "text": "Girdi (tepkimeye giren madde)", "correct": true },
