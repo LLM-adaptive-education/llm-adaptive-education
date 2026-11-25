@@ -111,3 +111,29 @@ async def test_lesson_requires_pre_test(client, example):
     assert resp.status_code == 409
     resp = await client.post("/lessons", json={"topic_id": "topic_yok", "learner_id": learner})
     assert resp.status_code == 404
+
+
+async def test_topic_from_pasted_text_only(client):
+    resp = await client.post("/topics", data={"topic": "Fotosentez / giriş", "text": SOURCE})
+    assert resp.status_code == 202
+    topic = resp.json()["id"]
+    await client.get(f"/jobs/{topic}/events")
+    assert (await client.get(f"/topics/{topic}")).json()["ready"]
+    upload_dir = settings.runs_dir / topic / "uploads"
+    uploads = sorted(str(p.relative_to(upload_dir)) for p in upload_dir.rglob("*") if p.is_file())
+    assert uploads == ["01/Fotosentez_giriş.txt"]
+    sources = json.loads((settings.runs_dir / topic / "01_sources.json").read_text())
+    assert sources["sources"][0]["title"] == "Fotosentez giriş"
+
+
+async def test_topic_needs_file_or_text(client):
+    resp = await client.post("/topics", data={"topic": "Fotosentez", "text": "   "})
+    assert resp.status_code == 422
+
+
+async def test_unreadable_file_error_is_shown_without_class_name(client):
+    files = {"files": ("bozuk.docx", b"bu bir word dosyasi degil")}
+    topic = (await client.post("/topics", data={"topic": "F"}, files=files)).json()["id"]
+    stream = events((await client.get(f"/jobs/{topic}/events")).text)
+    assert stream[-1]["type"] == "error"
+    assert stream[-1]["message"] == "dosya okunamadı: bozuk.docx"

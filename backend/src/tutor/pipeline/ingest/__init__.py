@@ -1,16 +1,24 @@
-"""Kaynak alma aşaması (Mod A). Mod B (web araştırması) Faz 2'de eklenecek."""
+"""Kaynak alma aşaması (Mod A): PDF, Word, PowerPoint, düz metin, HTML ve altyazı dosyaları;
+yapıştırılan metin API'de `.txt` dosyasına çevrilir. Mod B (web araştırması) henüz yok."""
 
 import re
 from pathlib import Path
 
+from tutor.errors import UserFacingError
 from tutor.schemas import Chunk, Source, SourceIndex
 
 from .chunk import split_pages
-from .extract import SUPPORTED_SUFFIXES, UnsupportedFileError, extract_pages, source_kind
+from .extract import (
+    SUPPORTED_SUFFIXES,
+    UnreadableFileError,
+    UnsupportedFileError,
+    extract_pages,
+    source_kind,
+)
 from .retrieval import LexicalRetriever
 
 
-class EmptySourceError(ValueError):
+class EmptySourceError(UserFacingError, ValueError):
     pass
 
 
@@ -56,6 +64,7 @@ __all__ = [
     "SUPPORTED_SUFFIXES",
     "EmptySourceError",
     "LexicalRetriever",
+    "UnreadableFileError",
     "UnsupportedFileError",
     "ingest_files",
 ]

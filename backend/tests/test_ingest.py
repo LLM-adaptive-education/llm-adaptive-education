@@ -3,6 +3,7 @@ import pytest
 from tutor.pipeline.ingest import (
     EmptySourceError,
     LexicalRetriever,
+    UnreadableFileError,
     UnsupportedFileError,
     ingest_files,
 )
@@ -51,7 +52,7 @@ def test_ingest_text_and_pdf(tmp_path):
 
 
 def test_unsupported_and_empty_files(tmp_path):
-    bad = tmp_path / "x.docx"
+    bad = tmp_path / "x.xyz"
     bad.write_bytes(b"x")
     with pytest.raises(UnsupportedFileError):
         ingest_files("t", [bad])
@@ -80,3 +81,106 @@ def test_lexical_retriever_ranks_relevant_chunk_first(tmp_path):
     index = ingest_files("Fotosentez", [txt])
     hits = LexicalRetriever(index.chunks).search("KLOROFİL ışık", k=1)
     assert hits and "Klorofil" in hits[0].text
+
+
+def test_ingest_docx_keeps_paragraph_and_table_order(tmp_path):
+    from docx import Document
+
+    doc = Document()
+    doc.add_heading("Fotosentez", level=1)
+    doc.add_paragraph("Klorofil ışığı soğurur.")
+    table = doc.add_table(rows=2, cols=2)
+    for r, row in enumerate([("Girdi", "Ürün"), ("Su", "Oksijen")]):
+        for c, value in enumerate(row):
+            table.cell(r, c).text = value
+    doc.add_paragraph("Glikoz üretilir.")
+    path = tmp_path / "notlar.docx"
+    doc.save(path)
+    index = ingest_files("Fotosentez", [path])
+    assert index.sources[0].kind == "text"
+    text = "\n\n".join(c.text for c in index.chunks)
+    assert text.index("Klorofil") < text.index("Su | Oksijen") < text.index("Glikoz")
+
+
+def test_ingest_pptx_one_page_per_slide_with_notes(tmp_path):
+    from pptx import Presentation
+    from pptx.util import Inches
+
+    prs = Presentation()
+    for title, body, notes in [
+        ("Işık tepkimeleri", "Tilakoitte gerçekleşir.", "Su burada parçalanır."),
+        ("Calvin döngüsü", "Stromada gerçekleşir.", ""),
+    ]:
+        slide = prs.slides.add_slide(prs.slide_layouts[1])
+        slide.shapes.title.text = title
+        slide.placeholders[1].text = body
+        if notes:
+            slide.notes_slide.notes_text_frame.text = notes
+    box = prs.slides[1].shapes.add_textbox(Inches(1), Inches(5), Inches(4), Inches(1))
+    box.text_frame.text = "ATP ve NADPH kullanılır."
+    path = tmp_path / "sunum.pptx"
+    prs.save(path)
+    index = ingest_files("Fotosentez", [path])
+    assert index.sources[0].kind == "slides"
+    assert [c.page for c in index.chunks] == [1, 2]
+    assert "Su burada parçalanır." in index.chunks[0].text
+    assert "ATP ve NADPH" in index.chunks[1].text
+
+
+def test_ingest_html_keeps_main_text(tmp_path):
+    body = " ".join(["Klorofil kırmızı ve mavi ışığı soğurur, yeşil ışığı yansıtır."] * 4)
+    html = (
+        "<html><head><title>Fotosentez</title></head><body>"
+        "<nav><a href='/'>Ana sayfa</a> | <a href='/x'>Menü bağlantısı</a></nav>"
+        f"<article><h1>Fotosentez</h1><p>{body}</p>"
+        f"<p>Fotosentezde karbondioksit ve su kullanılır, oksijen açığa çıkar. {body}</p>"
+        "</article><footer>Tüm hakları saklıdır</footer></body></html>"
+    )
+    path = tmp_path / "sayfa.html"
+    path.write_text(html, encoding="utf-8")
+    index = ingest_files("Fotosentez", [path])
+    text = "\n".join(c.text for c in index.chunks)
+    assert index.sources[0].kind == "web"
+    assert "karbondioksit" in text
+    assert "Menü bağlantısı" not in text
+
+
+def test_transcripts_drop_timings_and_repeats(tmp_path):
+    vtt = tmp_path / "ders.vtt"
+    vtt.write_text(
+        "WEBVTT\nKind: captions\nLanguage: tr\n\n"
+        "NOTE bu bir not\nikinci satır\n\n"
+        "1\n00:00:01.000 --> 00:00:03.000 align:start\n<v Hoca>Fotosentez <c>ışıkla</c> olur.\n\n"
+        "2\n00:00:03.000 --> 00:00:05.000\n<v Hoca>Fotosentez <c>ışıkla</c> olur.\n"
+        "Klorofil yeşildir.\n",
+        encoding="utf-8",
+    )
+    srt = tmp_path / "ders.srt"
+    srt.write_text(
+        "1\r\n00:00:01,000 --> 00:00:03,000\r\nSu kullanılır.\r\n\r\n"
+        "2\r\n00:00:03,000 --> 00:00:05,000\r\nOksijen çıkar.\r\n",
+        encoding="utf-8",
+    )
+    index = ingest_files("Fotosentez", [vtt, srt])
+    texts = [c.text for c in index.chunks]
+    assert texts == ["Fotosentez ışıkla olur. Klorofil yeşildir.", "Su kullanılır. Oksijen çıkar."]
+    assert {s.kind for s in index.sources} == {"transcript"}
+
+
+def test_long_transcript_is_split_into_paragraphs():
+    from tutor.pipeline.ingest.extract import TRANSCRIPT_PARAGRAPH_CHARS, transcript_text
+
+    cues = "\n\n".join(
+        f"{n}\n00:00:{n:02d},000 --> 00:00:{n:02d},500\nnoktalama olmadan konuşma {n}"
+        for n in range(1, 60)
+    )
+    paragraphs = transcript_text(cues).split("\n\n")
+    assert len(paragraphs) > 1
+    assert all(len(p) < TRANSCRIPT_PARAGRAPH_CHARS + 100 for p in paragraphs)
+
+
+def test_corrupt_file_gives_short_error(tmp_path):
+    bad = tmp_path / "bozuk.docx"
+    bad.write_bytes(b"bu bir word dosyasi degil")
+    with pytest.raises(UnreadableFileError, match="dosya okunamadı: bozuk.docx"):
+        ingest_files("t", [bad])

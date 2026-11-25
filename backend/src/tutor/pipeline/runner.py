@@ -64,7 +64,7 @@ class TopicInput(BaseModel):
     topic: str
     language: str = "tr"
     strict_sources: bool = False
-    files: list[str]  # run_dir/uploads altındaki dosya adları
+    files: list[str]  # run_dir/uploads altındaki yollar ("01/notlar.pdf"; dosya adı olduğu gibi)
 
 
 async def prepare_topic(ctx: JobContext, inp: TopicInput) -> None:

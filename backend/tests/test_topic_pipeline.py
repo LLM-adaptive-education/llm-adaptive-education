@@ -282,7 +282,7 @@ async def test_create_topic_end_to_end_with_mock(client, tmp_path):
 
 
 async def test_topic_errors(client):
-    bad = {"files": ("x.docx", b"x")}
+    bad = {"files": ("x.xyz", b"x")}
     assert (await client.post("/topics", data={"topic": "t"}, files=bad)).status_code == 415
     assert (await client.get("/topics/topic_yok")).status_code == 404
 
