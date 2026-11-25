@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from tutor.config import settings
+from tutor.errors import UserFacingError
 
 from .models import EventType, Job, JobEvent
 
@@ -92,7 +93,7 @@ class InProcessJobQueue:
                 await fn(JobContext(self, job))
             except Exception as e:  # iş hatası olay olarak bildirilir, sunucu çökmez
                 job.status = "failed"
-                job.error = f"{type(e).__name__}: {e}"
+                job.error = str(e) if isinstance(e, UserFacingError) else f"{type(e).__name__}: {e}"
                 self._emit(job, "error", job.error)
                 return
             job.status = "done"

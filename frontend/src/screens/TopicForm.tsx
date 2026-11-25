@@ -3,7 +3,8 @@ import { createTopic } from "../api/client";
 import { Guide } from "../components/Guide/Guide";
 import { t } from "../i18n";
 
-const ACCEPT = ".pdf,.txt,.md,.vtt,.srt";
+const ACCEPT = ".pdf,.docx,.pptx,.txt,.md,.html,.htm,.vtt,.srt";
+const MAX_TEXT_CHARS = 200_000;
 const MAX_BYTES = 20 * 1024 * 1024;
 
 /** Konu ve kaynak girişi. Mod A (kaynak yükleme) çalışır; Mod B (yalnızca konu) henüz yok ve
@@ -11,6 +12,7 @@ const MAX_BYTES = 20 * 1024 * 1024;
 export function TopicForm({ nickname, onCreated }: { nickname: string; onCreated: (jobId: string, topic: string) => void }) {
   const [topic, setTopic] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [text, setText] = useState("");
   const [strict, setStrict] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,13 +31,15 @@ export function TopicForm({ nickname, onCreated }: { nickname: string; onCreated
     setBusy(true);
     setError(null);
     try {
-      const job = await createTopic(topic.trim(), files, strict);
+      const job = await createTopic(topic.trim(), files, text, strict);
       onCreated(job.id, topic.trim());
     } catch (err) {
       setError(t("error.generic", { message: String(err) }));
       setBusy(false);
     }
   };
+
+  const hasSource = files.length > 0 || text.trim().length > 0;
 
   return (
     <form className="card form" onSubmit={submit}>
@@ -107,6 +111,18 @@ export function TopicForm({ nickname, onCreated }: { nickname: string; onCreated
         )}
       </div>
 
+      <label className="field">
+        <span className="field-label">{t("topic.text")}</span>
+        <textarea
+          className="input textarea"
+          rows={5}
+          value={text}
+          maxLength={MAX_TEXT_CHARS}
+          placeholder={t("topic.text.placeholder")}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </label>
+
       <label className="toggle-row">
         <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} />
         <span>
@@ -118,8 +134,8 @@ export function TopicForm({ nickname, onCreated }: { nickname: string; onCreated
       {error && <p role="alert" className="notice">{error}</p>}
 
       <div className="actions">
-        <span className="muted small">{files.length === 0 ? t("topic.need_files") : ""}</span>
-        <button type="submit" className="button primary" disabled={!topic.trim() || files.length === 0 || busy}>
+        <span className="muted small">{!hasSource ? t("topic.need_files") : ""}</span>
+        <button type="submit" className="button primary" disabled={!topic.trim() || !hasSource || busy}>
           {t("topic.create")}
         </button>
       </div>

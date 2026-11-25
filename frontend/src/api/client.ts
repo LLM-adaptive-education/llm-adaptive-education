@@ -47,11 +47,12 @@ export const createLearner = (profile: ProfileIn) => post<LearnerProfile>("/lear
 export const getLearner = (id: string) => get<LearnerProfile>(`/learners/${id}`);
 
 // --- Konu ----------------------------------------------------------------------------
-export function createTopic(topic: string, files: File[], strictSources: boolean): Promise<JobRef> {
+export function createTopic(topic: string, files: File[], text: string, strictSources: boolean): Promise<JobRef> {
   const form = new FormData();
   form.append("topic", topic);
   form.append("strict_sources", String(strictSources));
   for (const f of files) form.append("files", f);
+  if (text.trim()) form.append("text", text.trim());
   return fetch(`${API_BASE}/topics`, { method: "POST", body: form }).then((r) => json<JobRef>(r));
 }
 export const getTopic = (id: string) => get<TopicSummary>(`/topics/${id}`);

@@ -39,6 +39,7 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
     - `src/i18n/` arayüz metinleri · `src/api/` backend istemcisi · `e2e/` tarayıcı akış testi
     - Geliştirme: `?fast=1` dersi 10 kat hızlı oynatır; `?example=1&autoplay=1` örnek dersi hazırlatıp oynatır; `?lesson=<id>` `runs/<id>/` altındaki hazır dersi oynatır (betiklerle üretilen dersler için)
 - `shared/json-schema/` (üretilir) · `shared/examples/` (elle yazılmış örnekler)
+- `eval/` — değerlendirme setleri. `concept_maps/`: konu kaynakları, elle hazırlanmış referans haritalar, model eşleştirmeleri ve puanlar (betikler `backend/scripts/eval_concept_maps.py`, `score_concept_maps.py`)
 - `runs/` — pipeline ara çıktıları, git'e girmez
 
 ## Kurallar
@@ -68,21 +69,30 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 
 ## Durum
 
-Faz 1 (26 Ekim–1 Kasım) sürüyor. Dönem 29 Kasım'da biter (bkz. tasarım dokümanı, Roadmap).
+Faz 4 (23–29 Kasım, entegrasyon ve kullanıcı denemesi) sürüyor. Dönem 29 Kasım'da biter (bkz. tasarım dokümanı, Roadmap).
 
 - **Bitti:**
     - repo iskeleti, şemalar, örnekler, tip üretimi
-    - LLM sağlayıcı katmanı (Gemini, OpenAI, EVREN, mock); varsayılan LLM Gemini `gemini-2.5-flash`
+    - LLM sağlayıcı katmanı (Gemini, OpenAI, EVREN, Anthropic, mock); varsayılan LLM Gemini `gemini-2.5-flash`
     - TTS: EVREN `voxcpm2` (`TTS_PROVIDER=evren`), kelime zamanlamaları süreden tahmin
     - süreç içi iş kuyruğu ve SSE
     - pedagoji kuralları; kural ihlalleri uyarıdır (`runs/llm_warnings/`), yeniden deneme yalnızca API hatası ve bozuk şema için
-    - üretim hattı: Mod A kaynak alma; Agent 1 (kavram haritası + tek serbest konu anlatımı + ön/son test, tek çağrı); planlayıcı (kod; yanlış cevaplanan soruları segmente yazar); Agent 2 (senaryo); Agent 3 (segment başına, konu anlatımının tamamını görür); medya
+    - üretim hattı: Mod A kaynak alma (PDF, Word, PowerPoint, metin, HTML, VTT/SRT altyazı, yapıştırılan metin); Agent 1 (kavram haritası + tek serbest konu anlatımı + ön/son test, tek çağrı); planlayıcı (kod; yanlış cevaplanan soruları segmente yazar); Agent 2 (senaryo); Agent 3 (segment başına, konu anlatımının tamamını görür); medya
     - hiyerarşik kavram haritası (12 Kasım): 3–8 ana kavram × 2–5 alt kavram, ön koşullar ve etiketli yan bağlantılar; ön test sabit test + çıkarım (P44, `pipeline/assessment`); segment = ana kavram, derinlik alt kavram düzeyinde
     - bütün ekranlar (tanıma testi → konu → ön test → ders → son test → sonuç)
     - gerçek LLM + gerçek TTS ile uçtan uca akış tarayıcıda çalışıyor (`E2E_TIMEOUT_SCALE=10 make e2e`)
     - KT2 kontrolü: aynı konudan iki profile iki farklı ders (`backend/scripts/kt2_two_profiles.py`, rapor `runs/kt2_<konu>.md`, dersler `?lesson=lesson_kt2_<konu>_a|b`)
+    - kavram haritası değerlendirmesi (`eval/concept_maps/`): üç konu, referans haritalar, dört model
 - **Sıradakiler:**
-    - değerlendirme seti (kurallar artık engellemediği için kaliteyi ölçmenin yolu); P28 (kelime sayısı) uyarıları sık
+    - ders kalitesi için değerlendirme seti (rubrik, sahte profiller, LLM-as-judge); P28 (kelime sayısı) uyarıları sık
+    - çıkarımın (P44) etkisini ölçmek: yanlış cevaplanan tek bir ileri soru birden fazla alt kavramı 0 yapıyor; ana kavram puanı kısmi kanıttan hesaplanabiliyor
+    - kullanıcı denemesi (5–10 kişi), demo ve dönem sonu raporu
+    - kalite bulguları (25 Kasım, Gemini ile e2e; konu `topic_8a6fba1f47`, ders `lesson_3a458a3942`):
+        - doğru şık hiçbir soruda ilk sırada değil (14/14); kod şıkları karıştırmıyor (P5). E2E'nin "2. şık = yanlış cevap" varsayımı da gerçek LLM'de geçersiz, sonuç ekranındaki puanlar anlamsız
+        - Agent 1 "Fotosenteze Giriş" ana kavramı üretti; P43 yasaklıyor ama yalnızca prompt'ta (kaynak 3 cümleydi)
+        - P28: 3 segmentin 2'sinde seslendirme hedefin %23–25 altında; bir segmentte P42 (LaTeX görsel bölgesinde)
+        - e2e'nin `07_ders_oynuyor` ekran görüntüsünde tahta boş; `?lesson=` ile açınca içerik görünüyor (ilk ses geç yükleniyor olabilir)
+        - Gemini düşünme token'ları `llm_calls.jsonl`'a girmiyor (`candidates_token_count`); maliyet olduğundan düşük görünür
     - Mod B araştırması (LLM'in yerleşik web arama aracı)
     - gerçek görsel sağlayıcısı, forced alignment, ses dosyalarını MP3'e çevirme
     - sabit sesli TTS sağlayıcısı: EVREN `voxcpm2` sesi sabitleyemiyor, her adım farklı sesle okunabiliyor (bkz. docs/tts_arastirmasi.md)

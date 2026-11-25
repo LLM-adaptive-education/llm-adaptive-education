@@ -1,5 +1,6 @@
 """Konu uç noktaları: konu oluşturma (Mod A), ön test, cevap gönderme."""
 
+import re
 from pathlib import Path
 from typing import Annotated
 
@@ -25,25 +26,35 @@ from tutor.schemas.common import Id
 router = APIRouter(prefix="/topics", tags=["topics"])
 
 MAX_FILE_BYTES = 20 * 1024 * 1024
+MAX_TEXT_CHARS = 200_000
+"""Yapıştırılan metnin üst sınırı (konu paketinin kaynak sınırıyla aynı)."""
 
 
 @router.post("", response_model=Job, status_code=202)
 async def create_topic(
     request: Request,
     topic: Annotated[str, Form(min_length=1, max_length=200)],
-    files: Annotated[list[UploadFile], File()],
+    files: Annotated[list[UploadFile], File()] = [],  # noqa: B006 (FastAPI varsayılanı kopyalar)
+    text: Annotated[str, Form(max_length=MAX_TEXT_CHARS)] = "",
     strict_sources: Annotated[bool, Form()] = False,
 ) -> Job:
-    """Mod A: kaynak dosyalarıyla yeni konu. İlerleme: GET /jobs/{id}/events."""
+    """Mod A: kaynak dosyaları ve/veya yapıştırılan metinle yeni konu. En az biri gerekir.
+    Yapıştırılan metin, adı konu olan bir `.txt` dosyası gibi işlenir.
+    İlerleme: GET /jobs/{id}/events."""
     uploads: list[tuple[str, bytes]] = []
-    for n, f in enumerate(files, start=1):
-        name = Path(f.filename or f"dosya_{n}").name
+    for f in files:
+        name = Path(f.filename or f"file_{len(uploads) + 1}").name
         if Path(name).suffix.lower() not in SUPPORTED_SUFFIXES:
             raise HTTPException(415, f"desteklenmeyen dosya türü: {name}")
         data = await f.read()
         if len(data) > MAX_FILE_BYTES:
             raise HTTPException(413, f"dosya çok büyük: {name}")
-        uploads.append((f"{n:02d}_{name}", data))
+        uploads.append((f"{len(uploads) + 1:02d}/{name}", data))
+    if text.strip():
+        stem = re.sub(r"[\\/:*?\"<>|\s]+", "_", topic).strip("._") or "text"
+        uploads.append((f"{len(uploads) + 1:02d}/{stem}.txt", text.strip().encode("utf-8")))
+    if not uploads:
+        raise HTTPException(422, "en az bir dosya ya da metin gerekli")
     inp = TopicInput(
         topic=topic,
         language=settings.default_language,
@@ -53,9 +64,10 @@ async def create_topic(
 
     async def run(ctx: JobContext) -> None:
         upload_dir = ctx.run_dir / "uploads"
-        upload_dir.mkdir(exist_ok=True)
-        for name, data in uploads:
-            (upload_dir / name).write_bytes(data)
+        for name, data in uploads:  # her dosya kendi klasöründe: aynı adlı dosyalar çakışmaz
+            path = upload_dir / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
         await prepare_topic(ctx, inp)
 
     return request.app.state.queue.submit("topic", run)
