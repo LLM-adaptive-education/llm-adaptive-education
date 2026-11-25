@@ -19,9 +19,12 @@ from tutor.schemas import (
     ConceptResult,
     PublicAssessment,
     Results,
+    SourceIndex,
+    TopicSource,
     TopicSummary,
 )
 from tutor.schemas.common import Id
+from tutor.schemas.source import SourceMode
 
 router = APIRouter(prefix="/topics", tags=["topics"])
 
@@ -37,10 +40,18 @@ async def create_topic(
     files: Annotated[list[UploadFile], File()] = [],  # noqa: B006 (FastAPI varsayılanı kopyalar)
     text: Annotated[str, Form(max_length=MAX_TEXT_CHARS)] = "",
     strict_sources: Annotated[bool, Form()] = False,
+    mode: Annotated[SourceMode, Form()] = "A",
 ) -> Job:
-    """Mod A: kaynak dosyaları ve/veya yapıştırılan metinle yeni konu. En az biri gerekir.
-    Yapıştırılan metin, adı konu olan bir `.txt` dosyası gibi işlenir.
-    İlerleme: GET /jobs/{id}/events."""
+    """Yeni konu. İlerleme: GET /jobs/{id}/events.
+
+    - Mod A: kaynak dosyaları ve/veya yapıştırılan metin; en az biri gerekir. Yapıştırılan
+      metin, adı konu olan bir `.txt` dosyası gibi işlenir.
+    - Mod B: yalnızca konu; kaynakları web araştırması bulur. Dosya ve metin verilmez."""
+    if mode == "B":
+        if files or text.strip():
+            raise HTTPException(422, "web araştırmasında dosya ya da metin verilmez")
+        inp = TopicInput(topic=topic, language=settings.default_language, mode="B")
+        return request.app.state.queue.submit("topic", lambda ctx: prepare_topic(ctx, inp))
     uploads: list[tuple[str, bytes]] = []
     for f in files:
         name = Path(f.filename or f"file_{len(uploads) + 1}").name
@@ -86,11 +97,14 @@ def get_topic(topic_id: str) -> TopicSummary:
     if not store.has("02_concept_map"):
         return TopicSummary(id=topic_id, ready=False)
     cmap = store.load("02_concept_map", ConceptMap)
+    index = store.load("01_sources", SourceIndex)
     return TopicSummary(
         id=topic_id,
         ready=True,
         topic=cmap.topic,
+        mode=index.mode,
         concepts=[cmap.concept(cid).name for cid in cmap.main_order()],
+        sources=[TopicSource(title=s.title, uri=s.uri) for s in index.sources],
     )
 
 

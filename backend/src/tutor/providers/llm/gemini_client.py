@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, ValidationError
 
-from .base import LLMClient, LLMError, LLMUsage
+from .base import FoundSource, LLMClient, LLMError, LLMUsage
 
 
 class GeminiClient(LLMClient):
@@ -31,8 +31,38 @@ class GeminiClient(LLMClient):
             parsed = output_type.model_validate_json(response.text)
         except ValidationError as e:
             raise LLMError(f"Gemini çıktısı şemaya uymuyor: {e}") from e
-        meta = response.usage_metadata
-        return parsed, LLMUsage(
-            input_tokens=getattr(meta, "prompt_token_count", 0) or 0,
-            output_tokens=getattr(meta, "candidates_token_count", 0) or 0,
+        return parsed, _usage(response)
+
+    async def _search(
+        self, *, system: str, user: str, model: str
+    ) -> tuple[list[FoundSource], LLMUsage]:
+        """Google Search aracıyla arama. Gemini 2.5'te araç ile JSON şeması birlikte
+        kullanılamaz (25 Kasım denemesi); bu yüzden metin cevabı kullanılmaz, kaynaklar
+        cevabın kaynak listesinden (grounding metadata) alınır. Başlık genellikle alan adıdır."""
+        response = await self._client.aio.models.generate_content(
+            model=model,
+            contents=user,
+            config=types.GenerateContentConfig(
+                system_instruction=system,
+                tools=[types.Tool(google_search=types.GoogleSearch())],
+            ),
         )
+        meta = response.candidates[0].grounding_metadata if response.candidates else None
+        found: list[FoundSource] = []
+        seen: set[str] = set()
+        for chunk in (meta.grounding_chunks or []) if meta else []:
+            web = chunk.web
+            if web and web.uri and web.uri not in seen:
+                seen.add(web.uri)
+                found.append(FoundSource(url=web.uri, title=web.title or web.uri))
+        if not found:
+            raise LLMError("Gemini araması kaynak döndürmedi")
+        return found, _usage(response)
+
+
+def _usage(response: types.GenerateContentResponse) -> LLMUsage:
+    meta = response.usage_metadata
+    return LLMUsage(
+        input_tokens=getattr(meta, "prompt_token_count", 0) or 0,
+        output_tokens=getattr(meta, "candidates_token_count", 0) or 0,
+    )

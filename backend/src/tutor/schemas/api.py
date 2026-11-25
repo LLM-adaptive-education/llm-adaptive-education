@@ -8,6 +8,7 @@ from pydantic import Field
 from .assessment import Answer
 from .common import Id, Strict
 from .profile import AgeRange, Education, LearningPreference, LearningStyle, Pace, Tone
+from .source import SourceMode
 
 
 class ProfileIn(Strict):
@@ -35,13 +36,22 @@ class LessonRequest(Strict):
     learner_id: Id
 
 
+class TopicSource(Strict):
+    """Konunun dayandığı kaynak (konu hazır ekranında listelenir)."""
+
+    title: str
+    uri: str | None = Field(default=None, description="Web kaynağıysa adresi (Mod B).")
+
+
 class TopicSummary(Strict):
     id: str
     ready: bool
     topic: str | None = None
+    mode: SourceMode | None = None
     concepts: list[str] = Field(
         default_factory=list, description="Ana kavramların adları, ders sırasıyla."
     )
+    sources: list[TopicSource] = Field(default_factory=list)
 
 
 class ConceptResult(Strict):

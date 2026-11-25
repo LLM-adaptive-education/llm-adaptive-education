@@ -12,7 +12,10 @@ from pydantic import BaseModel
 
 from tutor.config import settings
 
-from .base import LLMClient, LLMError, LLMUsage
+from .base import FoundSource, LLMClient, LLMError, LLMUsage
+
+MOCK_SEARCH_HOST = "https://mock.invalid"
+"""Mock aramanın döndürdüğü adresler; `.invalid` alan adı gerçek ağda çözülemez."""
 
 Responder = Callable[[str, str], BaseModel]
 
@@ -35,6 +38,19 @@ class MockLLMClient(LLMClient):
         if not isinstance(result, output_type):
             raise LLMError(f"mock yanıtı {output_type.__name__} değil")
         return result, LLMUsage(len(system.split()) + len(user.split()), 0)
+
+    async def _search(
+        self, *, system: str, user: str, model: str
+    ) -> tuple[list[FoundSource], LLMUsage]:
+        """Üç sahte kaynak; sayfalarını `MockWebFetcher` üretir."""
+        self.calls.append({"system": system, "user": user, "output_type": None})
+        if settings.mock_llm_delay_seconds:
+            await asyncio.sleep(settings.mock_llm_delay_seconds)
+        found = [
+            FoundSource(url=f"{MOCK_SEARCH_HOST}/kaynak-{n}", title=f"mock.invalid ({n})")
+            for n in range(1, 4)
+        ]
+        return found, LLMUsage(len(system.split()) + len(user.split()), 0)
 
 
 def fake_instance[T: BaseModel](model: type[T]) -> T:

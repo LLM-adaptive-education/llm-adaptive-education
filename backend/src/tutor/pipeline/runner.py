@@ -7,7 +7,7 @@ import json
 import time
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from tutor.config import settings
 from tutor.jobs import JobContext
@@ -24,10 +24,12 @@ from tutor.schemas import (
     SourceIndex,
     TopicKnowledge,
 )
+from tutor.schemas.source import SourceMode
 
-from .ingest import ingest_files
+from .ingest import SourceFile, ingest_files
 from .media import MediaBuilder
 from .planner import plan_lesson
+from .research import ResearchError, research
 from .storyboard import build_storyboard
 from .topic import build_topic_package, render_markdown
 from .writer import write_segment
@@ -63,22 +65,44 @@ class RunStore:
 class TopicInput(BaseModel):
     topic: str
     language: str = "tr"
+    mode: SourceMode = "A"  # A: kullanıcının kaynakları, B: web araştırması
     strict_sources: bool = False
-    files: list[str]  # run_dir/uploads altındaki yollar ("01/notlar.pdf"; dosya adı olduğu gibi)
+    # Mod A: run_dir/uploads altındaki yollar ("01/notlar.pdf"; dosya adı olduğu gibi)
+    files: list[str] = Field(default_factory=list)
 
 
 async def prepare_topic(ctx: JobContext, inp: TopicInput) -> None:
-    """Konu düzeyi işler (Agent 1): kaynak alma → konu bilgisi + kavram haritası + ön test +
-    son test (tek çağrı). Konu bilgisi ayrıca okunabilir md olarak `konu_bilgisi.md`'ye yazılır."""
+    """Konu düzeyi işler: (Mod B: web araştırması →) kaynak alma → Agent 1: konu bilgisi +
+    kavram haritası + ön test + son test (tek çağrı). Konu bilgisi ayrıca okunabilir md olarak
+    `konu_bilgisi.md`'ye yazılır."""
     store = RunStore(ctx.run_dir)
     store.save("00_input", inp)
 
     if not store.has("01_sources"):
+        files: list[Path | SourceFile]
+        if inp.mode == "B":
+            ctx.emit("progress", "Web'de kaynak aranıyor", stage="research")
+            started = time.perf_counter()
+            try:
+                files, log = await research(inp.topic, inp.language, ctx.run_dir)
+            except ResearchError as e:
+                if e.log:  # neyin bulunup neden atlandığı başarısız aramada da kaydedilir
+                    store.save("00_research", e.log)
+                raise
+            finally:
+                store.record_timing("research", time.perf_counter() - started)
+            store.save("00_research", log)
+            ctx.emit("progress", "Kaynaklar bulundu", stage="research", sources=len(files))
+        else:
+            files = [ctx.run_dir / "uploads" / name for name in inp.files]
         ctx.emit("progress", "Kaynaklar okunuyor", stage="ingest")
         started = time.perf_counter()
-        files = [ctx.run_dir / "uploads" / name for name in inp.files]
         index = ingest_files(
-            inp.topic, files, language=inp.language, strict_sources=inp.strict_sources
+            inp.topic,
+            files,
+            language=inp.language,
+            strict_sources=inp.strict_sources,
+            mode=inp.mode,
         )
         store.save("01_sources", index)
         store.record_timing("ingest", time.perf_counter() - started)

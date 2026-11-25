@@ -6,6 +6,7 @@ alt kavramlar, ön koşullar, yan bağlantılar). Konu bilgisi tek bir serbest a
 Kural ihlalleri çıktıyı reddetmez, `warn()` ile kaydedilir; kodun düzeltebildiğini kod düzeltir."""
 
 import difflib
+import random
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -192,20 +193,21 @@ def _fallback_knowledge(cmap: ConceptMap) -> str:
 def _assessment(
     questions: list[QuestionOut], kind: str, topic_id: str, language: str, ids: dict[str, str]
 ) -> Assessment:
-    return Assessment(
-        id=f"as_{kind}_{topic_id}",
-        kind=kind,
-        language=language,
-        questions=[
-            Question(
-                id=f"q_{kind}_{n:02d}",
-                stem=q.stem,
-                options=[Option(text=o.text, correct=o.correct) for o in q.options],
-                concept_ids=concept_ids,
-            )
-            for n, (q, concept_ids) in enumerate(_linked(questions, ids, kind), start=1)
-        ],
-    )
+    assessment_id = f"as_{kind}_{topic_id}"
+    out = []
+    for n, (q, concept_ids) in enumerate(_linked(questions, ids, kind), start=1):
+        question_id = f"q_{kind}_{n:02d}"
+        options = [Option(text=o.text, correct=o.correct) for o in q.options]
+        shuffle_options(options, f"{assessment_id}/{question_id}")
+        out.append(Question(id=question_id, stem=q.stem, options=options, concept_ids=concept_ids))
+    return Assessment(id=assessment_id, kind=kind, language=language, questions=out)
+
+
+def shuffle_options(options: list[Option], seed: str) -> None:
+    """P5: doğru şıkkın yeri tahmin edilemesin diye şıkları karıştırır (LLM doğru şıkkı
+    neredeyse hiç ilk sıraya koymuyor; 26 Kasım). Tohum sabittir: aynı soru her seferinde
+    aynı sırayı alır, yeniden işlemede (ör. değerlendirme betikleri) sonuç değişmez."""
+    random.Random(seed).shuffle(options)
 
 
 def _linked(
@@ -260,6 +262,7 @@ __all__ = [
     "build_topic_package",
     "format_chunks",
     "render_markdown",
+    "shuffle_options",
     "slug",
     "to_package",
 ]

@@ -659,6 +659,7 @@ export interface SourceIndex {
 export interface Source {
   id: string;
   kind: "pdf" | "slides" | "text" | "transcript" | "web";
+  title: string;
   uri: string | null;
   accessed_at: string | null;
   /**
@@ -698,8 +699,23 @@ export interface TopicSummary {
   id: string;
   ready: boolean;
   topic: string | null;
+  mode: ("A" | "B") | null;
   /**
    * Ana kavramların adları, ders sırasıyla.
    */
   concepts: string[];
+  sources: TopicSource[];
+}
+/**
+ * Konunun dayandığı kaynak (konu hazır ekranında listelenir).
+ *
+ * This interface was referenced by `Schemas`'s JSON-Schema
+ * via the `definition` "TopicSource".
+ */
+export interface TopicSource {
+  title: string;
+  /**
+   * Web kaynağıysa adresi (Mod B).
+   */
+  uri: string | null;
 }

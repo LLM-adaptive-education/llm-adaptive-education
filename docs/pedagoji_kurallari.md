@@ -16,7 +16,7 @@ Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kayna
 | P2 | Her soru bir ya da birkaç kavrama (genellikle alt kavramlara) bağlıdır. Her ana kavram ön testte en az bir soruyla, doğrudan ya da alt kavramları üzerinden ölçülür. | kod |
 | P3 | Her sorunun tam bir doğru şıkkı vardır. Şıklar birbirini tekrar etmez. | kod |
 | P4 | Yanlış şıklar rastgele ya da kolayca elenecek türden değildir; o kavramda yapılan yaygın hatalara dayanır. Şıklar etiketlenmez: öğrencinin hatası, yanlış cevapladığı soru olarak derse verilir (P13). | prompt |
-| P5 | Sorular tahminle ya da sorunun kendisinden çıkarılabilecek ipuçlarıyla doğru cevaplanamaz. En uzun ya da en ayrıntılı şık sistematik olarak doğru şık olmaz. | prompt |
+| P5 | Sorular tahminle ya da sorunun kendisinden çıkarılabilecek ipuçlarıyla doğru cevaplanamaz. En uzun ya da en ayrıntılı şık sistematik olarak doğru şık olmaz. Doğru şıkkın yeri tahmin edilemez: şıkların sırasını kod karıştırır (26 Kasım; LLM doğru şıkkı neredeyse hiç ilk sıraya koymuyordu). | prompt (şık sırası: kod) |
 | P6 | Son test ön testle aynı ana kavramları ölçer ama aynı soruları içermez (paralel form). | prompt (kavram kapsamı: kod) |
 | P44 | **Çıkarım:** Doğrudan ölçülmeyen kavramın durumu harita üzerinden çıkarılır. Onu gerektiren bir kavram (ön koşulu olduğu kavram ya da ana kavramı) tamamen doğru cevaplandıysa biliniyor; gerektirdiği bir kavram (ön koşulu ya da alt kavramı) tamamen yanlış cevaplandıysa bilinmiyor sayılır. Çakışmada "biliniyor" kazanır; kanıt yoksa ölçülmemiş kalır. Ana kavramın puanı alt kavramlarının ve varsa kendi doğrudan ölçümünün ortalamasıdır. | kod |
 

@@ -266,8 +266,13 @@ async def test_create_topic_end_to_end_with_mock(client, tmp_path):
 
     pre = (await client.get(f"/topics/{job['id']}/pre-test")).json()
     assert "correct" not in json.dumps(pre)
+    stored = json.loads((tmp_path / job["id"] / "03_pre_test.json").read_text())
+    correct = {
+        q["id"]: [o["correct"] for o in q["options"]].index(True) for q in stored["questions"]
+    }
     answers = [
-        {"question_id": q["id"], "option_index": 0, "response_ms": 3000} for q in pre["questions"]
+        {"question_id": q["id"], "option_index": correct[q["id"]], "response_ms": 3000}
+        for q in pre["questions"]
     ]
     resp = await client.post(
         f"/topics/{job['id']}/pre-test/answers", json={"learner_id": "lr_x", "answers": answers}
@@ -295,3 +300,22 @@ async def test_learner_id_cannot_escape_run_dir(client):
         f"/topics/{job['id']}/pre-test/answers", json={"learner_id": "../../x", "answers": []}
     )
     assert resp.status_code == 422
+
+
+def test_options_are_shuffled_deterministically():
+    """P5: doğru şıkkın yeri tahmin edilemez; aynı soru her seferinde aynı sırayı alır."""
+    from tutor.pipeline.topic import shuffle_options
+    from tutor.schemas import Option
+
+    def positions() -> list[int]:
+        out = []
+        for n in range(40):
+            options = [Option(text=f"ş{i}", correct=i == 0) for i in range(4)]
+            shuffle_options(options, f"as_pre_topic_x/q_pre_{n:02d}")
+            out.append(next(i for i, o in enumerate(options) if o.correct))
+        return out
+
+    first = positions()
+    assert first == positions()  # tekrarlanabilir
+    assert set(first) == {0, 1, 2, 3}  # doğru şık her konuda görülür
+    assert max(first.count(i) for i in range(4)) < 20  # tek bir yere yığılmaz

@@ -22,7 +22,7 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | Konu bilgisi dosyası | Agent 1, ders hazırlayan agent'ların ihtiyaç duyduğu bütün bilgiyi tek bir serbest konu anlatımı olarak yazar (`konu_bilgisi.md`). Kod için gereken yapı (kavramlar, tanımlar, kaynaklar, ön koşullar) ayrı olarak kavram haritasındadır. Agent 2 ve 3 ham kaynağı değil bu anlatımın tamamını okur; Mod A ve Mod B bu noktada birleşir. |
 | Pedagojik kararlar | Hangi kavramların, hangi sırayla, hangi derinlikte ve ne kadar sürede anlatılacağı kodla hesaplanır (ön test sonucundan) ve Agent 2'ye kısıt olarak verilir. Agent 2 bu kısıtlar içinde nasıl anlatılacağını tasarlar. |
 | Slayt yazıcı | Agent 3 segment (kavram) başına çağrılır ve bir kavramın bütün slaytlarını birlikte yazar; segmentler paralel üretilir. |
-| Mod B web araması | LLM sağlayıcısının yerleşik arama aracı kullanılır (OpenAI web search ya da Gemini Google Search grounding). Arayüz sağlayıcıdan bağımsız yazılır; yetersiz kalırsa ayrı bir arama API'sine geçilebilir. |
+| Mod B web araması | LLM sağlayıcısının yerleşik arama aracı kullanılır (OpenAI web search ya da Gemini Google Search grounding). Arayüz sağlayıcıdan bağımsız yazılır; yetersiz kalırsa ayrı bir arama API'sine geçilebilir. **Kaynaklar sağlayıcının kendi kaynak listesinden (grounding metadata, citation) alınır;** modelin yazdığı URL'lere güvenilmez (karar, 25 Kasım). Arama aracı ile JSON şeması birlikte kullanılamayan sağlayıcıda (Gemini 2.5 Flash, 25 Kasım denemesi) arama çağrısının metin cevabı kullanılmaz. Birlikte kullanılabilen sağlayıcıda JSON yalnızca ek bilgi (seçim nedeni) için kullanılır; listede olmayan URL atılır. Bulunan sayfalar indirilir ve Mod A ile aynı kaynak alma hattından geçer. Araştırma modeli ayrı ayarlanır (`LLM_RESEARCH`). |
 | Mod A'da dış bilgi | Aksi belirtilmedikçe agent verilen kaynakların dışından da bilgi kullanabilir. Kullanıcı isterse "sadece verilen kaynaklar" seçeneğiyle bu kapatılır. |
 | Ön test formatı | Sabit bir soru sayısı yok. LLM'den yalnızca 5 dakikada çözülebilecek çoktan seçmeli sorular hazırlaması istenir. |
 | Kavram haritası | Hiyerarşiktir (karar, 12 Kasım): konu kök; altında 3–8 **ana kavram**, her ana kavramın altında 2–5 **alt kavram**. Kavramlar arasında iki tür bağ vardır: sırayı belirleyen **ön koşullar** (ana ve alt kavramlar arasında; döngü kursa da atılmaz, 12 Kasım) ve sırayı belirlemeyen, etiketli **yan bağlantılar** (ör. "özel hâli", "karıştırılır"). Konunun kendisi kök olduğu için ayrıca bir "genel bakış" kavramı yazılmaz. |
@@ -177,7 +177,7 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 - **Puanlama ve çıkarım (kod, P44):** Önce soruların doğrudan ölçtüğü kavramların doğru oranı hesaplanır. Doğrudan ölçülmeyen kavram için: onu gerektiren (ön koşulu olduğu ya da alt kavramı olduğu) bir kavram tamamen doğru cevaplandıysa biliniyor (1); gerektirdiği bir kavram tamamen yanlış cevaplandıysa bilinmiyor (0) sayılır; ikisi çakışırsa "biliniyor" kazanır. Hiçbir kanıt yoksa kavram ölçülmemiş kalır. Ana kavramın puanı alt kavramlarının (ve varsa kendi doğrudan ölçümünün) ortalamasıdır. Hangi puanların çıkarımla bulunduğu sonuçta ayrıca tutulur (`inferred`).
 - **Son test:** Aynı yaklaşımla kısa, çoktan seçmeli bir test olarak hazırlanır. Dersin sonunda öğrenmenin gerçekleşip gerçekleşmediğini ölçer.
 - Ön ve son test aynı ana kavramları ölçmeli ama aynı soruları içermemeli (paralel formlar). Son test de aynı yöntemle puanlanır; böylece öğrenme kazanımı ana kavram bazında karşılaştırılabilir.
-- Her sorunun tam bir doğru şıkkı olur. Yanlış şıklar gerçekçidir: o kavramda yapılan yaygın hatalara dayanır. Şıklar ayrıca etiketlenmez (karar, 26 Ekim: yanılgı etiketleri kaldırıldı; bkz. P13).
+- Her sorunun tam bir doğru şıkkı olur. Şıkların sırasını kod, soru kimliğinden türeyen sabit bir tohumla karıştırır; doğru şıkkın yeri tahmin edilemez (P5, 26 Kasım). Yanlış şıklar gerçekçidir: o kavramda yapılan yaygın hatalara dayanır. Şıklar ayrıca etiketlenmez (karar, 26 Ekim: yanılgı etiketleri kaldırıldı; bkz. P13).
 - Yapısal kontroller kodla yapılır. Soruların kaynakla tutarlılığı ayrıca bir modelle denetlenmez (karar, 26 Ekim: eski P7 kaldırıldı).
 
 ### 5. Ders hazırlığı (kişiye özel): planlayıcı (kod) + Agent 2 + Agent 3
@@ -439,6 +439,7 @@ Ayrıntılar: [demo_incelemesi.md](demo_incelemesi.md).
 - `LLMClient` ortak arayüzünün arkasında Gemini, OpenAI ve EVREN (OpenAI uyumlu) bulunur. Varsayılan Gemini'dir.
 - Hangi prompt'un hangi sağlayıcı ve modeli kullanacağı bir yapılandırma dosyasında yazar (ör. B güçlü model, C ucuz model).
 - Her çağrı yapılandırılmış çıktı (JSON Schema) modunda yapılır ve Pydantic ile doğrulanır. İki sağlayıcının desteklediği JSON Schema özellikleri birebir aynı değildir; şemalar ikisinin de kabul ettiği ortak alt kümeyle yazılır. Faz 0'da küçük bir testle doğrulanır.
+    - **İstisna — web araması (Mod B, 25 Kasım):** Arama çağrısının çıktısı, sağlayıcının yapılandırılmış kaynak listesidir (grounding metadata, citation); modelin metin cevabı kaynak olarak kullanılmaz. Sağlayıcı arama aracıyla birlikte JSON şemasını destekliyorsa ek bilgiler için JSON da istenir, ama yalnızca kaynak listesindeki URL'ler kullanılır.
 - Bir sağlayıcı hata verirse diğerine geçilebilir.
 - Kodun zaten bildiği alanlar (id'ler, sıralar, süreler) LLM'e ürettirilmez, kod doldurur.
 - Her çağrı loglanır: sağlayıcı, model, prompt sürümü, token, süre, maliyet.
@@ -607,7 +608,7 @@ Kişi bazında bir ayrım yok; bütün işler birlikte yürütülür. Paralel ç
 ## Sonraki adımlar
 
 - [x] Kodu üç agent'lı yapıya geçir: Agent 1 (`konu_bilgisi.md` + kavram haritası + testler, tek çağrı), `LessonStoryboard` şeması ve Agent 2, Agent 3'ün senaryo ve md ile çalışması
-- [ ] Mod B araştırması (Agent 1 içinde, LLM'in yerleşik web arama aracı)
+- [x] Mod B araştırması (LLM'in yerleşik web arama aracı; 25 Kasım: Gemini, tek arama çağrısı, çok adımlı "yeterli mi" döngüsü sonraya)
 
 - [x] Pydantic şemalarının ilk sürümünü yaz: `SourceIndex`, `ConceptMap`, `LearnerProfile`, `Assessment`, `AssessmentResult`, `Lesson`
 - [x] Elle hazırlanmış örnek bir `Lesson` JSON'u oluştur. Böylece ders motoru planlayıcıyı beklemeden geliştirilebilir.

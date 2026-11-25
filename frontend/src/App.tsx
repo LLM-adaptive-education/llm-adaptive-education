@@ -6,6 +6,7 @@ import {
   getPreTest,
   submitPostTest,
   submitPreTest,
+  type TopicMode,
 } from "./api/client";
 import { Guide } from "./components/Guide/Guide";
 import { ThemeToggle } from "./components/ThemeToggle/ThemeToggle";
@@ -28,7 +29,7 @@ type Screen =
   | { name: "loading" }
   | { name: "profile" }
   | { name: "topic" }
-  | { name: "topicProgress"; topicId: string; topic: string }
+  | { name: "topicProgress"; topicId: string; topic: string; mode: TopicMode }
   | { name: "preTest"; topicId: string; test: PublicAssessment }
   | { name: "lesson"; topicId: string; lessonId: string }
   | { name: "postTest"; topicId: string; test: PublicAssessment }
@@ -144,13 +145,14 @@ export default function App() {
       )}
 
       {screen.name === "topic" && (
-        <TopicForm nickname={nickname} onCreated={(topicId, topic) => setScreen({ name: "topicProgress", topicId, topic })} />
+        <TopicForm nickname={nickname} onCreated={(topicId, topic, mode) => setScreen({ name: "topicProgress", topicId, topic, mode })} />
       )}
 
       {screen.name === "topicProgress" && (
         <TopicProgress
           topicId={screen.topicId}
           topic={screen.topic}
+          mode={screen.mode}
           learner={learner}
           onReady={() => topicReady(screen.topicId)}
           onError={fail}

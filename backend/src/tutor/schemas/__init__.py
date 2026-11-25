@@ -12,6 +12,7 @@ from .api import (
     LessonRequest,
     ProfileIn,
     Results,
+    TopicSource,
     TopicSummary,
 )
 from .assessment import (
@@ -86,6 +87,7 @@ __all__ = [
     "LessonRequest",
     "ProfileIn",
     "Results",
+    "TopicSource",
     "TopicSummary",
     "Answer",
     "Assessment",
