@@ -324,7 +324,11 @@ def git_state() -> dict:
 
     commit = git("rev-parse", "HEAD")
     if not commit:  # git deposu olmayan ortam (ör. Kaggle): commit dışarıdan verilir
-        return {"commit": os.environ.get("EVAL_GIT_COMMIT", ""), "dirty": False, "tags": []}
+        return {
+            "commit": os.environ.get("EVAL_GIT_COMMIT", ""),
+            "dirty": False,
+            "tags": os.environ.get("EVAL_GIT_TAGS", "").split(),
+        }
     return {
         "commit": commit,
         "dirty": bool(git("status", "--porcelain")),

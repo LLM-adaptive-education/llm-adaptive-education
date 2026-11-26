@@ -1,5 +1,5 @@
 {
-  "_doc": "Değerlendirme üretiminin yapılandırması (docs/degerlendirme_plani.md). Üretim başladıktan sonra değiştirilmez; değişirse yeni bir sürüm (eval-v2) olarak üretilir. EVREN model adları henüz doğrulanmadı (probe_structured_output.py).",
+  "_doc": "Değerlendirme üretiminin yapılandırması (docs/degerlendirme_plani.md). Üretim başladıktan sonra değiştirilmez; değişirse yeni bir sürüm (eval-v2) olarak üretilir. EVREN model adları henüz doğrulanmadı (probe_structured_output.py). Qwen2.5-72B çıkarıldı (26 Kasım): 4 bit ~41 GB, Kaggle 2xT4'e sığmıyor. Yerel Qwen2.5 modelleri Kaggle'da AWQ 4 bit sürümleriyle sunulur (rota adı aynı kalır; donanım ve nicemleme manifest'te).",
   "base_model": "gemini:gemini-2.5-flash",
   "topics_dir": "eval/concept_maps/topics",
   "topics": [
@@ -41,7 +41,6 @@
     "local:Qwen/Qwen2.5-7B-Instruct",
     "local:Qwen/Qwen2.5-14B-Instruct",
     "local:Qwen/Qwen2.5-32B-Instruct",
-    "local:Qwen/Qwen2.5-72B-Instruct",
     "local:Qwen/Qwen3.5-9B"
   ]
 }
