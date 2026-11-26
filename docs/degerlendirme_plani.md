@@ -110,6 +110,25 @@ Varsayım: ders başına ortalama 5 segment.
 
 Azaltma seçenekleri (gerekirse): ton deneyini 3 konuda yapmak (model başına −54), Agent 3'ü tek tekrarla çalıştırmak (model başına −60).
 
+### Maliyet tahmini (26 Kasım)
+
+Model başına üretim (6 konu): ~270 istek, ~1,2M girdi ve ~0,85M çıktı token'ı (düşünme hariç; 25–26 Kasım Gemini kayıtlarının medyanlarından: Agent 1 ~6K/8K, Agent 2 ~3K/3,5K, Agent 3 ~4K/2,3K; %10 yeniden deneme payı). Fiyatlar 1M token başına girdi/çıktı, 26 Kasım'da kontrol edildi; kullanmadan önce sağlayıcı sayfasından doğrulanmalı.
+
+| Model | Fiyat | Üretim (model başına) | Not |
+| --- | --- | --- | --- |
+| `gemini-2.5-flash` | $0,30 / $2,50 (çıktıya düşünme dahil) | ~$2,5–4,5 | Düşünme payı bilinmiyor; eleme turunda ölçülür. Mod B araması günde 1.500 istek ücretsiz |
+| `gpt-4.1` | $2 / $8 | ~$9 | |
+| `gpt-4o-mini` | $0,15 / $0,60 | ~$0,7 | |
+| EVREN (4 model) | Kredi | ? | Ücretsiz dönem 1 Kasım'da bitmiş olabilir; kota ve kredi doğrulanmalı |
+| Yerel Qwen (Kaggle) | $0 | GPU saati | Bkz. Kaggle |
+| Hakem: Claude Sonnet 5.5 (Batch) | $1 / $5 | ~$21 (toplam) | |
+| Hakem: Claude Haiku 5.5 (Batch) | $0,05 / $0,25 | ~$1 (toplam) | |
+| İkinci hakem: `gpt-4.1` (Batch, %20) | $1 / $4 | ~$4 (toplam) | |
+
+Toplam para: üretim ~$13–15 (EVREN hariç), değerlendirme ~$25–30.
+
+**Kaggle (yerel modeller):** 2×T4 (2×16 GB, fp16; bf16 ve FP8 yok), haftada 30 saat, oturum başına 12 saat (bazı kaynaklar 9). Üretim Kaggle not defterinin içinde çalışır: vLLM `localhost`'ta, `tutor_eval.generate` aynı makinede (`LOCAL_BASE_URL=http://localhost:8001/v1`); repo özel olduğu için GitHub erişim anahtarı Kaggle Secret olarak verilir; Agent 2/3'ün temel girdisi (`runs/eval/agent1` ve `agent2`'deki Gemini çıktıları) veri seti olarak yüklenir; çıktılar `/kaggle/working`'den indirilir. Sığanlar: Qwen2.5-7B (fp16, TP=2), 14B (AWQ), 32B (AWQ, TP=2, bağlam ~16–24K), Qwen3.5-9B (fp16, TP=2). 72B (AWQ ~41 GB) sığmaz; çıkarıldı. Süre tahmini (doğrulanmadı, ilk 30 dk'lık ölçümle düzeltilir): 7B ~1–1,5 sa, 9B ~1,5–2 sa, 14B ~2–3 sa, 32B ~5–7 sa; toplam ~10–14 sa.
+
 ### Değerlendirme modelleri (üretimden sonra)
 
 | Model | Rol | Neden |
