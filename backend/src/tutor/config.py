@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     # (kavram haritası + testler), hızlı model çok sayıda çağrıda (segment yazıcı, kontroller).
     llm_strong: str = "gemini:gemini-2.5-flash"
     llm_fast: str = "gemini:gemini-2.5-flash"
+    # Mod B web araştırması: yerleşik arama aracı olan bir sağlayıcı (Mimari kararlar 8).
+    llm_research: str = "gemini:gemini-2.5-flash"
+    research_max_sources: int = 5  # derse girecek en fazla sayfa
+    research_min_chars: int = 500  # bundan kısa metin çıkan sayfa atlanır
+    research_fetch_timeout_seconds: float = 15.0
+    research_max_page_bytes: int = 5 * 1024 * 1024
     llm_max_attempts: int = 3
     # Mock LLM her çağrıda bu kadar bekler; arayüzdeki bekleme ekranlarını API'siz görmek için.
     mock_llm_delay_seconds: float = 0

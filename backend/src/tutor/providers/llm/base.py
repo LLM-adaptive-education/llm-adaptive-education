@@ -26,6 +26,17 @@ class LLMUsage:
 
 
 @dataclass
+class FoundSource:
+    """Web aramasında bulunan kaynak. `url` sağlayıcının kaynak listesinden gelir; modelin
+    yazdığı metinden alınmaz (Mimari kararlar 8, web araması istisnası). Yönlendirme bağlantısı
+    olabilir; gerçek adres sayfa indirilirken bulunur."""
+
+    url: str
+    title: str
+    reason: str | None = None
+
+
+@dataclass
 class LLMResult[T: BaseModel]:
     output: T
     provider: str
@@ -65,6 +76,31 @@ class LLMClient(ABC):
             latency_ms = int((time.perf_counter() - started) * 1000)
             self._log(prompt_id, model, latency_ms, locals().get("usage"), error)
         return LLMResult(output, self.provider, model, usage, latency_ms)
+
+    async def search(
+        self, *, prompt_id: str, system: str, user: str, model: str
+    ) -> list[FoundSource]:
+        """Sağlayıcının yerleşik web arama aracıyla kaynak bulur (Mod B). Desteklemeyen
+        sağlayıcıda `LLMError`."""
+        started = time.perf_counter()
+        error: str | None = None
+        try:
+            found, usage = await self._search(system=system, user=user, model=model)
+        except LLMError as e:
+            error = str(e)
+            raise
+        except Exception as e:  # sağlayıcı SDK hataları tek tipe çevrilir
+            error = f"{type(e).__name__}: {e}"
+            raise LLMError(error) from e
+        finally:
+            latency_ms = int((time.perf_counter() - started) * 1000)
+            self._log(prompt_id, model, latency_ms, locals().get("usage"), error)
+        return found
+
+    async def _search(
+        self, *, system: str, user: str, model: str
+    ) -> tuple[list[FoundSource], LLMUsage]:
+        raise LLMError(f"{self.provider} sağlayıcısı web aramasını desteklemiyor")
 
     @abstractmethod
     async def _generate[T: BaseModel](

@@ -1,4 +1,35 @@
 {
+  "$defs": {
+    "TopicSource": {
+      "additionalProperties": false,
+      "description": "Konunun dayandığı kaynak (konu hazır ekranında listelenir).",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Web kaynağıysa adresi (Mod B).",
+          "title": "Uri"
+        }
+      },
+      "required": [
+        "title",
+        "uri"
+      ],
+      "title": "TopicSource",
+      "type": "object"
+    }
+  },
   "additionalProperties": false,
   "properties": {
     "id": {
@@ -21,6 +52,22 @@
       "default": null,
       "title": "Topic"
     },
+    "mode": {
+      "anyOf": [
+        {
+          "enum": [
+            "A",
+            "B"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mode"
+    },
     "concepts": {
       "description": "Ana kavramların adları, ders sırasıyla.",
       "items": {
@@ -28,13 +75,22 @@
       },
       "title": "Concepts",
       "type": "array"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/TopicSource"
+      },
+      "title": "Sources",
+      "type": "array"
     }
   },
   "required": [
     "id",
     "ready",
     "topic",
-    "concepts"
+    "mode",
+    "concepts",
+    "sources"
   ],
   "title": "TopicSummary",
   "type": "object"

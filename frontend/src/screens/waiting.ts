@@ -3,13 +3,13 @@ import type { LearnerProfile } from "../types/generated/schemas";
 
 /** Bekleme ekranlarında avatarın söyleyeceği cümleler. Kişisel cümleler profilden gelir;
  *  hiçbiri ilerleme ya da süre iddiası taşımaz. */
-export function waitingLines(kind: "topic" | "lesson", learner: LearnerProfile | null): string[] {
+export function waitingLines(kind: "topic" | "lesson", learner: LearnerProfile | null, mode: "A" | "B" = "A"): string[] {
   const name = learner?.nickname ?? "";
   const interest = learner?.hobbies[0];
   const personal = interest ? [t("wait.interest", { interest })] : [];
   if (kind === "topic") {
     return [
-      t("wait.topic.start", { name }),
+      t(mode === "B" ? "wait.topic.research" : "wait.topic.start", { name }),
       ...personal,
       t("wait.topic.warmup"),
       t("wait.tip.guess"),

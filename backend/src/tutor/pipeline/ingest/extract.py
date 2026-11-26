@@ -174,6 +174,15 @@ def _shape_texts(shape) -> list[str]:
 # --- HTML -------------------------------------------------------------------------------
 
 
+def html_title(data: bytes) -> str | None:
+    """Sayfanın başlığı (Mod B'de kaynak adı olarak); bulunamazsa None."""
+    import trafilatura
+
+    meta = trafilatura.extract_metadata(data)
+    title = (meta.title or "").strip() if meta else ""
+    return title or None
+
+
 def _html_text(data: bytes) -> str:
     """Sayfanın ana metni (menü, reklam ve alt bilgi atılır). Web bağlantıları da bunu kullanır."""
     import trafilatura

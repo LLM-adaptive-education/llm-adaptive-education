@@ -28,8 +28,8 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 ## Yapı
 
 - `backend/src/tutor/` — Python paketi
-    - `schemas/` sözleşme şemaları · `providers/` LLM, TTS ve görsel istemcileri · `prompts/<dil>/` prompt şablonları
-    - `pipeline/` aşamalar (Mimari kararlar 3–5). Konu: `ingest → topic` (Agent 1: konu bilgisi + kavram haritası + testler, tek çağrı; `konu_bilgisi.md`'yi kod yazar). Ders: `planner` (kod, kısıtlar) `→ storyboard` (Agent 2, senaryo) `→ writer` (Agent 3, segment başına, paralel) `→ media`.
+    - `schemas/` sözleşme şemaları · `providers/` LLM (web araması dahil), TTS, görsel istemcileri ve web sayfası indirici · `prompts/<dil>/` prompt şablonları
+    - `pipeline/` aşamalar (Mimari kararlar 3–5). Konu: (Mod B: `research` →) `ingest → topic` (Agent 1: konu bilgisi + kavram haritası + testler, tek çağrı; `konu_bilgisi.md`'yi kod yazar). Ders: `planner` (kod, kısıtlar) `→ storyboard` (Agent 2, senaryo) `→ writer` (Agent 3, segment başına, paralel) `→ media`.
     - LLM çıktı modelleri her aşamanın `models.py` dosyasındadır; `mocks.py` anahtarsız çalışma için sahte yanıtları üretir.
     - `jobs/` iş kuyruğu ve ilerleme olayları
     - `api/` FastAPI (`/jobs/{id}/events` SSE akışı) · `config.py` ayarlar
@@ -53,6 +53,7 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 4. **Pipeline aşamaları:** Her aşama JSON alır, JSON verir ve çıktısını `runs/<id>/` altına yazar. Aşamalar birbirinin iç yapısına dokunmaz; yalnızca şemalar üzerinden konuşur.
 5. **LLM çağrıları:**
     - Sadece `providers/` üzerinden yapılır. Her çağrı yapılandırılmış çıktı (JSON Schema) kullanır ve sonuç Pydantic ile doğrulanır.
+    - İstisna, web araması (Mod B): kaynaklar sağlayıcının kaynak listesinden (grounding metadata, citation) alınır; modelin yazdığı URL'ler kullanılmaz (tasarım dokümanı, Mimari kararlar 8).
     - Kodun zaten bildiği alanları (id'ler, sıralar, süreler, dosya yolları) LLM'e ürettirme; kod doldurur.
 6. **Prompt'lar koda gömülmez:** `backend/src/tutor/prompts/<dil>/` altında dosya olarak durur. Kullanıcıya görünen metinler de koda gömülmez; frontend'de `i18n/` kullanılır. Kodda Türkçeye özel varsayım yapma, dil `language` alanından gelir.
 7. **Anahtarsız çalışma ve testler:**
@@ -83,6 +84,7 @@ Faz 4 (23–29 Kasım, entegrasyon ve kullanıcı denemesi) sürüyor. Dönem 29
     - gerçek LLM + gerçek TTS ile uçtan uca akış tarayıcıda çalışıyor (`E2E_TIMEOUT_SCALE=10 make e2e`)
     - KT2 kontrolü: aynı konudan iki profile iki farklı ders (`backend/scripts/kt2_two_profiles.py`, rapor `runs/kt2_<konu>.md`, dersler `?lesson=lesson_kt2_<konu>_a|b`)
     - kavram haritası değerlendirmesi (`eval/concept_maps/`): üç konu, referans haritalar, dört model
+    - Mod B (yalnızca konu): Gemini Google Search ile tek arama çağrısı; kaynaklar API'nin kaynak listesinden, sayfalar indirilip Mod A hattından geçer (`pipeline/research`, kayıt `00_research.json`, model `LLM_RESEARCH`); konu hazır ekranında bulunan kaynaklar listelenir. Mock ile sınandı; gerçek Gemini ile uçtan uca denenmedi
 - **Sıradakiler:**
     - ders kalitesi için değerlendirme seti (rubrik, sahte profiller, LLM-as-judge); P28 (kelime sayısı) uyarıları sık
     - çıkarımın (P44) etkisini ölçmek: yanlış cevaplanan tek bir ileri soru birden fazla alt kavramı 0 yapıyor; ana kavram puanı kısmi kanıttan hesaplanabiliyor
@@ -93,6 +95,20 @@ Faz 4 (23–29 Kasım, entegrasyon ve kullanıcı denemesi) sürüyor. Dönem 29
         - P28: 3 segmentin 2'sinde seslendirme hedefin %23–25 altında; bir segmentte P42 (LaTeX görsel bölgesinde)
         - e2e'nin `07_ders_oynuyor` ekran görüntüsünde tahta boş; `?lesson=` ile açınca içerik görünüyor (ilk ses geç yükleniyor olabilir)
         - Gemini düşünme token'ları `llm_calls.jsonl`'a girmiyor (`candidates_token_count`); maliyet olduğundan düşük görünür
-    - Mod B araştırması (LLM'in yerleşik web arama aracı)
+    - Mod B bulguları (25 Kasım, gerçek Gemini; konu `topic_5639d7ca60`, "Fotosentez"):
+        - arama 9 sn (9 sayfa bulundu, 5'i kullanıldı), Agent 1 68 sn; kaynakların hepsi eğitim sitesi, dış bilgi işareti yok
+        - Khan Academy sayfaları JavaScript ile yüklendiği için 288 karakter çıktı ve atlandı; bu tür siteler kaynak olarak kullanılamıyor
+        - yine "Fotosenteze Genel Bakış" ana kavramı (P43, yalnızca prompt'ta); iki ana kavramda 6 alt kavram (sınır 5)
+        - parçaların 19/43'ü Vikipedi'den: uzun bir sayfa kaynak setinde baskın oluyor (sayfa başına üst sınır yok)
+        - PDF kaynağında başlık çıkmıyor, alan adı kullanılıyor
+        - arama aracının istek başına ücreti bilinmiyor; maliyet kaydında yok
+    - Mod B bulguları (26 Kasım, gerçek Gemini, tarayıcıdan üç konu; `topic_751d59e5bb` tarih, `topic_dbf7924e58` türev, `topic_60957c69a8` Engelmann deneyi):
+        - konu hazırlığı ekranda 56–134 sn; arama 12–14 sn, gerisi Agent 1'in cevap süresi (tarihte 118 sn)
+        - Scribd sayfaları da JavaScript yüzünden atlanıyor; iki sayfa SSL sertifika zinciri hatası verdi (`CERTIFICATE_VERIFY_FAILED`), yedek sayfalar yetti
+        - doğru şık 21 ön test sorusunun yalnızca 1'inde ilk sırada; en uzun şık 21'in 11'inde doğru (P5)
+        - kapsam taşması: "Türev"de çok değişkenli türev ve Jacobi matrisi ana kavram oldu (Vikipedi); konu hazırlığı öğrenci seviyesini bilmiyor
+        - dar konuda alt kavramlar bir anlatımın bölümleri ("Deneyin Amacı / Kurulumu / Gözlemleri"); P43'teki "bağımsız bilinebilir" tanımına uymuyor; ön koşul döngüsü uyarısı
+        - Türev: test sorusu haritada olmayan bir kavram anahtarına bağlandı (atıldı); ön ve son testte birer ana kavram ölçülmüyor (P2)
+    - Mod B: gerçek Gemini ile uçtan uca deneme; çok adımlı "kaynak yeterli mi" döngüsü; OpenAI ve Anthropic için arama (arama + JSON birlikte destekleniyorsa JSON yalnızca ek bilgi için)
     - gerçek görsel sağlayıcısı, forced alignment, ses dosyalarını MP3'e çevirme
     - sabit sesli TTS sağlayıcısı: EVREN `voxcpm2` sesi sabitleyemiyor, her adım farklı sesle okunabiliyor (bkz. docs/tts_arastirmasi.md)

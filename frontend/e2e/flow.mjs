@@ -71,7 +71,7 @@ let q = 0;
 while (await page.locator(".option").first().isVisible().catch(() => false)) {
   if (q === 0) await shot("on_test_soru");
   if (q === 1) await page.getByRole("button", { name: "Bilmiyorum", exact: true }).click(); // boş cevap
-  else await page.locator(".option").nth(1).click(); // mock'ta doğru şık ilk sırada → yanlış cevap
+  else await page.locator(".option").nth(1).click(); // şıklar karıştırılır (P5): cevap doğru da yanlış da olabilir
   q++;
   await page.waitForTimeout(450);
 }

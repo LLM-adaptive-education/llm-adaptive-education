@@ -12,13 +12,15 @@ const outFile = join(here, "..", "src", "types", "generated", "schemas.ts");
 
 // Pydantic her alana `title` ekler; json-schema-to-typescript bunlardan gereksiz
 // takma adlar (Id1, Stem…) üretir. Yalnızca tanımların (model, enum) kendi adı kalır.
-function stripTitles(node, keep = false) {
+// `properties` altındaki anahtarlar alan adıdır, şema anahtar kelimesi değil: adı `title`
+// olan bir alan (ör. Source.title) silinmez.
+function stripTitles(node, keep = false, isProperties = false) {
   if (Array.isArray(node)) return node.map((n) => stripTitles(n));
   if (node && typeof node === "object") {
     const out = {};
     for (const [k, v] of Object.entries(node)) {
-      if (k === "title" && !keep) continue;
-      out[k] = stripTitles(v);
+      if (k === "title" && !keep && !isProperties) continue;
+      out[k] = isProperties ? stripTitles(v) : stripTitles(v, false, k === "properties");
     }
     return out;
   }
