@@ -1,0 +1,87 @@
+import json
+
+import pytest
+
+from tutor.config import REPO_ROOT, settings
+from tutor_eval.generate import Config, Job, plan_jobs, run_job, run_step
+
+
+@pytest.fixture
+def cfg():
+    return Config(
+        base_model="gemini:gemini-2.5-flash",
+        topics_dir=REPO_ROOT / "eval" / "concept_maps" / "topics",
+        topics=["fotosentez"],
+        profiles=["a", "b"],
+        tone_profile="a",
+        tones=["formal", "friendly_humorous"],
+        repeats={"agent1": 1, "agent2": 1, "agent3": 1, "ton": 1, "modb": 1},
+        modb_models=["gemini:gemini-2.5-flash"],
+        models=["gemini:gemini-2.5-flash", "openai:gpt-4.1"],
+    )
+
+
+@pytest.fixture(autouse=True)
+def tmp_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "runs_dir", tmp_path / "runs")
+    monkeypatch.setattr(settings, "mock_llm_delay_seconds", 0)
+
+
+def manifest(out, job: Job) -> dict:
+    return json.loads((job.dir(out) / "manifest.json").read_text())
+
+
+def test_plan_jobs_counts_and_base_first(cfg):
+    jobs = plan_jobs(cfg, "agent2")
+    assert len(jobs) == 2 * 1 * 2  # model × konu × profil
+    assert jobs[0].model == cfg.base_model
+    assert len(plan_jobs(cfg, "ton")) == 2 * 2  # model × ton
+    assert {j.model for j in plan_jobs(cfg, "modb")} == {cfg.base_model}
+
+
+async def test_steps_chain_and_write_manifests(cfg, tmp_path):
+    out = tmp_path / "eval"
+    for step in ("agent1", "agent2", "agent3", "ton"):
+        counts = await run_step(cfg, out, step, concurrency=4)
+        assert set(counts) == {"ok"}, (step, counts)
+
+    a3 = Job("agent3", "fotosentez", "openai:gpt-4.1", 1, profile="a")
+    m = manifest(out, a3)
+    assert m["status"] == "ok" and m["provider_used"] == "mock"
+    assert m["base"]["agent2"] == "agent2/fotosentez/gemini__gemini-2.5-flash/a_r1"
+    assert m["calls"]["count"] >= 1 and m["prompts"]["segment_writer"].startswith("segment_writer@")
+    d = a3.dir(out)
+    assert list(d.glob("segment_*.json")) and list((d / "llm_payloads").glob("*.json"))
+
+    # Plan koddur: aynı konu paketi ve profil her modelde aynı planı verir.
+    base_plan = Job("agent2", "fotosentez", cfg.base_model, 1, profile="a").dir(out)
+    assert (d / "05_plan.json").read_text() == (base_plan / "05_plan.json").read_text()
+
+    ton = Job("ton", "fotosentez", "openai:gpt-4.1", 1, profile="a", tone="formal")
+    assert json.loads((ton.dir(out) / "05_plan.json").read_text())["tone"] == "formal"
+
+    # Biten çalıştırma atlanır.
+    assert await run_job(a3, cfg, out) == "skipped"
+    # Çağrılar yalnızca çalıştırma klasörlerine yazılır.
+    assert not (settings.runs_dir / "llm_calls.jsonl").exists()
+
+
+async def test_missing_base_is_reported(cfg, tmp_path):
+    job = Job("agent3", "fotosentez", "openai:gpt-4.1", 1, profile="a")
+    assert await run_job(job, cfg, tmp_path / "eval") == "missing_base"
+    assert not job.dir(tmp_path / "eval").exists()
+
+
+async def test_failed_run_is_recorded(cfg, tmp_path, monkeypatch):
+    from tutor_eval import generate
+
+    async def boom(*args):
+        raise RuntimeError("sağlayıcı yok")
+
+    monkeypatch.setitem(generate.STEP_FUNCS, "agent1", boom)
+    job = Job("agent1", "fotosentez", cfg.base_model, 1)
+    out = tmp_path / "eval"
+    assert await run_job(job, cfg, out) == "error"
+    assert manifest(out, job)["error"] == "RuntimeError: sağlayıcı yok"
+    assert await run_job(job, cfg, out) == "skipped"
+    assert await run_job(job, cfg, out, retry_errors=True) == "error"

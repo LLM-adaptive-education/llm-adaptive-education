@@ -2,7 +2,15 @@
 
 from tutor.config import settings
 
-from .base import FoundSource, LLMClient, LLMError, LLMResult, LLMUsage, log_calls_to
+from .base import (
+    FoundSource,
+    LLMClient,
+    LLMError,
+    LLMResult,
+    LLMUsage,
+    call_log_dir,
+    log_calls_to,
+)
 from .mock_client import MOCK_SEARCH_HOST, MockLLMClient, fake_instance
 
 PROVIDERS = ("openai", "gemini", "evren", "anthropic", "local", "mock")
@@ -48,6 +56,7 @@ def get_llm_client(provider: str) -> LLMClient:
 
 __all__ = [
     "PROVIDERS",
+    "call_log_dir",
     "FoundSource",
     "LLMClient",
     "LLMError",

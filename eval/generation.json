@@ -1,0 +1,25 @@
+{
+  "_doc": "Değerlendirme üretiminin yapılandırması (docs/degerlendirme_plani.md). Üretim başladıktan sonra değiştirilmez; değişirse yeni bir sürüm (eval-v2) olarak üretilir. EVREN model adları henüz doğrulanmadı (probe_structured_output.py).",
+  "base_model": "gemini:gemini-2.5-flash",
+  "topics_dir": "eval/concept_maps/topics",
+  "topics": ["fotosentez", "kurtulus_savasi", "newton"],
+  "profiles": ["a", "b"],
+  "tone_profile": "a",
+  "tones": ["friendly_humorous", "friendly_serious", "formal"],
+  "repeats": {"agent1": 3, "agent2": 2, "agent3": 2, "ton": 1, "modb": 2},
+  "modb_models": ["gemini:gemini-2.5-flash"],
+  "models": [
+    "gemini:gemini-2.5-flash",
+    "openai:gpt-4.1",
+    "openai:gpt-4o-mini",
+    "evren:glm-5.3",
+    "evren:deepseek-v4.1-flash",
+    "evren:qwen3.8-flash-next",
+    "evren:gemma-4-31b",
+    "local:Qwen/Qwen2.5-7B-Instruct",
+    "local:Qwen/Qwen2.5-14B-Instruct",
+    "local:Qwen/Qwen2.5-32B-Instruct",
+    "local:Qwen/Qwen2.5-72B-Instruct",
+    "local:Qwen/Qwen3.5-9B"
+  ]
+}

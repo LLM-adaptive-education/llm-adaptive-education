@@ -1,6 +1,6 @@
 # Proje A — geliştirme komutları. Komutlar repo kökünden çalıştırılır.
 
-.PHONY: help install schemas schemas-check test e2e lint format dev-backend dev-backend-mock dev-frontend services
+.PHONY: help install schemas schemas-check test e2e lint format dev-backend dev-backend-mock dev-frontend services eval-mock eval-status
 
 help:
 	@echo "make install       backend ve frontend bağımlılıklarını kur"
@@ -14,6 +14,8 @@ help:
 	@echo "make dev-backend-mock  FastAPI, API çağrısı yok: sahte LLM (çağrı başına 8 sn) ve sahte ses; çıktılar runs/mock"
 	@echo "make dev-frontend  Vite (http://localhost:5173; ?autoplay=1&fast=1 örnek dersi hızlı oynatır)"
 	@echo "make services      Postgres ve Redis (docker compose)"
+	@echo "make eval-mock     değerlendirme üretiminin bütün adımları, API çağrısı yok; çıktılar runs/eval_mock"
+	@echo "make eval-status   değerlendirme üretiminin durumu (runs/eval)"
 
 install:
 	cd backend && uv sync
@@ -54,3 +56,14 @@ dev-frontend:
 
 services:
 	docker compose up -d
+
+# Değerlendirme üretimi (docs/degerlendirme_plani.md). Gerçek üretim:
+#   cd backend && uv run python -m tutor_eval.generate run --steps agent1 [--models ...]
+eval-mock:
+	rm -rf runs/eval_mock
+	cd backend && GEMINI_API_KEY= OPENAI_API_KEY= EVREN_API_KEY= ANTHROPIC_API_KEY= LOCAL_BASE_URL= \
+		MOCK_LLM_DELAY_SECONDS=0 uv run python -m tutor_eval.generate --out $(CURDIR)/runs/eval_mock \
+		run --steps agent1 agent2 agent3 ton modb --allow-mock --concurrency 8
+
+eval-status:
+	cd backend && uv run python -m tutor_eval.generate status

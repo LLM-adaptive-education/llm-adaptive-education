@@ -238,7 +238,7 @@ D1–D3 ve D7'nin sonuçları tek tabloda birleşir: her model × rol için kali
 Üretimden önce:
 1. **`local` LLM sağlayıcısı** (yapıldı, 26 Kasım): OpenAI uyumlu herhangi bir uç (vLLM, Ollama); `LOCAL_BASE_URL`.
 2. **Kayıt** (yapıldı, 26 Kasım): `llm_calls.jsonl`'a düşünme token'ları (Gemini'de çıktıya eklenir; açık bulgu kapandı), cevabı veren model sürümü ve çağrı kimliği; `log_calls_to()` bloğunda kayıt çalıştırma klasörüne yazılır ve her çağrının prompt'u ile cevabı (hata varsa ham cevap) `llm_payloads/` altına saklanır. `manifest.json` üretim çalıştırıcısının işi.
-3. **Üretim çalıştırıcısı** (`backend/src/tutor_eval/`; `tutor` bu paketi içe aktarmaz): `eval_concept_maps.py` ve `kt2_two_profiles.py` genelleştirilir: adım (agent1, agent2, agent3, ton, modb), model listesi, konu listesi, tekrar; sabit girdiler (Gemini'nin konu paketi ve senaryosu) dosyadan okunur; hata olursa kaydedip devam eder; yarıda kalırsa kaldığı yerden sürer.
+3. **Üretim çalıştırıcısı** (yapıldı, 26 Kasım; `backend/src/tutor_eval/generate`, yapılandırma `eval/generation.json`; `tutor` bu paketi içe aktarmaz): `eval_concept_maps.py` ve `kt2_two_profiles.py` genelleştirilir: adım (agent1, agent2, agent3, ton, modb), model listesi, konu listesi, tekrar; sabit girdiler (Gemini'nin konu paketi ve senaryosu) dosyadan okunur; hata olursa kaydedip devam eder; yarıda kalırsa kaldığı yerden sürer.
 4. **Aşamaya model ve ton verebilmek** (yapıldı, 26 Kasım): `use_routes(strong=…, fast=…)` bloğu rollerin modelini ayarlardan bağımsız belirler; `plan_lesson(tone=…)` tonu profilden bağımsız verir.
 
 Değerlendirme için:

@@ -21,6 +21,7 @@ Proje A — kişiselleştirilmiş ders üreten sistem. Kullanıcı bir konu ya d
 | `make lint` | ruff + TypeScript typecheck |
 | `make dev-backend` / `make dev-frontend` | FastAPI (:8000) / Vite (:5173) |
 | `make dev-backend-mock` | FastAPI (:8000), API çağrısı yok: sahte LLM (çağrı başına 8 sn bekler, bekleme ekranları görünür) ve sahte ses; çıktılar `runs/mock/` |
+| `make eval-mock` / `make eval-status` | Değerlendirme üretimi: bütün adımlar API çağrısı olmadan (`runs/eval_mock`) / gerçek üretimin durumu (`runs/eval`). Gerçek üretim: `cd backend && uv run python -m tutor_eval.generate run --steps agent1 …` (modeller ve konular `eval/generation.json`) |
 | `make services` | Postgres ve Redis (docker compose; kod henüz kullanmıyor) |
 | `docker compose -f docker-compose.prod.yml up -d --build` | Üretim/pilot kurulumu: backend + Caddy (frontend ve `/api` yönlendirmesi) |
 
@@ -41,7 +42,8 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
     - `src/i18n/` arayüz metinleri · `src/api/` backend istemcisi · `e2e/` tarayıcı akış testi
     - Geliştirme: `?fast=1` dersi 10 kat hızlı oynatır; `?example=1&autoplay=1` örnek dersi hazırlatıp oynatır; `?lesson=<id>` `runs/<id>/` altındaki hazır dersi oynatır (betiklerle üretilen dersler için)
 - `shared/json-schema/` (üretilir) · `shared/examples/` (elle yazılmış örnekler)
-- `eval/` — değerlendirme setleri. `concept_maps/`: konu kaynakları, elle hazırlanmış referans haritalar, model eşleştirmeleri ve puanlar (betikler `backend/scripts/eval_concept_maps.py`, `score_concept_maps.py`)
+- `backend/src/tutor_eval/` — değerlendirme paketi; `tutor`'u kütüphane olarak kullanır, `tutor` onu **içe aktarmaz**. `generate/`: bütün modellerle üretim, çıktılar `runs/eval/<adım>/<konu>/<model>/<tekrar>/` (`manifest.json`, çağrı kaydı, prompt ve cevaplar)
+- `eval/` — değerlendirme setleri. `generation.json`: üretimin modelleri, konuları, tekrarları. `concept_maps/`: konu kaynakları, elle hazırlanmış referans haritalar, model eşleştirmeleri ve puanlar (betikler `backend/scripts/eval_concept_maps.py`, `score_concept_maps.py`)
 - `docs/` — dokümanlar; dizin ve nereye ne yazılacağı: `docs/README.md`
 - `runs/` — pipeline ara çıktıları, git'e girmez
 
@@ -91,7 +93,7 @@ Final teslimi 21 Aralık 2026: final rapor, video, poster, git deposu, sunum. Ar
     - test şıklarının sırası kodla karıştırılır (P5)
     - değerlendirme metrikleri araştırması ([docs/degerlendirme_metrikleri.md](docs/degerlendirme_metrikleri.md))
 - **Sıradakiler:**
-    - değerlendirme: plan [docs/degerlendirme_plani.md](docs/degerlendirme_plani.md) (önce bütün modellerle üretim `runs/eval/`, sonra ayrı değerlendirme); sırada üretim çalıştırıcısı (`backend/src/tutor_eval/`); P28 (kelime sayısı) uyarıları sık
+    - değerlendirme: plan [docs/degerlendirme_plani.md](docs/degerlendirme_plani.md) (önce bütün modellerle üretim `runs/eval/`, sonra ayrı değerlendirme); üretim çalıştırıcısı hazır (`make eval-mock` ile bütün adımlar denendi); sırada yeni 3 konu, EVREN model adlarının kontrolü, eleme turu; P28 (kelime sayısı) uyarıları sık
     - çıkarımın (P44) etkisini ölçmek: yanlış cevaplanan tek bir ileri soru birden fazla alt kavramı 0 yapıyor; ana kavram puanı kısmi kanıttan hesaplanabiliyor
     - kullanıcı denemesi (5–10 kişi), demo; final teslimleri (rapor, video, poster, sunum)
     - açık kalite bulguları: [docs/deneme_bulgulari.md](docs/deneme_bulgulari.md) (özet tablosu en üstte)

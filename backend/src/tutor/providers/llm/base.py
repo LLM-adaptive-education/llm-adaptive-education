@@ -53,6 +53,12 @@ class _CallLog:
 _call_log: ContextVar[_CallLog | None] = ContextVar("llm_call_log", default=None)
 
 
+def call_log_dir() -> Path:
+    """Çağrı kayıtlarının o an yazıldığı klasör (`log_calls_to` bloğu yoksa `runs/`)."""
+    target = _call_log.get()
+    return target.dir if target else settings.runs_dir
+
+
 @contextmanager
 def log_calls_to(directory: Path, *, payloads: bool = True) -> Iterator[None]:
     """Blok içindeki çağrıları `directory/llm_calls.jsonl` dosyasına yazar; `payloads` açıksa

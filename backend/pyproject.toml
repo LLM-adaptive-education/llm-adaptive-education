@@ -46,3 +46,7 @@ select = ["E", "F", "I", "B", "UP"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 timeout = 30
+
+[tool.uv.build-backend]
+# tutor: uygulama · tutor_eval: değerlendirme (tutor'u kullanır; tutor onu içe aktarmaz)
+module-name = ["tutor", "tutor_eval"]

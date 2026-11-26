@@ -2,7 +2,8 @@
 
 Çıktıyı sözleşme şemasına çeviren `build` fonksiyonu kodun bildiği alanları (id, sıra,
 süre) kendisi doldurur ve pedagoji kurallarını denetler. Kural ihlalleri çıktıyı reddetmez:
-`warn()` ile bildirilir ve çıktıyla birlikte `runs/llm_warnings/` altına yazılır (karar,
+`warn()` ile bildirilir ve çıktıyla birlikte `runs/llm_warnings/` altına (`log_calls_to` bloğunda
+o klasöre) yazılır (karar,
 26 Ekim). Yeniden deneme (en fazla `settings.llm_max_attempts`) yalnızca API hatasında ya da
 çıktı sözleşme şemasına çevrilemeyecek kadar bozuksa (`ValueError` / `ValidationError`) yapılır;
 böyle her çıktı `runs/llm_rejections/` altına yazılır."""
@@ -18,7 +19,7 @@ from pydantic import BaseModel, ValidationError
 
 from tutor.config import settings
 from tutor.prompts import Prompt
-from tutor.providers.llm import LLMClient, LLMError, MockLLMClient, get_llm_client
+from tutor.providers.llm import LLMClient, LLMError, MockLLMClient, call_log_dir, get_llm_client
 
 Role = Literal["strong", "fast"]
 
@@ -148,7 +149,7 @@ def _save(
     key: str,
     value: object,
 ) -> None:
-    folder = settings.runs_dir / folder_name
+    folder = call_log_dir() / folder_name  # log_calls_to bloğunda çalıştırma klasörü
     folder.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
     record = {
