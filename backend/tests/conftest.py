@@ -28,3 +28,9 @@ def no_real_api_keys(monkeypatch):
     for name in ("openai_api_key", "gemini_api_key", "evren_api_key", "anthropic_api_key"):
         monkeypatch.setattr(settings, name, "")
     monkeypatch.setattr(settings, "local_base_url", "")
+
+
+@pytest.fixture(autouse=True)
+def isolated_runs_dir(tmp_path, monkeypatch):
+    """Testler çağrı kayıtlarını ve uyarıları gerçek `runs/` klasörüne yazmaz."""
+    monkeypatch.setattr(settings, "runs_dir", tmp_path / "runs")

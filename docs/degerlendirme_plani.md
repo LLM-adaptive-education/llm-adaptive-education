@@ -140,6 +140,8 @@ Toplam para: üretim ~$13–15 (EVREN hariç), değerlendirme ~$25–30.
 
 Claude üyeliği (Claude Code) yalnızca küçük işlerde kullanılır: hakem prompt'larını ve rubriği denemek. Üyelik API anahtarı vermez; büyük çalıştırmada kullanım sınırları ve tekrarlanabilirlik sorun olur.
 
+**Rubrik ve prompt'lar:** [hakem_rubrigi.md](hakem_rubrigi.md); prompt'lar `backend/src/tutor_eval/prompts/tr/`, çıktı şemaları `tutor_eval/judge/` (taslak, 26 Kasım; çalıştırıcı bütçe kararından sonra).
+
 **Hakem kalibrasyonu:** Her hakem metriği için yaklaşık 50 madde iki kişi tarafından elle etiketlenir; hakem–insan uyumu Krippendorff α ile raporlanır. α < 0,667 ise o metrik hakemle raporlanmaz.
 
 ### Seçilmeyenler

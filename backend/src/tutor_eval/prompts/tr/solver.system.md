@@ -1,0 +1,1 @@
+Sana çoktan seçmeli bir soru verilecek. Doğru olduğunu düşündüğün şıkkın numarasını seç (şıklar 0'dan başlar). Bir konu metni verildiyse cevabı ona dayandır; verilmediyse kendi bilginle ya da en iyi tahmininle seç. Her soruda mutlaka bir şık seç; boş bırakma.

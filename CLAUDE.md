@@ -93,7 +93,7 @@ Final teslimi 21 Aralık 2026: final rapor, video, poster, git deposu, sunum. Ar
     - test şıklarının sırası kodla karıştırılır (P5)
     - değerlendirme metrikleri araştırması ([docs/degerlendirme_metrikleri.md](docs/degerlendirme_metrikleri.md))
 - **Sıradakiler:**
-    - değerlendirme: plan [docs/degerlendirme_plani.md](docs/degerlendirme_plani.md) (önce bütün modellerle üretim `runs/eval/`, sonra ayrı değerlendirme); üretim çalıştırıcısı hazır (`make eval-mock` ile bütün adımlar denendi); sırada yeni 3 konu, EVREN model adlarının kontrolü, eleme turu; P28 (kelime sayısı) uyarıları sık
+    - değerlendirme: plan [docs/degerlendirme_plani.md](docs/degerlendirme_plani.md) (önce bütün modellerle üretim `runs/eval/`, sonra ayrı değerlendirme); kod `eval-v1` olarak etiketlendi (6 konu, 11 model); yerel Qwen modelleriyle Agent 1 üretimi Kaggle'da (2×T4, vLLM; not defteri `yunusycesoy/proje-a-uretim-agent1`, kod veri seti `yunusycesoy/proje-a-kod`); API modelleriyle üretim bütçe kararını bekliyor. LLM'siz metrikler hazır: `tutor_eval.metrics.agent1` (test ve harita kuralları), `inference` (P44 simülasyonu), `system` (süre, token, uyarı); hakem rubriği ve prompt'ları taslak (docs/hakem_rubrigi.md); yeni 3 konunun referans haritaları taslak; P28 (kelime sayısı) uyarıları sık
     - çıkarımın (P44) etkisini ölçmek: yanlış cevaplanan tek bir ileri soru birden fazla alt kavramı 0 yapıyor; ana kavram puanı kısmi kanıttan hesaplanabiliyor
     - kullanıcı denemesi (5–10 kişi), demo; final teslimleri (rapor, video, poster, sunum)
     - açık kalite bulguları: [docs/deneme_bulgulari.md](docs/deneme_bulgulari.md) (özet tablosu en üstte)

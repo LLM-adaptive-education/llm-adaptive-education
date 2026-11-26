@@ -75,3 +75,112 @@ async def test_metrics_over_generated_runs(cfg, tmp_path, monkeypatch):
     (s,) = summarize(rows)
     assert s["ok"] == 2 and s["questions"] > 0
     assert "gemini:gemini-2.5-flash" in markdown([s])
+
+
+def test_inference_simulation_on_example(example):
+    from tutor_eval.metrics.inference import Map, auroc, simulate
+
+    cmap = ConceptMap.model_validate(example("concept_map"))
+    pre = Assessment.model_validate(example("assessment_pre"))
+    m = Map(cmap)
+    # Kapanış: bir ana kavramın bütün birimleri biliniyorsa onun gerektirdikleri de bilinir.
+    main = cmap.main_concepts()[-1]
+    closed = m.close(set(m.main_units[main.id]))
+    assert set(m.main_units[main.id]) <= closed
+    assert m.expand(cmap.requires(main.id)) <= closed
+
+    a = simulate(cmap, pre, learners=30, seed="t")
+    assert a == simulate(cmap, pre, learners=30, seed="t")  # deterministik
+    assert set(a) == {"hiç", "temel", "kısmi", "ileri"}
+    assert a["hiç"]["known_share"] < a["ileri"]["known_share"]
+    for v in a.values():
+        assert 0 <= v["accuracy"] <= 1
+    assert auroc([1, 0], [True, False]) == 1.0 and auroc([1], [True]) is None
+
+
+def test_system_tables(tmp_path):
+    import json
+
+    from tutor_eval.metrics.system import call_table, read_calls, stage_table, warning_table
+
+    runs = tmp_path / "runs"
+    (runs / "eval" / "agent1" / "x").mkdir(parents=True)
+    (runs / "llm_warnings").mkdir()
+    (runs / "lesson_1").mkdir()
+    rec = {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "prompt_id": "storyboard@1",
+        "latency_ms": 2000,
+        "error": None,
+        "usage": {"input_tokens": 1000, "output_tokens": 2000, "thinking_tokens": 500},
+    }
+    lines = [
+        rec,
+        {**rec, "latency_ms": 4000},
+        {**rec, "error": "x", "usage": None},
+        {**rec, "provider": "nosearch"},
+    ]
+    (runs / "llm_calls.jsonl").write_text("\n".join(json.dumps(r) for r in lines))
+    (runs / "eval" / "agent1" / "x" / "llm_calls.jsonl").write_text(json.dumps(rec))
+    (runs / "lesson_1" / "timings.json").write_text(
+        json.dumps({"storyboard": 30, "segment_00": 10, "segment_01": 25})
+    )
+    (runs / "llm_warnings" / "a.json").write_text(
+        json.dumps({"prompt_id": "segment_writer@1", "warnings": ["P28: kısa", "başka"]})
+    )
+    rows = {r["source"]: r for r in call_table(read_calls(runs))}
+    app = rows["uygulama"]
+    assert app["calls"] == 3 and app["error_rate"] == 0.333 and app["median_s"] == 3.0
+    assert app["cost_per_call"] == round((1000 * 0.30 + 2000 * 2.50) / 1e6, 4)
+    assert rows["eval"]["calls"] == 1
+    stages = {s["stage"]: s for s in stage_table(runs)}
+    assert stages["segments (hepsi)"]["median_s"] == 25
+    assert {(w["rule"], w["count"]) for w in warning_table(runs)} == {("P28", 1), ("diğer", 1)}
+
+
+async def test_judge_prompts_render_and_schemas_work(example):
+    from tutor.providers.llm import MockLLMClient
+    from tutor.schemas import BuiltLesson, LearnerProfile, LessonPlan
+    from tutor_eval.judge import (
+        TASKS,
+        load_eval_prompt,
+        missed_text,
+        plan_text,
+        profile_text,
+        segment_text,
+        spoken_text,
+    )
+
+    lesson = BuiltLesson.model_validate(example("built_lesson"))
+    plan = LessonPlan.model_validate(example("lesson_plan"))
+    profile = LearnerProfile.model_validate(example("learner_profile"))
+    seg, planned = lesson.segments[0], plan.segments[0]
+    text = segment_text(seg)
+    assert "Ses:" in text and "Ekran:" in text
+    assert profile.nickname not in profile_text(profile, hide_name=True)
+    variables = {
+        "judge_faithfulness": {"knowledge": "k", "segment_title": "s", "segment_text": text},
+        "judge_rubric": {
+            "profile": profile_text(profile),
+            "plan": plan_text(plan, planned),
+            "missed": missed_text(planned),
+            "segment_text": text,
+        },
+        "judge_tone": {"spoken": spoken_text(seg)},
+        "judge_profile_match": {
+            "profile_1": "a",
+            "profile_2": "b",
+            "lesson_a": "x",
+            "lesson_b": "y",
+        },
+        "solver": {"context": "", "stem": "s", "options": "0) a\n1) b"},
+    }
+    client = MockLLMClient()
+    for name, output_type in TASKS.items():
+        prompt = load_eval_prompt(name)
+        user = prompt.render_user(**variables[name])  # eksik değişken KeyError verir
+        result = await client.generate(
+            prompt_id=prompt.id, system=prompt.system, user=user, output_type=output_type, model="m"
+        )
+        assert isinstance(result.output, output_type)

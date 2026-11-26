@@ -38,3 +38,30 @@ Tarih: 12 Kasım 2026 · Hazırlayan: Claude (Opus 5.5), Berat'ın isteğiyle ·
 - **"Karıştırılır" bağlantılarının beşi kaynağın 17. bölümünden** (Havza–Amasya, Erzurum–Sivas, Temsil Heyeti–TBMM, donanma–resmî işgal, Misak-ı Millî–Sevr); altıncısı 2. bölümden (egemenlik–bağımsızlık).
 - **Alınmadı:** "Sevr ile Lozan farkı" (GPT-5 mini): Lozan dönemin konusu değil, Sevr'in tanımında uyarı olarak geçiyor. İrade-i Milliye gazetesi ayrı kavram yapılmadı (Sivas Kongresi'nin sonucu olarak tek cümle).
 - **Eklendi:** *Farklı amaçlı cemiyetler* (kaynak "bütün cemiyetleri tek amaçlı düşünmek hatalı olur" diye ayrıca vurguluyor).
+
+## Yeni konular (26 Kasım): Türev, İpek Yolu, İSG korunma yöntemleri
+
+Hazırlayan: Claude (Opus 5.5), taslak; ekip onayı bekliyor.
+
+- **Kör hazırlandı:** Bu üç harita hiçbir model çıktısı görülmeden, yalnızca kaynak metinden (sistemin parçaladığı `ch_xxx` parçalarına bakılarak) hazırlandı. Önceki üç konudaki "model çıktıları görülerek hazırlandı" çekincesi bunlarda yok. Hazırlayanın Claude ailesinden olması çekincesi sürüyor (Claude üretici listesinde değil).
+- Aynı ilkeler (yukarıda) ve P43 sınırları uygulandı.
+
+**Türev (7 ana, 23 alt)**
+- Kaynak lise düzeyine indirilmişti (bkz. `topics/turev/kaynak.md`); harita çok değişkenli türevi içermez.
+- *Türevin anlamı* bir "genel bakış" değil: teğetin eğimi, anlık değişim oranı ve türev fonksiyonu ayrı ölçülebilen alt kavramlardır (ilke 1).
+- *Süreklilik ve türevlenebilme* ayrı ana kavram: kaynak ayrı başlıkla ve iki karşı örnekle (|x|, ∛x) işliyor; iki örnek farklı türevsizlik nedenleri olduğu için ayrı alt kavram (ilke 2).
+- Gösterimler (Leibniz, Lagrange, Newton, D) dört alt kavram; tarihçe ayrıntıları tanımlara girdi.
+- *Fizikte hız ve ivme* yüksek mertebeden türevlerin altında: kaynak bu örneği ikinci türev için veriyor.
+- Karıştırılır: "sürekli olan her fonksiyon türevlenebilir" (kaynağın karşı örnekleri) ve çarpımın türevi (kaynak bunu açıkça uyarmıyor; yaygın yanılgı olarak eklendi, çekinceli).
+
+**İpek Yolu (7 ana, 29 alt)**
+- Kaynak tarih sırasıyla değil konu konu ilerliyor; ana kavramlar: güzergâh, ticaret, kültür ve din, salgınlar, yükseliş dönemleri, gerileme, günümüz.
+- *Hastalıkların yayılması* ayrı ana kavram: kaynak ayrı başlıkla işliyor ve veba örneği ticaretin kesilmesiyle bağlanıyor.
+- UNESCO, Marco Polo gezileri ve kervansaraylar *günümüz* altında; 11 hanın adları ayrı kavram yapılmadı.
+- Karıştırılır: "yalnızca ipek taşındı" (kaynak: "bu kavram ticaret gerçekliğinden uzaktır") ve "kervanlar bütün yolu gitti" (kaynak: çok az kişi 6000 km'yi dolaştı, mallar el değiştirdi).
+
+**İSG korunma yöntemleri (8 ana, 31 alt)**
+- Kaynak dokuz çalışma ortamını ayrı başlıkla işliyor; P43'ün 8 ana kavram sınırı için tehlike türüne göre gruplandı: kimyasal ve toz; patlama; yangın; gürültü ve titreşim; yüksekte çalışma, makine ve elektrik. Bu gruplama yoruma açıktır; bir model ortamları ayrı ayrı yazarsa ana kavram eşleştirmesinde dikkate alınmalı.
+- Tablo maddeleri (ör. "Kapalı sistemler ve otomasyon") hem kimyasal hem toz bölümünde geçiyor; tek alt kavram yapıldı.
+- Karıştırılır: "KKD ilk ve yeterli önlemdir" (kaynağın ana mesajı: önce toplu korunma) ve "makine koruyucusu makineyi korur" (kaynak bu yaygın inanışı açıkça düzeltiyor; `example_of` bağlantısının açıklamasında).
+- Kaynağın son sayfası (ILO/AB künyesi, `ch_020`) kavram değildir.

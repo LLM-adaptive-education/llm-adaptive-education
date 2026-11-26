@@ -5,4 +5,4 @@
 - Lisans: kamu kurumu yayını; yalnızca değerlendirme girdisi olarak kullanılır, dağıtılmaz.
 - Nasıl hazırlandı: PDF'in metni pypdf ile çıkarıldı (22 sayfa). Kapak ve içindekiler sayfası, tekrar eden sayfa başlıkları, sayfa numaraları ve madde imleri atıldı; satır sonu tirelemeleri birleştirildi. Sayfa işaretleri ([Sayfa n]) korundu.
 - Bilinen kusur: görsellerin (infografik) içindeki kısa yazılar metnin arasında dağınık satırlar olarak kaldı (ör. sayfa 4'te "Sürekli koruma sağlar." satırları). Gerçek PDF kaynaklarında da benzer gürültü olacağı için temizlenmedi.
-- Referans harita henüz yok.
+- Referans harita: `reference.json` (26 Kasım, taslak; bkz. `../../reference_notes.md`).
