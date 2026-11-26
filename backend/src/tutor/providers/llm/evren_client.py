@@ -42,6 +42,10 @@ class EvrenClient(LLMClient):
     async def aclose(self) -> None:
         await self._client.close()
 
+    def _extra_body(self, model: str) -> dict:
+        """Düşünme ayarı; vLLM tabanlı sunucular sohbet şablonu parametresiyle alır."""
+        return {"chat_template_kwargs": {"enable_thinking": model in self._thinking_models}}
+
     async def _generate[T: BaseModel](
         self, *, system: str, user: str, output_type: type[T], model: str
     ) -> tuple[T, LLMUsage]:
@@ -57,9 +61,7 @@ class EvrenClient(LLMClient):
                 },
             },
             max_tokens=self._max_tokens,
-            extra_body={
-                "chat_template_kwargs": {"enable_thinking": model in self._thinking_models}
-            },
+            extra_body=self._extra_body(model),
         )
         choice = response.choices[0]
         content = choice.message.content or ""

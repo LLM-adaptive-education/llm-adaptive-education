@@ -30,7 +30,7 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 ## Yapı
 
 - `backend/src/tutor/` — Python paketi
-    - `schemas/` sözleşme şemaları · `providers/` LLM (Gemini, OpenAI, EVREN, Anthropic, yerel OpenAI uyumlu sunucu `local:`; web araması dahil), TTS, görsel istemcileri ve web sayfası indirici · `prompts/<dil>/` prompt şablonları
+    - `schemas/` sözleşme şemaları · `providers/` LLM (Gemini, OpenAI, EVREN, Anthropic, Alibaba Qwen API `alibaba:`, yerel OpenAI uyumlu sunucu `local:`; web araması dahil; değerlendirme için Gemini Batch API `gemini_batch()`), TTS, görsel istemcileri ve web sayfası indirici · `prompts/<dil>/` prompt şablonları
     - `pipeline/` aşamalar (Mimari kararlar 3–5). Konu: (Mod B: `research` →) `ingest → topic` (Agent 1: konu bilgisi + kavram haritası + testler, tek çağrı; `konu_bilgisi.md`'yi kod yazar). Ders: `planner` (kod, kısıtlar) `→ storyboard` (Agent 2, senaryo) `→ writer` (Agent 3, segment başına, paralel) `→ media`.
     - LLM çıktı modelleri her aşamanın `models.py` dosyasındadır; `mocks.py` anahtarsız çalışma için sahte yanıtları üretir.
     - Değerlendirme için: `use_routes()` (`pipeline/llm_step.py`) bir blokta aşamaların modelini, `log_calls_to()` (`providers/llm`) çağrı kaydının yerini belirler; `plan_lesson(tone=…)` tonu profilden bağımsız verir.

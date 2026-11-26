@@ -21,7 +21,7 @@ from .mock_client import MOCK_SEARCH_HOST, MockLLMClient, fake_instance
 if TYPE_CHECKING:
     from .gemini_batch import GeminiBatcher
 
-PROVIDERS = ("openai", "gemini", "evren", "anthropic", "local", "mock")
+PROVIDERS = ("openai", "gemini", "evren", "anthropic", "alibaba", "local", "mock")
 
 _gemini_batcher: ContextVar["GeminiBatcher | None"] = ContextVar("gemini_batcher", default=None)
 
@@ -53,6 +53,7 @@ def resolved_provider(provider: str) -> str:
         "gemini": settings.gemini_api_key,
         "evren": settings.evren_api_key,
         "anthropic": settings.anthropic_api_key,
+        "alibaba": settings.dashscope_api_key,
         "local": settings.local_base_url,
         "mock": "",
     }
@@ -85,6 +86,18 @@ def get_llm_client(provider: str) -> LLMClient:
         )
         return EvrenClient(
             settings.evren_api_key, settings.evren_base_url, settings.evren_max_tokens, thinking
+        )
+    if provider == "alibaba" and settings.dashscope_api_key:
+        from .alibaba_client import AlibabaClient
+
+        thinking = frozenset(
+            m.strip() for m in settings.alibaba_thinking_models.split(",") if m.strip()
+        )
+        return AlibabaClient(
+            settings.dashscope_api_key,
+            settings.alibaba_base_url,
+            settings.alibaba_max_tokens,
+            thinking,
         )
     if provider == "local" and settings.local_base_url:
         from .local_client import LocalClient

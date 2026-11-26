@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     evren_api_key: str = ""
     anthropic_api_key: str = ""
+    dashscope_api_key: str = ""  # Alibaba Cloud Model Studio (Qwen API), "alibaba:" sağlayıcısı
 
     # Varsayılan modeller. Hangi prompt'un hangi modeli kullanacağı ileride ayrı bir
     # yapılandırmayla belirlenecek; şimdilik deneme script'leri bunları kullanır.
@@ -37,6 +38,12 @@ class Settings(BaseSettings):
     # modellerde (qwen, gemma) çıktıyı max_tokens'a kadar uzatıp bozdu; varsayılan kapalı.
     # Virgülle ayrılmış listedeki modellerde açık kalır (ör. "glm-5.3").
     evren_thinking_models: str = ""
+
+    # Alibaba Cloud Model Studio, uluslararası (Singapur) uç. Düşünme varsayılan kapalı;
+    # listedeki modellerde açık. Yeni hesaba model başına 1M token ücretsiz kota (90 gün).
+    alibaba_base_url: str = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+    alibaba_max_tokens: int = 32768  # Agent 1 cevabı düşünmesiz ~15K token olabiliyor
+    alibaba_thinking_models: str = ""
 
     # Yerel/kendi sunucumuzdaki modeller (vLLM, Ollama): OpenAI uyumlu uç, ör.
     # "http://localhost:8001/v1". Boşsa "local:" sağlayıcısı mock'a düşer. Çoğu sunucu anahtar

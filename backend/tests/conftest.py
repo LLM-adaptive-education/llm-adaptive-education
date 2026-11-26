@@ -25,7 +25,13 @@ def examples_dir() -> Path:
 @pytest.fixture(autouse=True)
 def no_real_api_keys(monkeypatch):
     """Testler gerçek API çağırmaz: `.env`'deki anahtarlar ve yerel model adresi boşaltılır."""
-    for name in ("openai_api_key", "gemini_api_key", "evren_api_key", "anthropic_api_key"):
+    for name in (
+        "openai_api_key",
+        "gemini_api_key",
+        "evren_api_key",
+        "anthropic_api_key",
+        "dashscope_api_key",
+    ):
         monkeypatch.setattr(settings, name, "")
     monkeypatch.setattr(settings, "local_base_url", "")
 

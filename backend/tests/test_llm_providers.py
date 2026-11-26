@@ -279,3 +279,18 @@ def test_gemini_batch_uses_response_schema():
 
     config = batch_config("s", Out)
     assert config.response_schema is Out and config.response_json_schema is None
+
+
+def test_alibaba_provider_sends_top_level_thinking_flag(monkeypatch):
+    from tutor.providers.llm.alibaba_client import AlibabaClient
+
+    assert isinstance(get_llm_client("alibaba"), MockLLMClient)
+    monkeypatch.setattr(settings, "dashscope_api_key", "test")
+    monkeypatch.setattr(settings, "alibaba_thinking_models", "qwen3.8-max")
+    client = get_llm_client("alibaba")
+    assert isinstance(client, AlibabaClient) and client.provider == "alibaba"
+    # DashScope düşünmeyi üst düzey alanla alır; EVREN/vLLM sohbet şablonu parametresiyle.
+    assert client._extra_body("qwen3.8-flash") == {"enable_thinking": False}
+    assert client._extra_body("qwen3.8-max") == {"enable_thinking": True}
+    evren = EvrenClient("k", "http://x", 10)
+    assert evren._extra_body("m") == {"chat_template_kwargs": {"enable_thinking": False}}

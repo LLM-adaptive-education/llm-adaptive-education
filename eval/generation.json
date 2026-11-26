@@ -1,5 +1,5 @@
 {
-  "_doc": "Değerlendirme üretiminin yapılandırması (docs/degerlendirme_plani.md). Üretim başladıktan sonra değiştirilmez; değişirse yeni bir sürüm (eval-v2) olarak üretilir. EVREN model adları henüz doğrulanmadı (probe_structured_output.py). Qwen2.5-72B çıkarıldı (26 Kasım): 4 bit ~41 GB, Kaggle 2xT4'e sığmıyor. Yerel Qwen2.5 modelleri Kaggle'da AWQ 4 bit sürümleriyle sunulur (rota adı aynı kalır; donanım ve nicemleme manifest'te). eval-v1.1 (26 Kasım): bütçe için agent3 ve modb 1 tekrar, ton deneyi 3 konuda (ton_topics: sözel ortaokul, sayısal lise, mesleki); Gemini Agent 2'den itibaren Batch API ile (--batch). Agent 1 çıktıları eval-v1 ile üretildi; agent1 ayarları değişmedi.",
+  "_doc": "Değerlendirme üretiminin yapılandırması (docs/degerlendirme_plani.md). Üretim başladıktan sonra değiştirilmez; değişirse yeni bir sürüm (eval-v2) olarak üretilir. EVREN model adları henüz doğrulanmadı (probe_structured_output.py). Qwen2.5-72B çıkarıldı (26 Kasım): 4 bit ~41 GB, Kaggle 2xT4'e sığmıyor. Yerel Qwen2.5 modelleri Kaggle'da AWQ 4 bit sürümleriyle sunulur (rota adı aynı kalır; donanım ve nicemleme manifest'te). eval-v1.1 (26 Kasım): bütçe için agent3 ve modb 1 tekrar, ton deneyi 3 konuda (ton_topics: sözel ortaokul, sayısal lise, mesleki); Gemini Agent 2'den itibaren Batch API ile (--batch). Agent 1 çıktıları eval-v1 ile üretildi; agent1 ayarları değişmedi. eval-v1.2 (26 Kasım): OpenAI modelleri bütçe kararına kadar çıkarıldı; Alibaba (DashScope) qwen3.8-flash ve qwen4-max eklendi (qwen4-max: 1M ücretsiz kota) (düşünme kapalı; qwen3.5 API modelleri JSON şemasını uygulamıyor); EVREN qwen3.8-flash-next çıkarıldı (Alibaba qwen3.8-flash ile aynı model); Qwen3.5-9B (Kaggle'da vLLM açılmadı) ve Qwen2.5-32B (yavaş, eski nesil) çıkarıldı.",
   "base_model": "gemini:gemini-2.5-flash",
   "topics_dir": "eval/concept_maps/topics",
   "topics": [
@@ -37,15 +37,12 @@
   ],
   "models": [
     "gemini:gemini-2.5-flash",
-    "openai:gpt-4.1",
-    "openai:gpt-4o-mini",
+    "alibaba:qwen3.8-flash",
+    "alibaba:qwen4-max",
     "evren:glm-5.3",
     "evren:deepseek-v4.1-flash",
-    "evren:qwen3.8-flash-next",
     "evren:gemma-4-31b",
     "local:Qwen/Qwen2.5-7B-Instruct",
-    "local:Qwen/Qwen2.5-14B-Instruct",
-    "local:Qwen/Qwen2.5-32B-Instruct",
-    "local:Qwen/Qwen3.5-9B"
+    "local:Qwen/Qwen2.5-14B-Instruct"
   ]
 }
