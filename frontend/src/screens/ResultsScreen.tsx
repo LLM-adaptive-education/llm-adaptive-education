@@ -5,7 +5,7 @@ import type { ConceptResult, Results } from "../types/generated/schemas";
 const pct = (v: number | null) => (v === null ? "—" : `%${Math.round(v * 100)}`);
 
 /** "Sırada ne var" önerisi (Hattie ve Timperley). Öğrenci yalnızca kendi önceki haliyle
- *  kıyaslanır; puan tablosu, sıralama, rozet yok (docs/design.md). */
+ *  kıyaslanır; puan tablosu, sıralama, rozet yok (docs/arayuz_tasarimi.md). */
 function nextStep(c: ConceptResult): string {
   if (c.post === null) return t("results.next.not_asked");
   if (c.post >= 1) return t("results.next.mastered");

@@ -4,9 +4,10 @@ Proje A — kişiselleştirilmiş ders üreten sistem. Kullanıcı bir konu ya d
 
 ## Önce oku
 
-- [docs/proje_a_sistem_tasarimi.md](docs/proje_a_sistem_tasarimi.md) — tek doğruluk kaynağı. Özellikle **Alınan kararlar** ve **Mimari kararlar** bölümleri.
+- [docs/sistem_tasarimi.md](docs/sistem_tasarimi.md) — tek doğruluk kaynağı. Özellikle **Alınan kararlar** ve **Mimari kararlar** bölümleri.
 - Bu iki bölümdeki kararlar **veridir, yeniden tartışılmaz.** Bir kararın değişmesi gerektiğini düşünüyorsan kodu değiştirme; dur ve kullanıcıya sor. Karar değişirse önce doküman güncellenir.
-- Diğer dokümanlar: [docs/demo_incelemesi.md](docs/demo_incelemesi.md), [docs/tts_arastirmasi.md](docs/tts_arastirmasi.md).
+- [docs/pedagoji_kurallari.md](docs/pedagoji_kurallari.md) — üretilen içeriğin kuralları (P1–P44); prompt'lar ve kod bu kimliklere atıf yapar.
+- [docs/README.md](docs/README.md) — bütün dokümanların listesi, önemli tarihler ve yeni bilginin nereye yazılacağı (karar, kural, bulgu, durum). Yeni doküman yazmadan önce oku.
 
 ## Komutlar (repo kökünden)
 
@@ -35,11 +36,12 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
     - `api/` FastAPI (`/jobs/{id}/events` SSE akışı) · `config.py` ayarlar
 - `frontend/` — Vite + React + TypeScript
     - `src/engine/` framework'ten bağımsız ders motoru (`LessonEngine`, ses portları); testler Vitest ile, sahte ses portuyla
-    - `src/screens/` akış ekranları (`App.tsx` akışı yönetir) · `src/components/` `LessonPlayer`, `Avatar`, `Guide` (avatar + konuşma balonu), `ThemeToggle` · görsel dil: [docs/design.md](docs/design.md)
+    - `src/screens/` akış ekranları (`App.tsx` akışı yönetir) · `src/components/` `LessonPlayer`, `Avatar`, `Guide` (avatar + konuşma balonu), `ThemeToggle` · görsel dil: [docs/arayuz_tasarimi.md](docs/arayuz_tasarimi.md)
     - `src/i18n/` arayüz metinleri · `src/api/` backend istemcisi · `e2e/` tarayıcı akış testi
     - Geliştirme: `?fast=1` dersi 10 kat hızlı oynatır; `?example=1&autoplay=1` örnek dersi hazırlatıp oynatır; `?lesson=<id>` `runs/<id>/` altındaki hazır dersi oynatır (betiklerle üretilen dersler için)
 - `shared/json-schema/` (üretilir) · `shared/examples/` (elle yazılmış örnekler)
 - `eval/` — değerlendirme setleri. `concept_maps/`: konu kaynakları, elle hazırlanmış referans haritalar, model eşleştirmeleri ve puanlar (betikler `backend/scripts/eval_concept_maps.py`, `score_concept_maps.py`)
+- `docs/` — dokümanlar; dizin ve nereye ne yazılacağı: `docs/README.md`
 - `runs/` — pipeline ara çıktıları, git'e girmez
 
 ## Kurallar
@@ -70,7 +72,7 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 
 ## Durum
 
-Faz 4 (23–29 Kasım, entegrasyon ve kullanıcı denemesi) sürüyor. Dönem 29 Kasım'da biter (bkz. tasarım dokümanı, Roadmap).
+Final teslimi 21 Aralık 2026: final rapor, video, poster, git deposu, sunum. Ara rapor teslim edildi. İç plan: tasarım dokümanı, Roadmap (29 Kasım KT4 iç kilometre taşı). Denemelerde görülen sorunlar: [docs/deneme_bulgulari.md](docs/deneme_bulgulari.md).
 
 - **Bitti:**
     - repo iskeleti, şemalar, örnekler, tip üretimi
@@ -84,31 +86,14 @@ Faz 4 (23–29 Kasım, entegrasyon ve kullanıcı denemesi) sürüyor. Dönem 29
     - gerçek LLM + gerçek TTS ile uçtan uca akış tarayıcıda çalışıyor (`E2E_TIMEOUT_SCALE=10 make e2e`)
     - KT2 kontrolü: aynı konudan iki profile iki farklı ders (`backend/scripts/kt2_two_profiles.py`, rapor `runs/kt2_<konu>.md`, dersler `?lesson=lesson_kt2_<konu>_a|b`)
     - kavram haritası değerlendirmesi (`eval/concept_maps/`): üç konu, referans haritalar, dört model
-    - Mod B (yalnızca konu): Gemini Google Search ile tek arama çağrısı; kaynaklar API'nin kaynak listesinden, sayfalar indirilip Mod A hattından geçer (`pipeline/research`, kayıt `00_research.json`, model `LLM_RESEARCH`); konu hazır ekranında bulunan kaynaklar listelenir. Mock ile sınandı; gerçek Gemini ile uçtan uca denenmedi
+    - Mod B (yalnızca konu): Gemini Google Search ile tek arama çağrısı; kaynaklar API'nin kaynak listesinden, sayfalar indirilip Mod A hattından geçer (`pipeline/research`, kayıt `00_research.json`, model `LLM_RESEARCH`); konu hazır ekranında bulunan kaynaklar listelenir. Gerçek Gemini ile dört konuda konu hazırlığına kadar denendi; Mod B kaynaklarıyla ders üretimi gerçek LLM ile denenmedi
+    - test şıklarının sırası kodla karıştırılır (P5)
+    - değerlendirme metrikleri araştırması ([docs/degerlendirme_metrikleri.md](docs/degerlendirme_metrikleri.md))
 - **Sıradakiler:**
     - ders kalitesi için değerlendirme seti (rubrik, sahte profiller, LLM-as-judge); P28 (kelime sayısı) uyarıları sık
     - çıkarımın (P44) etkisini ölçmek: yanlış cevaplanan tek bir ileri soru birden fazla alt kavramı 0 yapıyor; ana kavram puanı kısmi kanıttan hesaplanabiliyor
-    - kullanıcı denemesi (5–10 kişi), demo ve dönem sonu raporu
-    - kalite bulguları (25 Kasım, Gemini ile e2e; konu `topic_8a6fba1f47`, ders `lesson_3a458a3942`):
-        - doğru şık hiçbir soruda ilk sırada değil (14/14); kod şıkları karıştırmıyor (P5). E2E'nin "2. şık = yanlış cevap" varsayımı da gerçek LLM'de geçersiz, sonuç ekranındaki puanlar anlamsız
-        - Agent 1 "Fotosenteze Giriş" ana kavramı üretti; P43 yasaklıyor ama yalnızca prompt'ta (kaynak 3 cümleydi)
-        - P28: 3 segmentin 2'sinde seslendirme hedefin %23–25 altında; bir segmentte P42 (LaTeX görsel bölgesinde)
-        - e2e'nin `07_ders_oynuyor` ekran görüntüsünde tahta boş; `?lesson=` ile açınca içerik görünüyor (ilk ses geç yükleniyor olabilir)
-        - Gemini düşünme token'ları `llm_calls.jsonl`'a girmiyor (`candidates_token_count`); maliyet olduğundan düşük görünür
-    - Mod B bulguları (25 Kasım, gerçek Gemini; konu `topic_5639d7ca60`, "Fotosentez"):
-        - arama 9 sn (9 sayfa bulundu, 5'i kullanıldı), Agent 1 68 sn; kaynakların hepsi eğitim sitesi, dış bilgi işareti yok
-        - Khan Academy sayfaları JavaScript ile yüklendiği için 288 karakter çıktı ve atlandı; bu tür siteler kaynak olarak kullanılamıyor
-        - yine "Fotosenteze Genel Bakış" ana kavramı (P43, yalnızca prompt'ta); iki ana kavramda 6 alt kavram (sınır 5)
-        - parçaların 19/43'ü Vikipedi'den: uzun bir sayfa kaynak setinde baskın oluyor (sayfa başına üst sınır yok)
-        - PDF kaynağında başlık çıkmıyor, alan adı kullanılıyor
-        - arama aracının istek başına ücreti bilinmiyor; maliyet kaydında yok
-    - Mod B bulguları (26 Kasım, gerçek Gemini, tarayıcıdan üç konu; `topic_751d59e5bb` tarih, `topic_dbf7924e58` türev, `topic_60957c69a8` Engelmann deneyi):
-        - konu hazırlığı ekranda 56–134 sn; arama 12–14 sn, gerisi Agent 1'in cevap süresi (tarihte 118 sn)
-        - Scribd sayfaları da JavaScript yüzünden atlanıyor; iki sayfa SSL sertifika zinciri hatası verdi (`CERTIFICATE_VERIFY_FAILED`), yedek sayfalar yetti
-        - doğru şık 21 ön test sorusunun yalnızca 1'inde ilk sırada; en uzun şık 21'in 11'inde doğru (P5)
-        - kapsam taşması: "Türev"de çok değişkenli türev ve Jacobi matrisi ana kavram oldu (Vikipedi); konu hazırlığı öğrenci seviyesini bilmiyor
-        - dar konuda alt kavramlar bir anlatımın bölümleri ("Deneyin Amacı / Kurulumu / Gözlemleri"); P43'teki "bağımsız bilinebilir" tanımına uymuyor; ön koşul döngüsü uyarısı
-        - Türev: test sorusu haritada olmayan bir kavram anahtarına bağlandı (atıldı); ön ve son testte birer ana kavram ölçülmüyor (P2)
-    - Mod B: gerçek Gemini ile uçtan uca deneme; çok adımlı "kaynak yeterli mi" döngüsü; OpenAI ve Anthropic için arama (arama + JSON birlikte destekleniyorsa JSON yalnızca ek bilgi için)
+    - kullanıcı denemesi (5–10 kişi), demo; final teslimleri (rapor, video, poster, sunum)
+    - açık kalite bulguları: [docs/deneme_bulgulari.md](docs/deneme_bulgulari.md) (özet tablosu en üstte)
+    - Mod B: kaynaklarıyla gerçek LLM ile ders üretimi; çok adımlı "kaynak yeterli mi" döngüsü; OpenAI ve Anthropic için arama (arama + JSON birlikte destekleniyorsa JSON yalnızca ek bilgi için)
     - gerçek görsel sağlayıcısı, forced alignment, ses dosyalarını MP3'e çevirme
     - sabit sesli TTS sağlayıcısı: EVREN `voxcpm2` sesi sabitleyemiyor, her adım farklı sesle okunabiliyor (bkz. docs/tts_arastirmasi.md)

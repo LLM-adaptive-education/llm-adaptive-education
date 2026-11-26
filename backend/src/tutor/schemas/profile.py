@@ -1,4 +1,4 @@
-"""Tanıma testi çıktısı: `LearnerProfile`. Sorular: docs/proje_a_sistem_tasarimi.md, Modül 3."""
+"""Tanıma testi çıktısı: `LearnerProfile`. Sorular: docs/sistem_tasarimi.md, Modül 3."""
 
 from typing import Literal
 

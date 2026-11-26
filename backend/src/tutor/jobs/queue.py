@@ -1,5 +1,5 @@
 """İş kuyruğu. Faz 0 sürümü süreç içinde (asyncio) çalışır; arayüz aynı kalarak ileride
-`arq` + Redis ile değiştirilebilir (bkz. docs/proje_a_sistem_tasarimi.md, Mimari kararlar 1).
+`arq` + Redis ile değiştirilebilir (bkz. docs/sistem_tasarimi.md, Mimari kararlar 1).
 
 Her işin durumu ve olayları `runs/<job_id>/job.json` dosyasına yazılır. Bir aboneye önce
 geçmiş olaylar, sonra yeni olaylar iletilir; böylece sayfa yenilenince ilerleme kaybolmaz.

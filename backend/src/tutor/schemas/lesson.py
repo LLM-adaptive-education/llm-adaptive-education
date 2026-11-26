@@ -1,7 +1,7 @@
 """Ders formatı: `Lesson` (segment yazıcının ürettiği metin + tarifler) ve
 `BuiltLesson` (medya aşamasından sonra ses, zamanlama ve görsel dosyaları eklenmiş hali).
 
-Sahne modeli (bkz. docs/proje_a_sistem_tasarimi.md, Mimari kararlar madde 6):
+Sahne modeli (bkz. docs/sistem_tasarimi.md, Mimari kararlar madde 6):
 - Sahne = {kind, initial, steps}. `initial` açılışta birlikte görünür; `steps` sırayla oynar.
 - Mutlak zaman damgası yok: her adım bir öncekinin konuşması bitince başlar.
 - Nesneler koordinat taşımaz; `region` ile yerleşir. Yerleşimi motor yapar.

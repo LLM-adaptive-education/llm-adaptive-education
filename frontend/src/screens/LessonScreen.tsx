@@ -9,7 +9,7 @@ const PARAMS = new URLSearchParams(window.location.search);
 
 /** Ders üretim işini dinler; hazır olan segmentleri oynatıcıya verir. 1. segment hazır
  *  olunca ders başlatılabilir (Mimari kararlar 5). Ders planlanınca konu başlıkları
- *  gösterilir (docs/design.md: ders hazırlığı kısa tutulur). */
+ *  gösterilir (docs/arayuz_tasarimi.md: ders hazırlığı kısa tutulur). */
 export function LessonScreen({
   lessonId, learner = null, onFinished, onError, autoStart = false,
 }: {

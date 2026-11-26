@@ -1,7 +1,7 @@
 import "./Avatar.css";
 
 /**
- * Avatar v0.5: orta düzeyde stilize 2D karakter (docs/design.md: gerçekçi yüz yok; öncelik
+ * Avatar v0.5: orta düzeyde stilize 2D karakter (docs/arayuz_tasarimi.md: gerçekçi yüz yok; öncelik
  * davranışta). Ağız viseme'e göre değişir, gözler arada kırpılır, derste bakış içeriğe döner.
  * Hangi TTS sağlayıcısının kullanıldığını bilmez; yalnızca normalize viseme etiketini alır
  * (bkz. docs/tts_arastirmasi.md). Gerçek 2D karakter çizimi Faz 3'te bu bileşenin yerine geçecek.

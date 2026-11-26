@@ -8,7 +8,7 @@ import { waitingLines } from "./waiting";
 
 /** Konu hazırlığı. Beklerken avatar sohbet eder ve isteğe bağlı bir ısınma sorusu sorar
  *  (amaç kullanıcıyı sıkmamak). Hazır olunca bulunan kavramlar ekrana tek tek düşer
- *  (docs/design.md: pre-training). Mod B'de web'de bulunan kaynaklar da listelenir. */
+ *  (docs/arayuz_tasarimi.md: pre-training). Mod B'de web'de bulunan kaynaklar da listelenir. */
 export function TopicProgress({
   topicId, topic, mode, learner, onReady, onError,
 }: {

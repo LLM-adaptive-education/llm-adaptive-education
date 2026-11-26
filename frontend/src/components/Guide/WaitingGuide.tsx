@@ -3,7 +3,7 @@ import { Guide } from "./Guide";
 
 const INTERVAL_MS = 7000;
 
-/** Beklerken avatar birkaç saniyede bir yeni bir cümle söyler (docs/design.md, Bekleme
+/** Beklerken avatar birkaç saniyede bir yeni bir cümle söyler (docs/arayuz_tasarimi.md, Bekleme
  *  ekranları). Amaç kullanıcıyı sıkmamak; ilerleme iddiası taşımaz. Cümleler sırayla döner. */
 export function WaitingGuide({ lines }: { lines: string[] }) {
   const [index, setIndex] = useState(0);

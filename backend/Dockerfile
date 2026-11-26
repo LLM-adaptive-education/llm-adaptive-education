@@ -27,5 +27,5 @@ VOLUME ["/app/runs"]
 EXPOSE 8000
 
 # Tek süreç: iş kuyruğu bellekte tutulduğu için birden fazla worker kullanılmaz
-# (bkz. docs/proje_a_sistem_tasarimi.md, Mimari kararlar 1).
+# (bkz. docs/sistem_tasarimi.md, Mimari kararlar 1).
 CMD ["/app/backend/.venv/bin/uvicorn", "tutor.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

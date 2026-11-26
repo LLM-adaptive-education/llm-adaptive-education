@@ -12,7 +12,7 @@ function stored(): Theme {
   }
 }
 
-/** Açık tema varsayılandır; koyu tema bir seçenektir (docs/design.md). Seçim bu tarayıcıda kalır. */
+/** Açık tema varsayılandır; koyu tema bir seçenektir (docs/arayuz_tasarimi.md). Seçim bu tarayıcıda kalır. */
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(stored);
 

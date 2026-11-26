@@ -1,6 +1,6 @@
 # Pedagoji Kuralları
 
-Tarih: 2026-10-15 · Güncelleme: hiyerarşik kavram haritası ve çıkarımlı ön test (12 Kasım) · Durum: taslak
+Tarih: 2026-10-15 · Güncelleme: şık sırası kodla karıştırılır, P5 (26 Kasım) · Durum: taslak
 
 Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kaynağıdır. Prompt'lar (`backend/src/tutor/prompts/`) ve validator bu kurallara kimlikleriyle (ör. `P3`) referans verir. Bir kural değişirse önce bu dosya, sonra prompt'lar ve validator güncellenir.
 
@@ -85,4 +85,4 @@ Bu dosya, üretilen derslerin uyması gereken öğretim kurallarının tek kayna
 
 ## Değerlendirme
 
-Prompt ile zorlanan kurallar değerlendirme setinde (Faz 2) bir rubrikle ölçülür. Rubrik bu dosyadaki kimlikleri kullanır; örneğin "P20: segment kendi hedefi dışına çıktı mı? (0/1)".
+Prompt ile zorlanan kurallar değerlendirme setinde bir rubrikle ölçülür. Rubrik bu dosyadaki kimlikleri kullanır; örneğin "P20: segment kendi hedefi dışına çıktı mı? (0/1)". Değerlendirme seti henüz kurulmadı; hangi metriklerin kullanılacağı [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md)'de. Denemelerde görülen kural ihlalleri kural kimlikleriyle [deneme_bulgulari.md](deneme_bulgulari.md)'ye yazılır.
