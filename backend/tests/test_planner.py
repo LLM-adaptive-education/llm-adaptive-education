@@ -182,3 +182,16 @@ def test_two_profiles_get_different_lessons(cmap, pre_test, profile):
     assert seconds_a != seconds_b
     assert seconds_a["c_denklem"] > seconds_b["c_denklem"]
     assert len(a.segments) > len(b.segments)  # bilinen ve gerekmeyen kavram atlanır
+
+
+def test_tone_override_keeps_profile(cmap, pre_test, profile):
+    res = score(pre_test, "lr_demo", correct_answers(pre_test), cmap)
+    other = "formal" if profile.tone != "formal" else "friendly_humorous"
+    plan = plan_lesson(
+        lesson_id="ls_x", cmap=cmap, pre_test=pre_test, result=res, profile=profile, tone=other
+    )
+    assert plan.tone == other
+    default = plan_lesson(
+        lesson_id="ls_y", cmap=cmap, pre_test=pre_test, result=res, profile=profile
+    )
+    assert default.tone == profile.tone

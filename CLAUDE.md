@@ -29,9 +29,10 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 ## Yapı
 
 - `backend/src/tutor/` — Python paketi
-    - `schemas/` sözleşme şemaları · `providers/` LLM (web araması dahil), TTS, görsel istemcileri ve web sayfası indirici · `prompts/<dil>/` prompt şablonları
+    - `schemas/` sözleşme şemaları · `providers/` LLM (Gemini, OpenAI, EVREN, Anthropic, yerel OpenAI uyumlu sunucu `local:`; web araması dahil), TTS, görsel istemcileri ve web sayfası indirici · `prompts/<dil>/` prompt şablonları
     - `pipeline/` aşamalar (Mimari kararlar 3–5). Konu: (Mod B: `research` →) `ingest → topic` (Agent 1: konu bilgisi + kavram haritası + testler, tek çağrı; `konu_bilgisi.md`'yi kod yazar). Ders: `planner` (kod, kısıtlar) `→ storyboard` (Agent 2, senaryo) `→ writer` (Agent 3, segment başına, paralel) `→ media`.
     - LLM çıktı modelleri her aşamanın `models.py` dosyasındadır; `mocks.py` anahtarsız çalışma için sahte yanıtları üretir.
+    - Değerlendirme için: `use_routes()` (`pipeline/llm_step.py`) bir blokta aşamaların modelini, `log_calls_to()` (`providers/llm`) çağrı kaydının yerini belirler; `plan_lesson(tone=…)` tonu profilden bağımsız verir.
     - `jobs/` iş kuyruğu ve ilerleme olayları
     - `api/` FastAPI (`/jobs/{id}/events` SSE akışı) · `config.py` ayarlar
 - `frontend/` — Vite + React + TypeScript
@@ -90,7 +91,7 @@ Final teslimi 21 Aralık 2026: final rapor, video, poster, git deposu, sunum. Ar
     - test şıklarının sırası kodla karıştırılır (P5)
     - değerlendirme metrikleri araştırması ([docs/degerlendirme_metrikleri.md](docs/degerlendirme_metrikleri.md))
 - **Sıradakiler:**
-    - ders kalitesi için değerlendirme seti (rubrik, sahte profiller, LLM-as-judge); P28 (kelime sayısı) uyarıları sık
+    - değerlendirme: plan [docs/degerlendirme_plani.md](docs/degerlendirme_plani.md) (önce bütün modellerle üretim `runs/eval/`, sonra ayrı değerlendirme); sırada üretim çalıştırıcısı (`backend/src/tutor_eval/`); P28 (kelime sayısı) uyarıları sık
     - çıkarımın (P44) etkisini ölçmek: yanlış cevaplanan tek bir ileri soru birden fazla alt kavramı 0 yapıyor; ana kavram puanı kısmi kanıttan hesaplanabiliyor
     - kullanıcı denemesi (5–10 kişi), demo; final teslimleri (rapor, video, poster, sunum)
     - açık kalite bulguları: [docs/deneme_bulgulari.md](docs/deneme_bulgulari.md) (özet tablosu en üstte)

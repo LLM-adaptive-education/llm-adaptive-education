@@ -26,6 +26,7 @@ def extract_json(text: str) -> str:
 
 class EvrenClient(LLMClient):
     provider = "evren"
+    label = "EVREN"  # hata mesajlarında
 
     def __init__(
         self,
@@ -61,16 +62,19 @@ class EvrenClient(LLMClient):
         content = choice.message.content or ""
         if not content.strip():
             raise LLMError(
-                f"EVREN boş yanıt döndürdü (finish_reason={choice.finish_reason}); "
+                f"{self.label} boş yanıt döndürdü (finish_reason={choice.finish_reason}); "
                 "max_tokens düşünmeye yetmemiş olabilir"
             )
         try:
             parsed = output_type.model_validate_json(extract_json(content))
         except ValidationError as e:
             cut = " (yanıt max_tokens'ta kesildi)" if choice.finish_reason == "length" else ""
-            raise LLMError(f"EVREN çıktısı şemaya uymuyor{cut}: {e}") from e
+            raise LLMError(f"{self.label} çıktısı şemaya uymuyor{cut}: {e}", raw=content) from e
         usage = response.usage
+        details = getattr(usage, "completion_tokens_details", None)
         return parsed, LLMUsage(
             input_tokens=getattr(usage, "prompt_tokens", 0) or 0,
-            output_tokens=getattr(usage, "completion_tokens", 0) or 0,
+            output_tokens=getattr(usage, "completion_tokens", 0) or 0,  # düşünme dahil
+            thinking_tokens=getattr(details, "reasoning_tokens", 0) or 0,
+            model_version=getattr(response, "model", None),
         )

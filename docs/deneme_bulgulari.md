@@ -24,7 +24,7 @@ Bu dosya bir kayıt defteridir: kararlar burada alınmaz. Bir bulgu kural ya da 
 | Segment içeriği | Seslendirme hedef kelime sayısının altında kalıyor | P28 | 25 Kasım |
 | Mod B | Uzun bir sayfa kaynak setinde baskın oluyor (sayfa başına parça sınırı yok) | — | 25 Kasım |
 | Mod B | JavaScript ile yüklenen siteler (Khan Academy, Scribd) ve sertifika zinciri eksik siteler kullanılamıyor | — | 25–26 Kasım |
-| Maliyet kaydı | Gemini düşünme token'ları ve arama aracı ücreti `llm_calls.jsonl`'a girmiyor | — | 25 Kasım |
+| Maliyet kaydı | Arama aracı ücreti `llm_calls.jsonl`'a girmiyor (düşünme token'ları 26 Kasım'da eklendi) | — | 25 Kasım |
 | Arayüz | E2E ders ekranı görüntüsünde tahta boş (ilk ses geç yükleniyor olabilir) | — | 25 Kasım |
 | Süre | Konu hazırlığı 56–134 sn; çoğu Agent 1'in cevap süresi | — | 26 Kasım |
 | TTS | EVREN `voxcpm2` sesi sabitleyemiyor; adımlar farklı sesle okunabiliyor ([tts_arastirmasi.md](tts_arastirmasi.md)) | — | 26 Ekim |
@@ -47,7 +47,7 @@ Model `gemini-2.5-flash`, TTS EVREN. E2E betiğinin 3 cümlelik fotosentez kayna
 - **Açık (P28):** 3 segmentin 2'sinde seslendirme hedefin %23–25 altında kaldı.
 - **Açık (P42):** Bir segmentte LaTeX `visual` bölgesine konmuş; kod `body`'ye taşıdı.
 - **Açık:** E2E'nin `07_ders_oynuyor` ekran görüntüsünde tahta boş. Aynı ders `?lesson=` ile açılınca içerik 1,5. saniyede görünüyor; ilk ses dosyası geç yükleniyor olabilir.
-- **Açık:** Gemini düşünme token'ları kayda girmiyor (`gemini_client.py` yalnızca `candidates_token_count` alıyor); maliyet olduğundan düşük görünür.
+- **Çözüldü (26 Kasım):** Gemini düşünme token'ları kayda girmiyordu (`gemini_client.py` yalnızca `candidates_token_count` alıyordu); maliyet olduğundan düşük görünüyordu. Artık `output_tokens` düşünmeyi de içeriyor, ayrıca `thinking_tokens` yazılıyor.
 - Süreler: konu hazırlığı 58 sn; ders hazırlığı ~90 sn (senaryo 27 sn + 3 segment paralel ~61 sn).
 
 ## 25 Kasım — Mod B, gerçek Gemini, tek konu (API)

@@ -1,0 +1,270 @@
+# Değerlendirme Planı
+
+Tarih: 2026-11-26 · Amaç: Sistemi ve kullandığı modelleri [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md)'deki metriklerle nasıl ölçeceğimizi; hangi modellerin hangi rolde deneneceğini ve işlerin sırasını belirlemek · Durum: taslak, onay bekliyor
+
+Bu dosya bir plandır. Sonuçlar `eval/<alan>/` altına (puanlar, özet) ve bulgular [deneme_bulgulari.md](deneme_bulgulari.md)'ye yazılır. Bir sonuç kararı değiştirecekse (ör. varsayılan model) önce [sistem_tasarimi.md](sistem_tasarimi.md) güncellenir.
+
+## Cevaplanacak sorular
+
+1. **Sistem işe yarıyor mu?** Öğrenci dersten sonra daha çok biliyor mu? Ön test çıkarımı (P44) doğru mu? Kişiselleştirme dersleri gerçekten farklılaştırıyor mu?
+2. **Hangi durumda hangi model uygun?** Her model Agent 1 (kavram haritası + testler), Agent 2 (senaryo) ve Agent 3 (segment metni) rollerinde ayrı ayrı ölçülür: kalite, süre ve maliyet. Sonuç bir karar matrisidir (D9): varsayılan, en hızlı, en ucuz, yurt içi/veri gizliliği, internetsiz (yerel), konu türü (sözel, sayısal) ve kaynak uzunluğu için önerilen model. Açık ağırlıklı modellerde ölçek büyüdükçe kalite nasıl değişiyor?
+3. **Ton seçimi (samimi ve esprili / samimi ama ciddi / resmi) eğitime katkı sağlıyor mu?** Önce ton gerçekten metne yansıyor mu ve içerik kalitesini bozuyor mu (otomatik); sonra öğrencinin kendi seçtiği tonla aldığı ders, seçmediği tonla aldığı derse göre kazanım, motivasyon ve tercih açısından farklı mı (pilot). Ayrıntı: D10.
+4. **Mod B kaynakları yeterli mi?** Kaynak kalitesi ve kapsam taşması (D6).
+
+Ses (TTS) ayrıca ölçülmez (karar, 26 Kasım): tek sağlayıcı var (EVREN `voxcpm2`), karşılaştırılacak alternatif yok ve bilinen sorun (ses tutarlılığı) ölçmekle değil sağlayıcı değiştirmekle çözülür. Pilotta 2–3 anket sorusu ve 2–3 dersin elle dinlenmesi yeterli (D8). Sabit sesli yeni bir TTS sağlayıcısı denenirse o zaman iki sağlayıcı aynı metinlerle karşılaştırılır (Whisper ile WER, ses tutarlılığı, kısa dinleme testi).
+
+## Genel düzen: önce üret, sonra değerlendir
+
+Üretim ve değerlendirme birbirinden bağımsız iki aşamadır (karar, 26 Kasım).
+
+1. **Üretim:** Bütün üretici modeller sistemin kendi hattıyla çalıştırılır; çıktılar ve kayıtlar `runs/eval/` altına yazılır. Hakem yoktur.
+2. **Değerlendirme:** Ayrı betikler `runs/eval/`'i okur ve puanlar. Hakem modeli, rubrik ya da metrik değişirse dersler yeniden üretilmeden yeniden puanlanır. Hangi hakemin ve ne kadar bütçenin kullanılacağına çıktılar görüldükten sonra karar verilir.
+
+Hakem ders üretim hattının bir aşaması değildir; öğrencinin gördüğü hiçbir şeyi değiştirmez (sistem_tasarimi.md: "LLM-as-judge: Sadece değerlendirme setinde"). Ama sistemin altyapısını kullanır: çağrılar `providers/` üzerinden, JSON şemasıyla yapılır ve `llm_calls.jsonl`'a yazılır; hakem prompt'ları `prompts/tr/eval_*.md` dosyalarındadır.
+
+| Aşama | Ne | LLM |
+| --- | --- | --- |
+| Hazırlık | Kayıt ve manifest altyapısı, `local` sağlayıcısı, konu seti, prompt'ların dondurulması | Yok |
+| **Üretim** | Aşağıdaki 5 adım; çıktılar `runs/eval/` altına | Üretici modeller |
+| Yedek | `runs/eval/` arşivi ortak bir yere | Yok |
+| **Değerlendirme** | Önce kodla ölçülenler, sonra çözücüler ve hakem | Çözücüler, hakem |
+| Karar | Karar matrisi (D9), uçtan uca birleşimler | Az |
+| Pilot | Seçilen yapılandırmayla (D8) | Seçilen model |
+
+### Üretimin sırası
+
+Agent 2 ve Agent 3'ü ayrı ölçmek için Gemini'nin konu paketi ve senaryosu sabit girdi olarak kullanılır; bu yüzden üretim aşamalıdır:
+
+1. **Agent 1:** bütün modeller, 6 konu × 3 tekrar.
+2. **Agent 2:** bütün modeller, Gemini'nin konu paketi ve 2 profilin ders planıyla, 2 tekrar.
+3. **Agent 3:** bütün modeller, Gemini'nin senaryosuyla, 2 tekrar.
+4. **Ton:** bütün modeller, aynı plandan 3 tonda (Agent 2 + Agent 3).
+5. **Mod B:** yalnızca Gemini, 6 konu adı, 2 tekrar.
+
+Teknik eleme üretim sırasında kendiliğinden kaydedilir (bkz. Eleme). Kalite elemesi yapılmaz.
+
+### Değerlendirmeden önce yapılamayanlar
+
+- Uçtan uca model birleşimleri (D9): hangi birleşimin deneneceği karar matrisinden çıkar.
+- Pilot (D8): yapılandırma değerlendirmeden sonra seçilir.
+- Gözden geçirici (reviewer) agent: yalnızca değerlendirme gerekli gösterirse eklenir.
+
+## Ortak düzen
+
+- **Konu seti:** Mevcut 3 konu (`eval/concept_maps/topics/`: fotosentez, kurtulus_savasi, newton) + 3 yeni konu: bir matematik (ör. türev), bir kısa kaynak (3–5 paragraf), bir uzun kaynak (birden çok sayfalık PDF/HTML). Toplam 6 konu, Mod A, kaynaklar sabit dosyalar.
+- **Profiller:** Üretim için 2 öğrenci profili (KT2'deki gibi farklı ön test sonuçları ve tercihler). Simülasyon (D4) için 4 sahte bilgi durumu: hiçbir şey bilmiyor, temel bilgili, kısmi, ileri.
+- **Her model ayrı ayrı:** Eleme turunu geçen her model üç rolün hepsinde çalıştırılır (yalnızca "en iyiler" değil). Elenen model de karar matrisinde nedeniyle yer alır.
+- **Eleme:** Yalnızca teknik nedenle: ilk konunun 3 denemesinin hiçbirinde geçerli JSON yok ya da tek çağrı 10 dakikayı aşıyor. Kalite düşüklüğü eleme nedeni değildir.
+- **Yalıtım:** Agent 2/3 karşılaştırmasında herkes aynı Agent 1 çıktısını (aynı konu paketi, aynı ders planı) alır; yalnızca ölçülen rolün modeli değişir.
+- **Dondurma:** Üretim boyunca prompt'lar ve kod değişmez; bütün modeller aynı commit'te çalışır. Üretim sırasında bir prompt düzeltilirse önceki çıktılar karşılaştırılamaz olur ve baştan üretilir.
+- **Kayıt:** Her çalıştırma `runs/eval/<adım>/<konu>/<model>/<tekrar>/` altında şunları tutar:
+    - girdiler: kaynak, konu paketi, ders planı, profil, ton
+    - her aşamanın çıktı JSON'u
+    - `manifest.json`: sağlayıcı, model, ayarlar, git commit, tarih; yerel modelde GPU ve nicemleme
+    - `llm_calls.jsonl`, `timings.json`, `llm_warnings/`
+    - hata (geçersiz JSON, zaman aşımı): hata da sonuçtur, silinmez
+- **Süre ölçümü:** Her çağrıda toplam süre, girdi/çıktı/düşünme token'ı, saniye başına çıktı token'ı, yeniden deneme sayısı, cevabı veren model sürümü. İlk token süresi ölçülmez: istemciler cevabı akışla almıyor ve JSON çıktıda kullanıcı zaten cevabın tamamını bekliyor. Aşama süresi ayrıca ölçülür (Agent 3 paralel çalıştığı için aşama süresi çağrı sürelerinin toplamı değildir; sağlayıcının eşzamanlı çağrı sınırı burada görünür). Yerel modellerin süreleri yalnızca aynı donanımdaki modellerle karşılaştırılır. Raporlanan değer medyan ve 90. yüzdelik.
+- **Yedek:** `runs/` git'e girmez. Üretim bitince `runs/eval/` sıkıştırılıp ortak bir yere yedeklenir; kaybolursa yeniden üretmek günler ve bütçe ister.
+- **Sonuçlar:** Puanlar ve özet tablolar `eval/<alan>/scores.json` ve `eval/<alan>/README.md` (git'e girer), `eval/concept_maps/` düzeniyle aynı.
+
+## Modeller
+
+### Üretim (runs) modelleri
+
+Model adları `config.py`'deki `sağlayıcı:model` biçimindedir.
+
+| # | Model | Sağlayıcı | Neden | Agent 1 | Agent 2 | Agent 3 | Ton | Mod B |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `gemini:gemini-2.5-flash` | Gemini API | Şu anki varsayılan; temel çizgi; Agent 2/3 için sabit girdiyi üretir | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 2 | `openai:gpt-4.1` | OpenAI API | Güçlü API referansı | ✓ | ✓ | ✓ | ✓ | |
+| 3 | `openai:gpt-4o-mini` | OpenAI API | Ucuz ve hızlı API referansı | ✓ | ✓ | ✓ | ✓ | |
+| 4 | `evren:glm-5.3` | EVREN | Yurt içi; 26 Ekim'deki ilk denemede yavaş ve kurallara uyumu zayıftı, sistematik olarak yeniden ölçülür (düşünme kapalı) | ✓ | ✓ | ✓ | ✓ | |
+| 5 | `evren:deepseek-v4.1-flash` | EVREN | Yurt içi, hızlı sürüm | ✓ | ✓ | ✓ | ✓ | |
+| 6 | `evren:qwen3.8-flash-next` | EVREN | Yurt içi, hızlı sürüm | ✓ | ✓ | ✓ | ✓ | |
+| 7 | `evren:gemma-4-31b` | EVREN | Yurt içi, orta boy | ✓ | ✓ | ✓ | ✓ | |
+| 8 | `local:Qwen/Qwen2.5-7B-Instruct` | Yerel (vLLM) | Ölçekleme serisi, en küçük | ✓* | ✓ | ✓ | ✓ | |
+| 9 | `local:Qwen/Qwen2.5-14B-Instruct` | Yerel (vLLM) | Ölçekleme serisi | ✓* | ✓ | ✓ | ✓ | |
+| 10 | `local:Qwen/Qwen2.5-32B-Instruct` | Yerel (vLLM) | Ölçekleme serisi; GPU'ya bağlı | ✓* | ✓ | ✓ | ✓ | |
+| 11 | `local:Qwen/Qwen2.5-72B-Instruct` | Yerel (vLLM) | Ölçekleme serisi; güçlü açık referans; GPU'ya bağlı | ✓* | ✓ | ✓ | ✓ | |
+| 12 | `local:Qwen/Qwen3.5-9B` | Yerel (vLLM/Ollama) | Yeni nesil küçük model; 8 GB sınıfı donanım | ✓ | ✓ | ✓ | ✓ | |
+
+\* Qwen2.5'in tek seferde üretebildiği yaklaşık 8K token, Agent 1'in 8–12 bin token'lık çıktısına yetmeyebilir; eleme turunda görülür. Yetmezse bu modeller yalnızca Agent 2/3'te ve tonda yer alır.
+
+Yedek: Qwen3.5-9B donanıma sığmazsa yerine `google/gemma-4-E4B-it`. Qwen2.5-32B/72B için GPU yoksa ölçekleme serisi 7B–14B ile sınırlanır; güçlü açık referans `evren:gemma-4-31b` olur.
+
+Kavram haritası değerlendirmesinde ölçülmüş `gpt-5-mini`, Claude Haiku ve `gpt-6.1-terra` sonuçları (`eval/concept_maps/scores.json`) karşılaştırma tablosunda korunur; yeniden çalıştırılmaz.
+
+### Üretim istek tahmini (model başına)
+
+Varsayım: ders başına ortalama 5 segment.
+
+| Adım | Hesap | İstek |
+| --- | --- | --- |
+| Agent 1 (ilk konunun 3 denemesi eleme turudur) | 6 konu × 3 tekrar | 18 |
+| Agent 2 | 6 konu × 2 profil × 2 tekrar | 24 |
+| Agent 3 | 24 ders × ~5 segment | ~120 |
+| Ton | 6 konu × 3 ton = 18 ders → 18 Agent 2 + ~90 Agent 3 | ~108 |
+| **Toplam** | | **~270** |
+
+12 modelde ~3.250 istek: API modellerine (Gemini, OpenAI, EVREN) ~1.900, yerel modellere ~1.350. Gemini'ye ayrıca Mod B için ~24 istek. Kesin sayı, üretim gerçek modellerle başlamadan önce bütün hattın mock sağlayıcıyla bir kez çalıştırılmasıyla bulunur.
+
+Azaltma seçenekleri (gerekirse): ton deneyini 3 konuda yapmak (model başına −54), Agent 3'ü tek tekrarla çalıştırmak (model başına −60).
+
+### Değerlendirme modelleri (üretimden sonra)
+
+| Model | Rol | Neden |
+| --- | --- | --- |
+| `anthropic:claude-sonnet-5-5` | **Ana hakem** (sadakat, rubrik, ton tahmini, kişiselleştirme eşleştirmesi) | Claude üretici listesinde yok; 12 modelin hepsini aynı ölçekle puanlayabilir (kendi ailesini kayırma sorunu yok). API ve Batch API (%50 indirim) ile; tahmini hakem maliyeti ~20 $ |
+| `anthropic:claude-haiku-5-5` | Basit evet/hayır işlerinde hakem (ör. "bu ifade kaynakla destekleniyor mu") | Kalibrasyonda Sonnet kadar uyumlu çıkarsa kullanılır; maliyet neredeyse sıfır |
+| `openai:gpt-4.1` | **İkinci hakem**, yaklaşık %20'lik alt küme | Hakemler arası uyum. OpenAI çıktılarını puanlamaz |
+| `openai:gpt-4o-mini`, `local:Qwen/Qwen2.5-7B-Instruct`, `local:vngrs-ai/Kumru-2B` | Çözücü (cevaplanabilirlik, D2) | Farklı güç seviyeleri; kaynaksız çözme oranı zayıf modelde de yüksekse soru ipucu sızdırıyordur. Kumru-2B yerli Türkçe model |
+
+Claude üyeliği (Claude Code) yalnızca küçük işlerde kullanılır: hakem prompt'larını ve rubriği denemek. Üyelik API anahtarı vermez; büyük çalıştırmada kullanım sınırları ve tekrarlanabilirlik sorun olur.
+
+**Hakem kalibrasyonu:** Her hakem metriği için yaklaşık 50 madde iki kişi tarafından elle etiketlenir; hakem–insan uyumu Krippendorff α ile raporlanır. α < 0,667 ise o metrik hakemle raporlanmaz.
+
+### Seçilmeyenler
+
+| Model | Neden |
+| --- | --- |
+| Qwen2.5-0.5B / 1.5B | Agent 1'in iç içe şemasını ve Türkçe uzun içeriğini üretemez; şema zorlamalı çözümleme JSON'u geçerli kılar ama içerik anlamsız olur. Ölçekleme serisinin alt ucu 7B |
+| Kumru-2B (üretici olarak) | Aynı neden; yalnızca çözücü rolünde |
+| Qwen3.5-4B | Qwen3.5-9B ile aynı soruya cevap verir |
+| Mistral-7B-Instruct-v0.3 | Türkçe zayıf |
+| Llama-3.1-8B-Instruct | Resmî desteklenen diller arasında Türkçe yok |
+| Gemma-2-27B-it | Bağlam penceresi 8K token: Agent 1'in girdisi ve çıktısı sığmaz |
+| Gemma-4-E4B-it | Qwen3.5-9B ile aynı soru; yalnızca yedek |
+| Bütün ASR modelleri (Whisper, Qwen3-ASR, Nemotron, Wav2Vec2) | Sistemde ses girdisi yok ve ses ayrıca ölçülmüyor |
+| SFT/DPO rolleri | Proje A model eğitmiyor |
+
+**Doğrulanmalı (üretimden önce):**
+- EVREN modellerinin `json_schema` desteği ve kotası (`backend/scripts/probe_structured_output.py`).
+- Model adlarının (Qwen3.5, Gemma-4, EVREN sürümleri) güncel adları.
+- Qwen2.5'in Agent 1 çıktısına yetip yetmediği (eleme turu).
+
+## Metrikler ve deneyler
+
+Numaralar [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md)'deki öncelik sırasına karşılık gelir. Hepsi değerlendirme aşamasında, `runs/eval/` üzerinden çalışır.
+
+### D1. Agent 1: kavram haritası — öncelik 10
+
+- Mevcut `eval/concept_maps/` genişletilir: yumuşak eşleştirmeyle P/R/F1, ön koşul kenarı F1, yapı metrikleri (düzey sayısı, yan bağlantı sayısı).
+- Açık bulgular sayılır: "genel bakış" ana kavramı (P43), alt kavram sınırı aşımı, ön koşul döngüsü.
+
+### D2. Agent 1: test soruları — öncelik 3
+
+- **Kural kontrolleri (kod):** IWF madde yazım kusurlarının kodla bakılabilenleri: en uzun şık doğru mu (açık bulgu: 21'de 11), "hepsi/hiçbiri" şıkları, şık uzunluk dengesi, soru kökünde ipucu kelime, olumsuz kök.
+- **Kapsam (kod):** Her ana kavram ön ve son testte ölçülüyor mu (açık bulgu, P2); haritada olmayan kavrama bağlanan soru.
+- **Cevaplanabilirlik (çözücü):** Çözücüler soruları kaynakla ve kaynaksız çözer (her modelin yalnızca 1. tekrarı). İstenen: kaynakla yüksek, kaynaksız şans düzeyine (%25) yakın.
+- **Paralel form (kod + çözücü):** Ön ve son testin çözücü doğru oranları yakın mı.
+
+### D3. Agent 2 ve Agent 3: ders içeriği — öncelik 4 ve rubrik
+
+- Agent 2 karşılaştırmasında Agent 3 yoktur, senaryo tek başına puanlanır; Agent 3 karşılaştırmasında senaryo Gemini'ninkidir. Her fark hangi role ait olduğu bilinerek ölçülür.
+- Agent 2: senaryonun planla uyumu (segment sırası, bütün ana kavramlar var mı), P-kural uyarıları.
+- Agent 3:
+    - Kural uyarı oranı (`llm_warnings/`): P28 kelime sayısı, P42 bölge vb.
+    - Sadakat: segment metni atomik ifadelere bölünür, hakem her ifadenin konu bilgisi/kaynakla desteklenip desteklenmediğini söyler; desteklenen oranı.
+    - Pedagojik rubrik (hakem, 1–5): açıklık, doğru düzey, örnek kullanımı, segmentler arası akış. Rubrik pedagoji_kurallari.md'deki kodla denetlenemeyen kurallara dayanır.
+    - Ateşman okunabilirlik (`say.spoken` ve ekran metni).
+- Her iki rolde: süre, token, maliyet (Gemini düşünme token'ları kayda girmiyor; üretimden önce düzeltilir).
+
+### D4. Ön test çıkarımı — öncelik 2
+
+LLM gerekmez; üretimi beklemez. Konu paketleri için sahte öğrenciler üretilir: alt kavram düzeyinde bir bilgi durumu (ön koşullara uygun) seçilir; her soru, ölçtüğü alt kavramların hepsi biliniyorsa yüksek, değilse düşük olasılıkla doğru cevaplanır (kayma ve tahmin olasılıkları, ör. %10 ve %25).
+
+- Çıkarımın (`pipeline/assessment`) her alt kavram için verdiği karar gerçek bilgi durumuyla karşılaştırılır: doğruluk, "biliyor" denip bilmeyen oranı (gereksiz atlama), "bilmiyor" denip bilen oranı (gereksiz uzatma), AUROC.
+- Açık P44 bulguları sayıya dökülür: tek yanlış ileri sorunun kaç alt kavramı 0 yaptığı.
+- Pilotta ALEKS tarzı ek problemlerle insan üzerinde doğrulanır (D8).
+
+### D5. Kişiselleştirme — öncelik 5
+
+- Üretimdeki 2 profilin dersleri kullanılır (ek üretim yok).
+- Kod: derinlik–içerik uyumu ("atla" denen kavram derste geçmiyor mu, "detaylı" denen kavramın süre payı).
+- Kör eşleştirme (hakem): iki ders ve iki profil verilir, hangisi kimin için sorulur. Şans düzeyi %50.
+
+### D6. Mod B
+
+- Yalnızca Gemini (arama + kaynak listesi yalnızca orada uygulanmış).
+- Kullanılabilir kaynak oranı, alan çeşitliliği (tek sayfanın parça payı), kapsam taşması (referans haritası olan 3 konuda haritaya göre fazla ana kavram).
+
+### D7. Sistem metrikleri — öncelik 8
+
+- Aşama başına süre, ders başına token ve maliyet, yeniden deneme oranı, uyarı oranı, geçerli JSON oranı. `runs/` kayıtlarından toplayan tek bir betik; mevcut `runs/` için de çalıştırılır (bugünkü sistemin referansı).
+
+### D8. Pilot — öncelik 1, 2, 6, 7
+
+- 5–10 kişi, D9 sonucunda seçilen yapılandırma.
+- **Katılımcı içi düzen (ton için, D10):** Her katılımcı setten iki kısa ders alır (iki farklı konu, her biri 5–8 dk). Birinde kendi seçtiği ton, diğerinde seçmediği bir ton kullanılır (seçtiği "resmi" ise öbürü "samimi ve esprili", tersi de). Ders sırası ve konu–ton eşleşmesi katılımcılar arasında dengelenir. Katılımcıya tonun değiştiği ders bitince söylenir. Oturum yaklaşık 40–50 dk.
+- Ön/son test kazanımı: öğrenci başına c, grup ⟨g⟩, d_av ve d_z, Wilcoxon, bootstrap güven aralığı; kavram bazında kazanç (atlanan ve detaylı anlatılan kavramlar karşılaştırılır).
+- Ek problemler: çıkarımın "biliyor/bilmiyor" dediği kavramlardan 2–4 sınama sorusu (D4'ün insan üzerindeki doğrulaması).
+- Anketler: SUS-TR, Paas tek madde, IMI kısa form (ilgi/zevk), avatar için 3–5 madde, ses için 2–3 madde (anlaşılır mı, tutarlı mı, rahatsız edici mi; 1–5), açık uçlu soru.
+- Ses için ayrıca: pilottan önce 2–3 ders baştan sona dinlenir; terim, sayı ve yabancı kelime telaffuzu hataları bulgu olarak yazılır.
+- Sınırlar degerlendirme_metrikleri.md'de "Küçük örneklemin sınırları" bölümünde; sonuçlar "pilot / uygulanabilirlik" olarak sunulur.
+
+### D9. Model karar matrisi
+
+D1–D3 ve D7'nin sonuçları tek tabloda birleşir: her model × rol için kalite (D1–D3 metriklerinin özeti), medyan ve 90. yüzdelik süre, çağrı başına ve ders başına maliyet, geçerli JSON oranı, uyarı oranı; konu türü (sözel/sayısal) ve kaynak uzunluğu (kısa/uzun) kırılımı.
+
+- Her rol için kalite–süre ve kalite–maliyet grafiği; başka bir modelden hem daha kötü hem daha yavaş/pahalı olan modeller elenir (Pareto sınırı).
+- Bu sınırdan durumlara göre öneri çıkarılır:
+
+| Durum | Öncelik | Örnek karar kuralı |
+| --- | --- | --- |
+| Varsayılan | Kalite, makul süre | Agent 1'de en yüksek kalite; toplam bekleme ≤ 3 dk |
+| Hızlı | Bekleme süresi | Kalite varsayılanın en fazla %10 altında olan en hızlı model |
+| Ucuz | Ders başına maliyet | Aynı kalite eşiğiyle en ucuz model |
+| Yurt içi / veri gizliliği | Verinin yurt dışına çıkmaması | Yalnızca EVREN ve yerel modeller içinde en iyisi |
+| İnternetsiz / yerel | Donanım | 8 GB, 24 GB, 80 GB sınıfında çalışan en iyi model |
+| Sayısal konu, uzun kaynak | Konu türü | Kırılımda ayrışan model varsa |
+
+- Eşikler (%10, 3 dk) sonuçlar görülmeden önce sabitlenir; sonradan değiştirilirse raporda yazılır.
+- Matristen çıkan 2–3 birleşim (ör. güçlü model Agent 1'de + hızlı model Agent 2/3'te) uçtan uca çalıştırılır; toplam bekleme ve ders başına maliyet bu birleşimlerle raporlanır.
+
+### D10. Ton seçiminin katkısı
+
+**a) Ton metne yansıyor mu, içeriği bozuyor mu (üretimdeki ton dersleri, insan gerekmez):**
+- **Manipülasyon kontrolü:** Hakem, tonu söylenmeden bir segmenti okur ve hangi tonda yazıldığını tahmin eder (şans %33). Kod: hitap biçimi (sen/siz), ünlem ve soru oranı, cümle uzunluğu.
+- **İçerik bozuluyor mu:** Üç ton arasında sadakat, rubrik puanı, P28 kelime sayısı ve okunabilirlik karşılaştırılır.
+- Her üretici modelde ayrı ölçülür; "hangi model tonu tutturuyor" karar matrisine (D9) girer.
+
+**b) Eğitime katkısı (pilot):**
+- D8'deki katılımcı içi düzenle: kendi seçtiği ton ile seçmediği ton arasında kavram bazında kazanım (c), IMI ilgi/zevk, Paas bilişsel yük ve "hangi dersi tercih ederdin" sorusu karşılaştırılır.
+- Literatürde konuşma dili/kişiselleştirme ilkesi (Mayer'in personalization principle) öğrenmeye küçük-orta bir katkı bildirir; 5–10 kişiyle böyle bir farkın kazanımda istatistiksel olarak görülmesi beklenmez. Kazanım farkı betimsel ve güven aralığıyla raporlanır; asıl beklenen sinyal motivasyon, tercih ve açık uçlu cevaplardadır.
+- Konu farkı ve sıra etkisi dengelemeyle azaltılır ama n küçük olduğu için tamamen ayrılamaz; raporda sınır olarak yazılır.
+
+## Yapılacak kod işleri
+
+Üretimden önce:
+1. **`local` LLM sağlayıcısı** (yapıldı, 26 Kasım): OpenAI uyumlu herhangi bir uç (vLLM, Ollama); `LOCAL_BASE_URL`.
+2. **Kayıt** (yapıldı, 26 Kasım): `llm_calls.jsonl`'a düşünme token'ları (Gemini'de çıktıya eklenir; açık bulgu kapandı), cevabı veren model sürümü ve çağrı kimliği; `log_calls_to()` bloğunda kayıt çalıştırma klasörüne yazılır ve her çağrının prompt'u ile cevabı (hata varsa ham cevap) `llm_payloads/` altına saklanır. `manifest.json` üretim çalıştırıcısının işi.
+3. **Üretim çalıştırıcısı** (`backend/src/tutor_eval/`; `tutor` bu paketi içe aktarmaz): `eval_concept_maps.py` ve `kt2_two_profiles.py` genelleştirilir: adım (agent1, agent2, agent3, ton, modb), model listesi, konu listesi, tekrar; sabit girdiler (Gemini'nin konu paketi ve senaryosu) dosyadan okunur; hata olursa kaydedip devam eder; yarıda kalırsa kaldığı yerden sürer.
+4. **Aşamaya model ve ton verebilmek** (yapıldı, 26 Kasım): `use_routes(strong=…, fast=…)` bloğu rollerin modelini ayarlardan bağımsız belirler; `plan_lesson(tone=…)` tonu profilden bağımsız verir.
+
+Değerlendirme için:
+
+5. **Metrik betikleri:** test kural kontrolleri, kapsam, cevaplanabilirlik, sadakat ve rubrik hakemi (prompt'lar `prompts/tr/eval_*.md`, Batch API), P44 simülatörü, sistem tablosu, karar matrisi, kazanım istatistikleri.
+
+Pilot için:
+
+6. **Pilot arayüzü:** aynı katılımcıya iki ders; ek problem bölümü; anket ekranları (SUS, Paas, IMI, avatar ve ses soruları, tercih sorusu); cevaplar `runs/<id>/` altına.
+
+Hakem ve çözücü çağrıları da `providers/` üzerinden, JSON şemasıyla yapılır (CLAUDE.md kural 5).
+
+## Takvim
+
+Final teslimi 21 Aralık 2026. 29 Kasım (KT4) iç kilometre taşı.
+
+| Dönem | İş |
+| --- | --- |
+| 27 Kasım – 3 Aralık | Kod işleri 1–4; yerel model sunucusu; mock ile tam deneme ve istek sayımı; eleme turu; D4 (P44 simülasyonu) ve D7 (mevcut `runs/`), LLM gerektirmez |
+| 4 – 10 Aralık | **Üretim** (adım 1–5); `runs/eval/` yedeği; kod işi 5; hakem kalibrasyonu (iki kişi, ~50 madde); pilot arayüzü (kod işi 6) |
+| 11 – 17 Aralık | **Değerlendirme** (D1–D3, D5, D6, D10a); D9 karar matrisi ve yapılandırma seçimi; D8 pilot (D10b dahil) |
+| 18 – 21 Aralık | Sonuçların final rapora, postere ve sunuma işlenmesi |
+
+## Açık sorular
+
+- **Donanım:** Qwen2.5-32B ve 72B için GPU nerede (üniversite sunucusu, kiralık)? 72B yarım hassasiyette yaklaşık 145 GB, 4 bit nicemlemeyle yaklaşık 40 GB bellek ister.
+- **Bütçe ve kota:** OpenAI, Anthropic API (hakem) ve EVREN kotası. Eleme turundan sonra `llm_calls.jsonl` ile tahmin edilir.
+- **Elle etiketleme:** Hakem kalibrasyonunu (iki kişi, toplam 3–4 saat) kim yapacak?
+- **Pilot katılımcıları** ve deneme yeri.

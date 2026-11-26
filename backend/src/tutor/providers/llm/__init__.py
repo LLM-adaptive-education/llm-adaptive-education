@@ -2,14 +2,15 @@
 
 from tutor.config import settings
 
-from .base import FoundSource, LLMClient, LLMError, LLMResult, LLMUsage
+from .base import FoundSource, LLMClient, LLMError, LLMResult, LLMUsage, log_calls_to
 from .mock_client import MOCK_SEARCH_HOST, MockLLMClient, fake_instance
 
-PROVIDERS = ("openai", "gemini", "evren", "anthropic", "mock")
+PROVIDERS = ("openai", "gemini", "evren", "anthropic", "local", "mock")
 
 
 def get_llm_client(provider: str) -> LLMClient:
-    """Sağlayıcı istemcisini döndürür. Anahtar tanımlı değilse mock istemci döner."""
+    """Sağlayıcı istemcisini döndürür. Anahtar (yerel modelde sunucu adresi) tanımlı değilse
+    mock istemci döner."""
     if provider == "openai" and settings.openai_api_key:
         from .openai_client import OpenAIClient
 
@@ -26,6 +27,15 @@ def get_llm_client(provider: str) -> LLMClient:
         )
         return EvrenClient(
             settings.evren_api_key, settings.evren_base_url, settings.evren_max_tokens, thinking
+        )
+    if provider == "local" and settings.local_base_url:
+        from .local_client import LocalClient
+
+        thinking = frozenset(
+            m.strip() for m in settings.local_thinking_models.split(",") if m.strip()
+        )
+        return LocalClient(
+            settings.local_api_key, settings.local_base_url, settings.local_max_tokens, thinking
         )
     if provider == "anthropic" and settings.anthropic_api_key:
         from .anthropic_client import AnthropicClient
@@ -47,4 +57,5 @@ __all__ = [
     "MockLLMClient",
     "fake_instance",
     "get_llm_client",
+    "log_calls_to",
 ]

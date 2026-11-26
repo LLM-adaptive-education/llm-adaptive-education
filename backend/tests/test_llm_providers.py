@@ -103,3 +103,71 @@ async def test_evren_client_parses_and_reports_errors(tmp_runs, monkeypatch):
         await client.generate(prompt_id="p", system="s", user="u", output_type=Out, model="m")
     log = (tmp_runs / "llm_calls.jsonl").read_text().splitlines()
     assert len(log) == 3 and json.loads(log[0])["provider"] == "evren"
+
+
+def test_local_provider_needs_base_url(monkeypatch):
+    from tutor.providers.llm.local_client import LocalClient
+
+    assert isinstance(get_llm_client("local"), MockLLMClient)
+    monkeypatch.setattr(settings, "local_base_url", "http://localhost:8001/v1")
+    client = get_llm_client("local")
+    assert isinstance(client, LocalClient) and client.provider == "local"
+
+
+async def test_log_calls_to_redirects_log_and_saves_payload(tmp_runs, tmp_path):
+    from tutor.providers.llm import log_calls_to
+
+    run_dir = tmp_path / "run_1"
+    client = MockLLMClient({Out: lambda s, u: Out(title="t", count=1, tags=[], note=None)})
+    with log_calls_to(run_dir):
+        await client.generate(prompt_id="p@1", system="sis", user="kul", output_type=Out, model="m")
+    assert not (tmp_runs / "llm_calls.jsonl").exists()
+    record = json.loads((run_dir / "llm_calls.jsonl").read_text().strip())
+    payload = json.loads((run_dir / "llm_payloads" / f"{record['call_id']}.json").read_text())
+    assert payload["system"] == "sis" and payload["user"] == "kul"
+    assert payload["output"]["title"] == "t" and payload["error"] is None
+
+
+async def test_failed_call_payload_keeps_raw_answer(tmp_path):
+    from tutor.providers.llm import LLMClient, log_calls_to
+
+    class Broken(LLMClient):
+        provider = "test"
+
+        async def _generate(self, *, system, user, output_type, model):
+            raise LLMError("şemaya uymuyor", raw='{"title": 1}')
+
+    with log_calls_to(tmp_path), pytest.raises(LLMError):
+        await Broken().generate(prompt_id="p@1", system="s", user="u", output_type=Out, model="m")
+    payload = json.loads(next((tmp_path / "llm_payloads").iterdir()).read_text())
+    assert payload["raw"] == '{"title": 1}' and payload["output"] is None
+
+
+def test_gemini_usage_counts_thinking_as_output():
+    from types import SimpleNamespace
+
+    from tutor.providers.llm.gemini_client import _usage
+
+    response = SimpleNamespace(
+        usage_metadata=SimpleNamespace(
+            prompt_token_count=100, candidates_token_count=40, thoughts_token_count=60
+        ),
+        model_version="gemini-2.5-flash-001",
+    )
+    usage = _usage(response)
+    assert (usage.input_tokens, usage.output_tokens, usage.thinking_tokens) == (100, 100, 60)
+    assert usage.model_version == "gemini-2.5-flash-001"
+
+
+def test_use_routes_overrides_settings(monkeypatch):
+    from tutor.pipeline.llm_step import resolve, route_for, use_routes
+
+    monkeypatch.setattr(settings, "llm_strong", "gemini:gemini-2.5-flash")
+    monkeypatch.setattr(settings, "llm_fast", "gemini:gemini-2.5-flash")
+    with use_routes(strong="openai:gpt-4.1"):
+        assert route_for("strong") == "openai:gpt-4.1"
+        assert route_for("fast") == "gemini:gemini-2.5-flash"
+        with use_routes(fast="evren:glm-5.3"):
+            assert (route_for("strong"), route_for("fast")) == ("openai:gpt-4.1", "evren:glm-5.3")
+        assert resolve("strong")[1] == "gpt-4.1"
+    assert route_for("strong") == "gemini:gemini-2.5-flash"

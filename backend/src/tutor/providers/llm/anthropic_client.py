@@ -39,7 +39,9 @@ class AnthropicClient(LLMClient):
         try:
             parsed = output_type.model_validate_json(text)
         except ValidationError as e:
-            raise LLMError(f"Claude çıktısı şemaya uymuyor: {e}") from e
+            raise LLMError(f"Claude çıktısı şemaya uymuyor: {e}", raw=text) from e
         return parsed, LLMUsage(
-            input_tokens=message.usage.input_tokens, output_tokens=message.usage.output_tokens
+            input_tokens=message.usage.input_tokens,
+            output_tokens=message.usage.output_tokens,  # düşünme dahil; ayrı sayı bildirilmiyor
+            model_version=message.model,
         )

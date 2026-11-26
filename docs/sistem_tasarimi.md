@@ -449,13 +449,13 @@ Ayrıntılar: [demo_incelemesi.md](demo_incelemesi.md).
 
 ### 8. LLM katmanı (Gemini; OpenAI ve EVREN seçilebilir)
 
-- `LLMClient` ortak arayüzünün arkasında Gemini, OpenAI ve EVREN (OpenAI uyumlu) bulunur. Varsayılan Gemini'dir.
+- `LLMClient` ortak arayüzünün arkasında Gemini, OpenAI, EVREN (OpenAI uyumlu) ve Anthropic bulunur. Varsayılan Gemini'dir. Kendi sunucumuzdaki açık ağırlıklı modeller (vLLM, Ollama) `local:` sağlayıcısıyla, EVREN istemcisinin aynısıyla çağrılır (26 Kasım, değerlendirme için).
 - Hangi prompt'un hangi sağlayıcı ve modeli kullanacağı bir yapılandırma dosyasında yazar (ör. B güçlü model, C ucuz model).
 - Her çağrı yapılandırılmış çıktı (JSON Schema) modunda yapılır ve Pydantic ile doğrulanır. İki sağlayıcının desteklediği JSON Schema özellikleri birebir aynı değildir; şemalar ikisinin de kabul ettiği ortak alt kümeyle yazılır. Faz 0'da küçük bir testle doğrulanır.
     - **İstisna — web araması (Mod B, 25 Kasım):** Arama çağrısının çıktısı, sağlayıcının yapılandırılmış kaynak listesidir (grounding metadata, citation); modelin metin cevabı kaynak olarak kullanılmaz. Sağlayıcı arama aracıyla birlikte JSON şemasını destekliyorsa ek bilgiler için JSON da istenir, ama yalnızca kaynak listesindeki URL'ler kullanılır.
 - Bir sağlayıcı hata verirse diğerine geçilebilir.
 - Kodun zaten bildiği alanlar (id'ler, sıralar, süreler) LLM'e ürettirilmez, kod doldurur.
-- Her çağrı loglanır: sağlayıcı, model, prompt sürümü, token, süre, maliyet.
+- Her çağrı loglanır: sağlayıcı, model, cevabı veren model sürümü, prompt sürümü, token (düşünme dahil, ayrıca düşünme payı), süre. Değerlendirme çalıştırmalarında kayıt çalıştırma klasörüne yazılır ve prompt ile cevap da saklanır.
 - Tekrar eden bağlam (kurallar, ders özeti) prompt'un başında tutulur, değişken kısım sonda. Böylece sağlayıcıların prompt cache'inden faydalanılır.
 
 ### 9. TTS katmanı
@@ -468,7 +468,7 @@ Sağlayıcıdan bağımsız `TTSClient`. Zamanlama vermeyen sağlayıcılarda ke
 - **Kodla denetlenen pedagoji kuralları:** ön koşul sırası; ekran yazısı sınırı (konuşulanı ekrana tekrar yazmamak); bilinmeyen kavramda çözümlü örnek; süre hedefi.
 - **Pedagoji kuralları dosyası:** Demodaki `CONTRACT.md` gibi tek bir dosya (`docs/pedagoji_kurallari.md`). Prompt'lar ve validator buna dayanır.
 - **Grounding:** Olgular kaynağa dayanır (`source_refs`), dış bilgi işaretlenir. Anlatım dili ve örnekler serbesttir ama yanlış olamaz.
-- **Değerlendirme seti:** Geçici konular, sahte öğrenci profilleri, rubrik ve LLM-as-judge; bir kısım çıktı elle kontrol edilir. Her prompt ya da model değişikliğinde baştan çalıştırılır. Şu an yalnızca kavram haritası değerlendirmesi var (`eval/concept_maps/`). Hangi metriklerin kullanılacağı: [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md) (literatür ve öncelik sırası, 26 Kasım).
+- **Değerlendirme seti:** Geçici konular, sahte öğrenci profilleri, rubrik ve LLM-as-judge; bir kısım çıktı elle kontrol edilir. Her prompt ya da model değişikliğinde baştan çalıştırılır. Şu an yalnızca kavram haritası değerlendirmesi var (`eval/concept_maps/`). Hangi metriklerin kullanılacağı: [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md) (literatür ve öncelik sırası, 26 Kasım). Uygulama planı ve model seçimi: [degerlendirme_plani.md](degerlendirme_plani.md).
 
 ## Veri şemaları
 

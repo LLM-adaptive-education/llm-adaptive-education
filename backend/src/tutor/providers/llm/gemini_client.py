@@ -30,7 +30,7 @@ class GeminiClient(LLMClient):
         try:
             parsed = output_type.model_validate_json(response.text)
         except ValidationError as e:
-            raise LLMError(f"Gemini çıktısı şemaya uymuyor: {e}") from e
+            raise LLMError(f"Gemini çıktısı şemaya uymuyor: {e}", raw=response.text) from e
         return parsed, _usage(response)
 
     async def _search(
@@ -61,8 +61,13 @@ class GeminiClient(LLMClient):
 
 
 def _usage(response: types.GenerateContentResponse) -> LLMUsage:
+    """Gemini düşünme token'larını cevap token'larından ayrı bildirir; ikisi de çıktı olarak
+    ücretlendirilir, bu yüzden `output_tokens` ikisinin toplamıdır."""
     meta = response.usage_metadata
+    thinking = getattr(meta, "thoughts_token_count", 0) or 0
     return LLMUsage(
         input_tokens=getattr(meta, "prompt_token_count", 0) or 0,
-        output_tokens=getattr(meta, "candidates_token_count", 0) or 0,
+        output_tokens=(getattr(meta, "candidates_token_count", 0) or 0) + thinking,
+        thinking_tokens=thinking,
+        model_version=getattr(response, "model_version", None),
     )

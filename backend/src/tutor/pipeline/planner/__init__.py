@@ -25,6 +25,7 @@ from tutor.schemas import (
     PlannedSegment,
     PlannedSubconcept,
 )
+from tutor.schemas.profile import Tone
 
 KNOWN = 1.0
 """Bu puandan (ve üstünden) kavram "biliniyor" sayılır."""
@@ -142,7 +143,10 @@ def plan_lesson(
     result: AssessmentResult,
     profile: LearnerProfile,
     avatar_id: str = "av_default",
+    tone: Tone | None = None,
 ) -> LessonPlan:
+    """`tone` verilirse profildeki tonun yerine kullanılır (değerlendirmede ve pilotta aynı
+    öğrenciye farklı tonda ders vermek için); kullanıcının seçimini değiştirmez."""
     texts = json.loads((PROMPTS_DIR / profile.language / "planner.json").read_text("utf-8"))
     missed = missed_questions(pre_test, result, cmap)
     by_main: dict[str, list[Decision]] = {}
@@ -195,7 +199,7 @@ def plan_lesson(
         language=profile.language,
         avatar_id=avatar_id,
         nickname=profile.nickname,
-        tone=profile.tone,
+        tone=tone or profile.tone,
         pace=profile.pace,
         glossary=[GlossaryTerm(term=c.name, definition=c.definition) for c in cmap.concepts],
         links=links,

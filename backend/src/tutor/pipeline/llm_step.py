@@ -48,9 +48,36 @@ def collect_warnings() -> Iterator[list[str]]:
         _warnings.reset(token)
 
 
+_routes: ContextVar[dict[Role, str] | None] = ContextVar("llm_routes", default=None)
+
+
+@contextmanager
+def use_routes(*, strong: str | None = None, fast: str | None = None) -> Iterator[None]:
+    """Blok içinde rollerin modelini ayarlardan (`LLM_STRONG`, `LLM_FAST`) bağımsız belirler
+    ("sağlayıcı:model"). Verilmeyen rol ayardaki modeli kullanır. Değerlendirmede bir aşamayı
+    farklı modelle çalıştırmak için; blok içinde başlatılan asyncio görevleri de devralır."""
+    override = dict(_routes.get() or {})
+    if strong:
+        override["strong"] = strong
+    if fast:
+        override["fast"] = fast
+    token = _routes.set(override)
+    try:
+        yield
+    finally:
+        _routes.reset(token)
+
+
+def route_for(role: Role) -> str:
+    """Rolün o an kullanılacak modeli ("sağlayıcı:model")."""
+    override = (_routes.get() or {}).get(role)
+    if override:
+        return override
+    return settings.llm_strong if role == "strong" else settings.llm_fast
+
+
 def resolve(role: Role) -> tuple[LLMClient, str]:
-    route = settings.llm_strong if role == "strong" else settings.llm_fast
-    provider, _, model = route.partition(":")
+    provider, _, model = route_for(role).partition(":")
     client = get_llm_client(provider)
     if isinstance(client, MockLLMClient):
         from .mocks import RESPONDERS  # anahtarsız geliştirme için alan bilgili sahte yanıtlar

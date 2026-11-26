@@ -25,7 +25,10 @@ class OpenAIClient(LLMClient):
         if parsed is None:
             raise LLMError("OpenAI yapılandırılmış çıktı döndürmedi")
         usage = response.usage
+        details = getattr(usage, "output_tokens_details", None)
         return parsed, LLMUsage(
             input_tokens=getattr(usage, "input_tokens", 0) or 0,
-            output_tokens=getattr(usage, "output_tokens", 0) or 0,
+            output_tokens=getattr(usage, "output_tokens", 0) or 0,  # akıl yürütme dahil
+            thinking_tokens=getattr(details, "reasoning_tokens", 0) or 0,
+            model_version=getattr(response, "model", None),
         )
