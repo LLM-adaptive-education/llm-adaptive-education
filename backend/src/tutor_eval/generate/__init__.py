@@ -39,7 +39,7 @@ from tutor.pipeline.storyboard import build_storyboard
 from tutor.pipeline.topic import build_topic_package, render_markdown
 from tutor.pipeline.writer import write_segment
 from tutor.prompts import load_prompt
-from tutor.providers.llm import get_llm_client, log_calls_to
+from tutor.providers.llm import get_llm_client, log_calls_to, resolved_provider
 from tutor.schemas import (
     Assessment,
     ConceptMap,
@@ -219,7 +219,11 @@ async def step_modb(job: Job, cfg: Config, out: Path, store: RunStore) -> dict:
     provider = job.model.partition(":")[0]
     started = time.perf_counter()
     try:
-        files, log = await research(title, LANGUAGE, store.dir, client=get_llm_client(provider))
+        client = get_llm_client(provider)
+        try:
+            files, log = await research(title, LANGUAGE, store.dir, client=client)
+        finally:
+            await client.aclose()
     except ResearchError as e:
         if e.log:
             store.save("00_research", e.log)
@@ -330,7 +334,7 @@ def git_state() -> dict:
 
 def provider_used(route: str) -> str:
     """Anahtar yoksa sağlayıcı mock'a düşer; manifest bunu açıkça yazar."""
-    return get_llm_client(route.partition(":")[0]).provider
+    return resolved_provider(route.partition(":")[0])
 
 
 def summarize_calls(run_dir: Path) -> dict:

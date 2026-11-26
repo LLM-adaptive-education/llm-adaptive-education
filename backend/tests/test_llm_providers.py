@@ -171,3 +171,32 @@ def test_use_routes_overrides_settings(monkeypatch):
             assert (route_for("strong"), route_for("fast")) == ("openai:gpt-4.1", "evren:glm-5.3")
         assert resolve("strong")[1] == "gpt-4.1"
     assert route_for("strong") == "gemini:gemini-2.5-flash"
+
+
+async def test_generate_validated_closes_only_its_own_client(monkeypatch):
+    from tutor.pipeline import llm_step
+    from tutor.prompts import load_prompt
+    from tutor.providers.llm import resolved_provider
+
+    closed = []
+
+    async def aclose(self):
+        closed.append(self)
+
+    monkeypatch.setattr(MockLLMClient, "aclose", aclose)
+    responders = {Out: lambda s, u: Out(title="t", count=1, tags=[], note=None)}
+    monkeypatch.setattr(llm_step, "resolve", lambda role: (MockLLMClient(responders), "m"))
+    prompt = load_prompt("storyboard", "tr")
+    args = dict(role="fast", prompt=prompt, variables={}, output_type=Out, build=lambda o: o)
+    monkeypatch.setattr(prompt.__class__, "render_user", lambda self, **kw: "u")
+
+    await llm_step.generate_validated(**args)
+    assert len(closed) == 1  # kendi oluşturduğunu kapattı
+
+    given = MockLLMClient(responders)
+    await llm_step.generate_validated(**args, client=given)
+    assert len(closed) == 1  # dışarıdan verilene dokunmadı
+
+    assert resolved_provider("openai") == "mock"
+    with pytest.raises(ValueError):
+        resolved_provider("bilinmeyen")

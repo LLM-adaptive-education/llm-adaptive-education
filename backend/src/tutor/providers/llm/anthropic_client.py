@@ -17,6 +17,9 @@ class AnthropicClient(LLMClient):
         self._client = AsyncAnthropic(api_key=api_key)
         self._max_tokens = max_tokens
 
+    async def aclose(self) -> None:
+        await self._client.close()
+
     async def _generate[T: BaseModel](
         self, *, system: str, user: str, output_type: type[T], model: str
     ) -> tuple[T, LLMUsage]:

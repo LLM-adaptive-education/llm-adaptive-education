@@ -13,6 +13,9 @@ class GeminiClient(LLMClient):
     def __init__(self, api_key: str) -> None:
         self._client = genai.Client(api_key=api_key)
 
+    async def aclose(self) -> None:
+        await self._client.aio.aclose()
+
     async def _generate[T: BaseModel](
         self, *, system: str, user: str, output_type: type[T], model: str
     ) -> tuple[T, LLMUsage]:

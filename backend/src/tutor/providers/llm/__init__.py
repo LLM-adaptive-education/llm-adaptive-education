@@ -16,6 +16,22 @@ from .mock_client import MOCK_SEARCH_HOST, MockLLMClient, fake_instance
 PROVIDERS = ("openai", "gemini", "evren", "anthropic", "local", "mock")
 
 
+def resolved_provider(provider: str) -> str:
+    """İstemci oluşturmadan, `get_llm_client`'ın hangi sağlayıcıyı döndüreceği: anahtar (yerel
+    modelde sunucu adresi) yoksa "mock"."""
+    configured = {
+        "openai": settings.openai_api_key,
+        "gemini": settings.gemini_api_key,
+        "evren": settings.evren_api_key,
+        "anthropic": settings.anthropic_api_key,
+        "local": settings.local_base_url,
+        "mock": "",
+    }
+    if provider not in configured:
+        raise ValueError(f"bilinmeyen LLM sağlayıcısı: {provider}")
+    return provider if configured[provider] else "mock"
+
+
 def get_llm_client(provider: str) -> LLMClient:
     """Sağlayıcı istemcisini döndürür. Anahtar (yerel modelde sunucu adresi) tanımlı değilse
     mock istemci döner."""
@@ -66,5 +82,6 @@ __all__ = [
     "MockLLMClient",
     "fake_instance",
     "get_llm_client",
+    "resolved_provider",
     "log_calls_to",
 ]

@@ -64,7 +64,23 @@ async def research(
     fetcher: WebFetcher | None = None,
 ) -> tuple[list[SourceFile], ResearchLog]:
     provider, _, model = settings.llm_research.partition(":")
-    client = client or get_llm_client(provider)
+    if client is not None:
+        return await _research(topic, language, run_dir, client, fetcher, model)
+    client = get_llm_client(provider)
+    try:
+        return await _research(topic, language, run_dir, client, fetcher, model)
+    finally:
+        await client.aclose()
+
+
+async def _research(
+    topic: str,
+    language: str,
+    run_dir: Path,
+    client: LLMClient,
+    fetcher: WebFetcher | None,
+    model: str,
+) -> tuple[list[SourceFile], ResearchLog]:
     if fetcher is None:
         fetcher = MockWebFetcher() if isinstance(client, MockLLMClient) else HttpWebFetcher()
     prompt = load_prompt("research", language)

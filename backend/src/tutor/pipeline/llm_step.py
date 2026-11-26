@@ -96,10 +96,26 @@ async def generate_validated[O: BaseModel, R](
     build: Callable[[O], R],
     client: LLMClient | None = None,
 ) -> R:
+    owned = client is None  # burada oluşturulan istemci iş bitince kapatılır
     if client is None:
         client, model = resolve(role)
     else:
-        model = resolve(role)[1]
+        model = route_for(role).partition(":")[2]
+    try:
+        return await _generate_loop(prompt, variables, output_type, build, client, model)
+    finally:
+        if owned:
+            await client.aclose()
+
+
+async def _generate_loop[O: BaseModel, R](
+    prompt: Prompt,
+    variables: dict[str, object],
+    output_type: type[O],
+    build: Callable[[O], R],
+    client: LLMClient,
+    model: str,
+) -> R:
     user = prompt.render_user(**variables)
     feedback = ""
     for attempt in range(1, settings.llm_max_attempts + 1):

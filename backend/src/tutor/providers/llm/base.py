@@ -157,6 +157,12 @@ class LLMClient(ABC):
             self._log(prompt_id, model, latency_ms, locals().get("usage"), error)
         return found
 
+    async def aclose(self) -> None:  # noqa: B027 - bilerek boş; alt sınıflar ezer
+        """Sağlayıcının HTTP bağlantılarını kapatır. İstemciyi oluşturan, işi bitince çağırır;
+        çağrılmazsa bağlantılar event loop kapandıktan sonra çöp toplayıcıda kapanmaya çalışır
+        ve "Event loop is closed" hatası verir. Bağlantı tutmayan istemcide (mock) bir şey
+        yapmaz."""
+
     async def _search(
         self, *, system: str, user: str, model: str
     ) -> tuple[list[FoundSource], LLMUsage]:
