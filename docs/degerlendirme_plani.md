@@ -262,7 +262,7 @@ D1–D3 ve D7'nin sonuçları tek tabloda birleşir: her model × rol için kali
 
 Değerlendirme için:
 
-5. **Metrik betikleri:** test kural kontrolleri, kapsam, cevaplanabilirlik, sadakat ve rubrik hakemi (prompt'lar `prompts/tr/eval_*.md`, Batch API), P44 simülatörü, sistem tablosu, karar matrisi, kazanım istatistikleri.
+5. **Metrik betikleri** (Agent 1'in kodla ölçülenleri yapıldı, 26 Kasım: `tutor_eval.metrics.agent1`, `make eval-agent1`; P43 sınırları, genel bakış kavramı, döngü, en uzun şık ve kökle örtüşen şık doğru mu, doğru/çeldirici uzunluk oranı, hepsi/hiçbiri, olumsuz kök, P2 kapsamı, P3, P6 tekrarı): test kural kontrolleri, kapsam, cevaplanabilirlik, sadakat ve rubrik hakemi (prompt'lar `prompts/tr/eval_*.md`, Batch API), P44 simülatörü, sistem tablosu, karar matrisi, kazanım istatistikleri.
 
 Pilot için:
 

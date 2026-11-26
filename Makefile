@@ -1,6 +1,6 @@
 # Proje A — geliştirme komutları. Komutlar repo kökünden çalıştırılır.
 
-.PHONY: help install schemas schemas-check test e2e lint format dev-backend dev-backend-mock dev-frontend services eval-mock eval-status
+.PHONY: help install schemas schemas-check test e2e lint format dev-backend dev-backend-mock dev-frontend services eval-mock eval-status eval-agent1
 
 help:
 	@echo "make install       backend ve frontend bağımlılıklarını kur"
@@ -16,6 +16,7 @@ help:
 	@echo "make services      Postgres ve Redis (docker compose)"
 	@echo "make eval-mock     değerlendirme üretiminin bütün adımları, API çağrısı yok; çıktılar runs/eval_mock"
 	@echo "make eval-status   değerlendirme üretiminin durumu (runs/eval)"
+	@echo "make eval-agent1   Agent 1 çıktılarının kodla ölçülen metrikleri (runs/eval → eval/agent1/scores.json)"
 
 install:
 	cd backend && uv sync
@@ -67,3 +68,6 @@ eval-mock:
 
 eval-status:
 	cd backend && uv run python -m tutor_eval.generate status
+
+eval-agent1:
+	cd backend && uv run python -m tutor_eval.metrics.agent1 --write
