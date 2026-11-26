@@ -34,7 +34,7 @@ const STEPS: Step[] = [
 ];
 
 /** Tanıma testi. Sadece ilk girişte gösterilir; avatar soruları tek tek sorar
- *  (docs/design.md: her ekranda tek soru, ilerleme görünür, 2–3 dk hissi). */
+ *  (docs/arayuz_tasarimi.md: her ekranda tek soru, ilerleme görünür, 2–3 dk hissi). */
 export function ProfileForm({ onDone }: { onDone: (profile: LearnerProfile) => void }) {
   const [index, setIndex] = useState(-1); // -1: karşılama
   const [text, setText] = useState<Record<string, string>>({});

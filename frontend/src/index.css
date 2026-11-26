@@ -1,4 +1,4 @@
-/* "Sıcak çalışma masası" (docs/design.md): çerçeve (ders dışındaki ekranlar) sıcak ve kişisel,
+/* "Sıcak çalışma masası" (docs/arayuz_tasarimi.md): çerçeve (ders dışındaki ekranlar) sıcak ve kişisel,
    sahne (ders) nötr ve sade. Varsayılan tema açık; koyu tema bir seçenek (html[data-theme]).
    Odak, doğru ve hata renkleri (--stage-*) yalnızca sahnede, bu anlamlarla kullanılır. */
 :root {

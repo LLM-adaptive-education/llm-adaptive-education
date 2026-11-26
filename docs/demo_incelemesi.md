@@ -87,7 +87,7 @@ Bu üç desen, `CLAUDE.md` ve modül spec'leri için doğrudan şablon olabilir.
 
 ## Alınan kararlar
 
-Aşağıdakilerin hepsi onaylandı ve [proje_a_sistem_tasarimi.md](proje_a_sistem_tasarimi.md) içindeki "Mimari kararlar" bölümüne işlendi:
+Aşağıdakilerin hepsi onaylandı ve [sistem_tasarimi.md](sistem_tasarimi.md) içindeki "Mimari kararlar" bölümüne işlendi:
 
 - [x] Region tabanlı layout ve `{kind, initial, steps}` sahne yapısını `Lesson` şemasına almak
 - [x] Süreyi kelime sayısından hesaplamak ve validator ile ±%20 bandında kontrol etmek

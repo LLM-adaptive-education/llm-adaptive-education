@@ -2,7 +2,7 @@
 
 Tarih: 2026-10-15 · Amaç: Frontend'in görsel yönünü ve ekran davranışlarını öğrenme araştırmalarına dayandırmak
 
-Durum: **Kabul edildi ve uygulandı (27 Ekim).** Öneri [proje_a_sistem_tasarimi.md](proje_a_sistem_tasarimi.md) içindeki **Alınan kararlar** bölümüne "Arayüz tasarımı" olarak girdi. Açık sorulara verilen cevaplar aşağıda, ilgili maddelerin altında. Segment sonu duraklaması ve avatar v1 (gerçek çizim) henüz uygulanmadı.
+Durum: **Kabul edildi ve uygulandı (27 Ekim).** Öneri [sistem_tasarimi.md](sistem_tasarimi.md) içindeki **Alınan kararlar** bölümüne "Arayüz tasarımı" olarak girdi. Açık sorulara verilen cevaplar aşağıda, ilgili maddelerin altında. Segment sonu duraklaması ve avatar v1 (gerçek çizim) henüz uygulanmadı.
 
 ## Özet
 
@@ -169,7 +169,7 @@ Muhtemelen gerekecek ama dokümanda tanımlı olmayan ekranlar:
 
 ## Açık sorular
 
-Bu kararlar kullanıcı ve ekip tarafından verilir. Kabul edilenler [proje_a_sistem_tasarimi.md](proje_a_sistem_tasarimi.md) içine yazılır.
+Bu kararlar kullanıcı ve ekip tarafından verilir. Kabul edilenler [sistem_tasarimi.md](sistem_tasarimi.md) içine yazılır.
 
 - **Altyazı:**
     - Mevcut oynatıcı konuşmayı tam metin altyazı olarak gösteriyor; bu redundancy ilkesiyle çelişiyor.

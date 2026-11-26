@@ -1,6 +1,8 @@
 # Proje A — Kişiselleştirilmiş Video Eğitmen: Sistem Tasarımı ve 1. Dönem Planı
 
-Tarih: 2026-10-07 · Berat & Yunus
+Tarih: 2026-10-07 · Son güncelleme: 2026-11-26 · Berat & Yunus
+
+Bu doküman projenin **tek doğruluk kaynağıdır**: kararlar, mimari ve plan buradadır. Güncel durum (biten ve sıradaki işler) [CLAUDE.md](../CLAUDE.md)'de, deneme bulguları [deneme_bulgulari.md](deneme_bulgulari.md)'de, diğer dokümanların listesi [README.md](README.md)'de.
 
 ## Genel bakış
 
@@ -40,7 +42,7 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | Konuyu kim veriyor | Kullanıcı kendi dersini kendisi hazırlatır: konuyu (Mod B) ya da kaynakları (Mod A) kendisi verir. |
 | Ön test sonucu | Öğrenciye gösterilmez. Ön testten sonra doğrudan ders hazırlığına geçilir. Ana kavram bazında karşılaştırma ders sonundaki sonuç ekranında gösterilir. |
 | Ders kontrolleri | Sadece durdurma ve devam ettirme var. Geri sarma ve hız ayarı yok. |
-| Arayüz tasarımı | [design.md](design.md)'deki "Sıcak çalışma masası" önerisi uygulanır (27 Ekim): ders dışındaki ekranlar sıcak ve kişisel (kırık beyaz zemin, kiremit vurgu rengi, avatar rehber), ders sahnesi nötr. Açık tema varsayılan, koyu tema seçenek. Yazı tipi Atkinson Hyperlegible Next. Altyazı varsayılan kapalı, açılabilir. Testlerde geri sayım yok; "Bilmiyorum" seçeneği var (boş cevap). Sonuç ekranında yalnızca kişinin kendi önceki haliyle kıyas; puan tablosu, rozet yok. |
+| Arayüz tasarımı | [arayuz_tasarimi.md](arayuz_tasarimi.md)'deki "Sıcak çalışma masası" önerisi uygulanır (27 Ekim): ders dışındaki ekranlar sıcak ve kişisel (kırık beyaz zemin, kiremit vurgu rengi, avatar rehber), ders sahnesi nötr. Açık tema varsayılan, koyu tema seçenek. Yazı tipi Atkinson Hyperlegible Next. Altyazı varsayılan kapalı, açılabilir. Testlerde geri sayım yok; "Bilmiyorum" seçeneği var (boş cevap). Sonuç ekranında yalnızca kişinin kendi önceki haliyle kıyas; puan tablosu, rozet yok. |
 | Ders sırasında soru sorma | 1. dönemde yok. Etkileşim (interaktivite) kapsamında 2. dönemde eklenecek; gerçek zamanlı adaptasyondaki canlı segment yeniden yazma ile aynı mekanizmayı kullanacak. |
 | TTS | Sağlayıcıdan bağımsız bir TTS katmanı kurulur. Sağlayıcı zamanlama vermiyorsa kelime zamanlamaları forced alignment ile hesaplanır, viseme'ler Türkçe harf → viseme kuralıyla türetilir. Varsayılan sağlayıcı EVREN `voxcpm2` (26 Ekim denemesi); zamanlama vermediği için forced alignment eklenene kadar kelime zamanlamaları ses süresinden tahmin edilir. Ayrıntılar: [tts_arastirmasi.md](tts_arastirmasi.md). |
 | Kişisel veri | Tanıma testi, test sonuçları ve oturum kayıtları normal şekilde veritabanında saklanır. |
@@ -283,41 +285,52 @@ llm-adaptive-education/
 ├── backend/                     # Python (uv), FastAPI — paket: tutor
 │   ├── src/tutor/
 │   │   ├── schemas/             # Pydantic modelleri — tek doğruluk kaynağı
-│   │   ├── providers/           # LLMClient, TTSClient, ImageClient (API / açık kaynak)
+│   │   ├── providers/
+│   │   │   ├── llm/             # LLMClient: Gemini, OpenAI, EVREN, Anthropic, mock (web araması dahil)
+│   │   │   ├── tts/             # TTSClient: EVREN, mock
+│   │   │   ├── image/           # ImageClient (şimdilik mock)
+│   │   │   └── web/             # web sayfası indirici (Mod B)
 │   │   ├── prompts/
 │   │   │   └── tr/              # dil bazında prompt şablonları
 │   │   ├── pipeline/
 │   │   │   ├── runner.py        # aşamaları sırayla çalıştırır, runs/ altına yazar
-│   │   │   ├── ingest/          # Mod A / Mod B, RAG indeksi
+│   │   │   ├── research/        # Mod B: web araması ve sayfa indirme
+│   │   │   ├── ingest/          # kaynak alma (Mod A dosyaları, Mod B sayfaları), parçalama
 │   │   │   ├── topic/           # Agent 1: konu_bilgisi.md + kavram haritası + testler (tek çağrı)
-│   │   │   ├── assessment/      # puanlama
-│   │   │   ├── profile/         # tanıma testi tanımı ve LearnerProfile
+│   │   │   ├── assessment/      # puanlama ve harita üzerinden çıkarım (P44)
 │   │   │   ├── planner/         # kod: kavramlar, sıra, derinlik, süre (kısıtlar)
 │   │   │   ├── storyboard/      # Agent 2: ders senaryosu
 │   │   │   ├── writer/          # Agent 3: segment slaytları ve görsel prompt'ları
-│   │   │   └── media/           # TTS, zamanlamalar, görsel API'si, dosya kaydı → BuiltLesson
+│   │   │   ├── media/           # TTS, zamanlamalar, görsel API'si, dosya kaydı → BuiltLesson
+│   │   │   ├── llm_step.py      # LLM çağrısı, doğrulama, yeniden deneme, kural uyarıları
+│   │   │   └── mocks.py         # anahtarsız çalışma için alan bilgili sahte yanıtlar
+│   │   ├── jobs/                # iş kuyruğu ve ilerleme olayları (SSE)
 │   │   ├── api/                 # FastAPI uç noktaları
 │   │   └── config.py            # ayarlar (.env)
+│   ├── scripts/                 # deneme ve değerlendirme betikleri (KT2, kavram haritası değerlendirmesi)
 │   └── tests/
 ├── frontend/                    # TypeScript (Vite + React)
-│   └── src/
-│       ├── types/generated/     # şemadan otomatik üretilen tipler, elle düzenlenmez
-│       ├── components/
-│       │   ├── TestRunner/
-│       │   ├── LessonPlayer/
-│       │   └── Avatar/
-│       └── i18n/
-│           └── tr.json
+│   ├── src/
+│   │   ├── engine/              # framework'ten bağımsız ders motoru (LessonEngine)
+│   │   ├── screens/             # akış ekranları (tanıma testi, konu, testler, ders, sonuç)
+│   │   ├── components/          # LessonPlayer, Avatar, Guide, ThemeToggle
+│   │   ├── api/                 # backend istemcisi
+│   │   ├── types/generated/     # şemadan otomatik üretilen tipler, elle düzenlenmez
+│   │   └── i18n/
+│   │       └── tr.json
+│   └── e2e/                     # tarayıcıda uçtan uca akış testi
 ├── shared/
 │   ├── json-schema/             # Pydantic'ten üretilen JSON Schema dosyaları
-│   └── examples/                # elle yazılmış örnek Lesson / BuiltLesson JSON'ları
+│   └── examples/                # elle yazılmış örnek JSON'lar (built_lesson sunucunun gerçek çıktısı)
+├── eval/
+│   └── concept_maps/            # kavram haritası değerlendirmesi: konular, referans haritalar, puanlar
 ├── runs/                        # pipeline ara çıktıları (git'e girmez)
-├── docs/
-│   ├── proje_a_sistem_tasarimi.md
-│   └── pedagoji_kurallari.md   # prompt'ların ve validator'ın dayandığı kurallar
-├── CLAUDE.md                    # agent'lar için çalışma kuralları
-├── docker-compose.yml
-└── Makefile                     # make schemas, make dev, make test
+├── docs/                        # dizin ve yazım kuralları: docs/README.md
+├── deploy/                      # üretim/pilot kurulumu (Caddy)
+├── CLAUDE.md                    # agent'lar için çalışma kuralları ve güncel durum
+├── docker-compose.yml           # geliştirme servisleri (Postgres, Redis; kod henüz kullanmıyor)
+├── docker-compose.prod.yml      # üretim/pilot: backend + Caddy
+└── Makefile                     # make install, schemas, test, lint, e2e, dev-*
 ```
 
 ### Repo kuralları
@@ -455,7 +468,7 @@ Sağlayıcıdan bağımsız `TTSClient`. Zamanlama vermeyen sağlayıcılarda ke
 - **Kodla denetlenen pedagoji kuralları:** ön koşul sırası; ekran yazısı sınırı (konuşulanı ekrana tekrar yazmamak); bilinmeyen kavramda çözümlü örnek; süre hedefi.
 - **Pedagoji kuralları dosyası:** Demodaki `CONTRACT.md` gibi tek bir dosya (`docs/pedagoji_kurallari.md`). Prompt'lar ve validator buna dayanır.
 - **Grounding:** Olgular kaynağa dayanır (`source_refs`), dış bilgi işaretlenir. Anlatım dili ve örnekler serbesttir ama yanlış olamaz.
-- **Değerlendirme seti:** Faz 2'de kurulur. Geçici konular, sahte öğrenci profilleri, rubrik ve LLM-as-judge; bir kısım çıktı elle kontrol edilir. Her prompt ya da model değişikliğinde baştan çalıştırılır.
+- **Değerlendirme seti:** Geçici konular, sahte öğrenci profilleri, rubrik ve LLM-as-judge; bir kısım çıktı elle kontrol edilir. Her prompt ya da model değişikliğinde baştan çalıştırılır. Şu an yalnızca kavram haritası değerlendirmesi var (`eval/concept_maps/`). Hangi metriklerin kullanılacağı: [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md) (literatür ve öncelik sırası, 26 Kasım).
 
 ## Veri şemaları
 
@@ -493,6 +506,8 @@ Ders JSON'u (`Lesson` / `BuiltLesson`), üretim hattı ile ders motoru arasında
 Şemalar Pydantic modeli olarak yazılmalı ve bunlardan JSON Schema üretilmeli. LLM çıktısı bu şemaya göre doğrulanır. Tarayıcıdaki motor da aynı JSON Schema'yı kullanır (örneğin TypeScript tiplerini bu şemadan üreterek).
 
 ## Roadmap (1. dönem)
+
+**Teslim tarihleri (26 Kasım'da netleşti):** ara rapor (midterm) teslim edildi; **final teslimi 21 Aralık 2026** (final rapor, video, poster, git deposu, sunum). Aşağıdaki plan 26 Ekim'de dönemin 29 Kasım'da bittiği varsayımıyla 7 haftaya sıkıştırılmıştı. Bu yüzden 29 Kasım (KT4) artık dönem sonu değil, iç bir kilometre taşıdır. KT4'ten sonraki iş (değerlendirme, kullanıcı denemesi, final teslimleri) henüz planlanmadı.
 
 Dönem 7 hafta, 12 Ekim ile 29 Kasım 2026 arası olarak planlandı (26 Ekim'de güncellendi; kapsam aynı, takvim sıkıştırıldı). Planı belirleyen kural şu: önce sade bir uçtan uca akış çalışacak, görsel zenginlik ve avatar ondan sonra eklenecek. Böylece dönem sonunda en kötü ihtimalle avatarsız ama çalışan bir MVP elimizde olur.
 
@@ -588,6 +603,7 @@ Birlikte:
 | 15 Kasım | KT2 · Uçtan uca iskelet | Konudan son teste kadar tek akış; iki profil için iki farklı ders; segment uzunlukları ön teste göre değişiyor |
 | 22 Kasım | KT3 · Zengin ders + avatar | Görseller, animasyon ve avatar derste |
 | 29 Kasım | KT4 · MVP ve kullanıcı denemesi | 5–10 kişilik deneme yapıldı, geri bildirim toplandı |
+| 21 Aralık | Final teslimi | Final rapor, video, poster, git deposu, sunum |
 
 ### İş bölümü
 
@@ -602,20 +618,13 @@ Kişi bazında bir ayrım yok; bütün işler birlikte yürütülür. Paralel ç
 ## Kalan açık sorular
 
 - **API bütçesi:** Kullanılabilecek aylık bir bütçe var mı? Model seçimini ve açık kaynak modellere ne kadar ağırlık verileceğini etkiler.
-- **Görsel üretim sağlayıcısı:** Faz 0'da aday listesi çıkarılacak, Faz 2 başında seçilecek.
+- **Görsel üretim sağlayıcısı:** Henüz seçilmedi; derslerde şimdilik yer tutucu görseller var (mock).
 - **Türkçe TTS seçimi:** Varsayılan sağlayıcı EVREN `voxcpm2` olarak seçildi (26 Ekim). Yedek sağlayıcı ve alignment yöntemi hâlâ açık; aday sağlayıcılar ve deneme planı [tts_arastirmasi.md](tts_arastirmasi.md) içinde.
 
-## Sonraki adımlar
+## Açık işler (ilk plandan)
 
-- [x] Kodu üç agent'lı yapıya geçir: Agent 1 (`konu_bilgisi.md` + kavram haritası + testler, tek çağrı), `LessonStoryboard` şeması ve Agent 2, Agent 3'ün senaryo ve md ile çalışması
-- [x] Mod B araştırması (LLM'in yerleşik web arama aracı; 25 Kasım: Gemini, tek arama çağrısı, çok adımlı "yeterli mi" döngüsü sonraya)
+İlk plandaki adımların çoğu tamamlandı; güncel durum [CLAUDE.md](../CLAUDE.md)'deki "Durum" bölümünde izlenir. İlk plandan kalan açık işler:
 
-- [x] Pydantic şemalarının ilk sürümünü yaz: `SourceIndex`, `ConceptMap`, `LearnerProfile`, `Assessment`, `AssessmentResult`, `Lesson`
-- [x] Elle hazırlanmış örnek bir `Lesson` JSON'u oluştur. Böylece ders motoru planlayıcıyı beklemeden geliştirilebilir.
-- [x] Repo iskeletini Mimari ve repo yapısı bölümündeki klasör yapısına göre kur; `make schemas` akışını ekle
-- [ ] Tanıma testi taslağını gözden geçir
-- [x] Yapılandırılmış çıktı testini yap (26 Ekim: Gemini ve EVREN modelleri geçti; OpenAI anahtarı yok)
-- [x] Pedagoji kuralları dosyasının ilk taslağını yaz
+- [ ] Tanıma testi taslağını gözden geçir (Modül 3)
 - [ ] Türkçe TTS sağlayıcılarını [tts_arastirmasi.md](tts_arastirmasi.md) içindeki plana göre denemeyle karşılaştır (varsayılan EVREN `voxcpm2` seçildi; yedek ve alignment açık)
-- [x] Tek bir konu üzerinden sade uçtan uca akışı çalıştır: kaynak → kavram haritası → ön test → ders JSON → tarayıcıda sesli ders (26 Ekim: Gemini + EVREN TTS, `make e2e` ile)
 - [ ] Kararları ve roadmap'i iki haftalık Perşembe toplantısında Yekta Hoca ile paylaş

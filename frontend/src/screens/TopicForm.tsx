@@ -8,7 +8,7 @@ const MAX_TEXT_CHARS = 200_000;
 const MAX_BYTES = 20 * 1024 * 1024;
 
 /** Konu ve kaynak girişi. Mod A: dosya yükleme ve/veya metin yapıştırma. Mod B: yalnızca konu;
- *  kaynakları web araştırması bulur. İki mod ayrı kartlarda sunulur (docs/design.md). */
+ *  kaynakları web araştırması bulur. İki mod ayrı kartlarda sunulur (docs/arayuz_tasarimi.md). */
 export function TopicForm({ nickname, onCreated }: { nickname: string; onCreated: (jobId: string, topic: string, mode: TopicMode) => void }) {
   const [mode, setMode] = useState<TopicMode>("A");
   const [topic, setTopic] = useState("");

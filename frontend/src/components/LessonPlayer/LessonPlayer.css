@@ -1,4 +1,4 @@
-/* Sahne (ders): nötr tahta; süs, dekor ve müzik yok (docs/design.md). Odak, doğru ve hata
+/* Sahne (ders): nötr tahta; süs, dekor ve müzik yok (docs/arayuz_tasarimi.md). Odak, doğru ve hata
    renkleri yalnızca burada kullanılır ve her vurguda renge ek olarak bir simge ya da şekil
    farkı vardır (WCAG 1.4.1). */
 .player { display: flex; flex-direction: column; gap: 12px; }
