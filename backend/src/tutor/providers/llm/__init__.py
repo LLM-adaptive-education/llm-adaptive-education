@@ -1,5 +1,10 @@
 """LLM sağlayıcı katmanı. Pipeline LLM'e yalnızca bu paket üzerinden gider."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from contextvars import ContextVar
+from typing import TYPE_CHECKING
+
 from tutor.config import settings
 
 from .base import (
@@ -13,7 +18,31 @@ from .base import (
 )
 from .mock_client import MOCK_SEARCH_HOST, MockLLMClient, fake_instance
 
+if TYPE_CHECKING:
+    from .gemini_batch import GeminiBatcher
+
 PROVIDERS = ("openai", "gemini", "evren", "anthropic", "local", "mock")
+
+_gemini_batcher: ContextVar["GeminiBatcher | None"] = ContextVar("gemini_batcher", default=None)
+
+
+@asynccontextmanager
+async def gemini_batch(*, idle: float = 15.0, poll: float = 30.0) -> AsyncIterator[None]:
+    """Blok içinde Gemini'nin yapılandırılmış çıktı çağrıları Batch API ile (yarı fiyatına,
+    gecikmeli) yapılır; yalnızca değerlendirme üretimi kullanır (`gemini_batch.py`). Gemini
+    anahtarı yoksa bir şey yapmaz (mock çalışır). Blok içinde başlatılan görevler devralır."""
+    if not settings.gemini_api_key:
+        yield
+        return
+    from .gemini_batch import GeminiBatcher
+
+    batcher = GeminiBatcher(settings.gemini_api_key, idle=idle, poll=poll)
+    token = _gemini_batcher.set(batcher)
+    try:
+        yield
+    finally:
+        _gemini_batcher.reset(token)
+        await batcher.aclose()
 
 
 def resolved_provider(provider: str) -> str:
@@ -40,6 +69,11 @@ def get_llm_client(provider: str) -> LLMClient:
 
         return OpenAIClient(settings.openai_api_key)
     if provider == "gemini" and settings.gemini_api_key:
+        batcher = _gemini_batcher.get()
+        if batcher is not None:
+            from .gemini_batch import GeminiBatchClient
+
+            return GeminiBatchClient(batcher)
         from .gemini_client import GeminiClient
 
         return GeminiClient(settings.gemini_api_key)
@@ -81,6 +115,7 @@ __all__ = [
     "MOCK_SEARCH_HOST",
     "MockLLMClient",
     "fake_instance",
+    "gemini_batch",
     "get_llm_client",
     "resolved_provider",
     "log_calls_to",

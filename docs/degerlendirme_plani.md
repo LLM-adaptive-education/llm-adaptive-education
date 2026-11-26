@@ -37,9 +37,11 @@ Agent 2 ve Agent 3'ü ayrı ölçmek için Gemini'nin konu paketi ve senaryosu s
 
 1. **Agent 1:** bütün modeller, 6 konu × 3 tekrar.
 2. **Agent 2:** bütün modeller, Gemini'nin konu paketi ve 2 profilin ders planıyla, 2 tekrar.
-3. **Agent 3:** bütün modeller, Gemini'nin senaryosuyla, 2 tekrar.
-4. **Ton:** bütün modeller, aynı plandan 3 tonda (Agent 2 + Agent 3).
-5. **Mod B:** yalnızca Gemini, 6 konu adı, 2 tekrar.
+3. **Agent 3:** bütün modeller, Gemini'nin senaryosuyla, 1 tekrar (eval-v1.1; önce 2).
+4. **Ton:** bütün modeller, aynı plandan 3 tonda (Agent 2 + Agent 3); 3 konuda: İpek Yolu (ortaokul sözel), Türev (lise sayısal), İSG (mesleki) (eval-v1.1; önce 6 konu).
+5. **Mod B:** yalnızca Gemini, 6 konu adı, 1 tekrar (eval-v1.1; önce 2).
+
+**eval-v1.1 (26 Kasım, bütçe):** Gemini Agent 1'de çağrı başına çıktı tahminin ~3 katı çıktı (15–34 bin token, yaklaşık yarısı düşünme; 18 çalıştırma 1,03 $). Bu yüzden yukarıdaki tekrarlar azaltıldı ve Gemini Agent 2'den itibaren Batch API ile (yarı fiyatına) üretilir: `run --batch`. Batch çağrılarının süresi kuyruk beklemesidir; Gemini'nin hızı Agent 1'in normal çağrılarından ve normal modda küçük bir Agent 2/3 örneğinden ölçülür, sistem tablosu batch çağrılarını süreye katmaz. Batch API `response_json_schema`'yı yok sayıyor; batch'te şema `response_schema` ile verilir (ifadesi biraz farklı, raporda belirtilir). Agent 1 ayarları değişmedi; Agent 1 çıktıları eval-v1 ile üretildi.
 
 Teknik eleme üretim sırasında kendiliğinden kaydedilir (bkz. Eleme). Kalite elemesi yapılmaz.
 

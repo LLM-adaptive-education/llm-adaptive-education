@@ -20,21 +20,9 @@ class GeminiClient(LLMClient):
         self, *, system: str, user: str, output_type: type[T], model: str
     ) -> tuple[T, LLMUsage]:
         response = await self._client.aio.models.generate_content(
-            model=model,
-            contents=user,
-            config=types.GenerateContentConfig(
-                system_instruction=system,
-                response_mime_type="application/json",
-                response_json_schema=output_type.model_json_schema(),
-            ),
+            model=model, contents=user, config=json_config(system, output_type)
         )
-        if not response.text:
-            raise LLMError("Gemini boş yanıt döndürdü")
-        try:
-            parsed = output_type.model_validate_json(response.text)
-        except ValidationError as e:
-            raise LLMError(f"Gemini çıktısı şemaya uymuyor: {e}", raw=response.text) from e
-        return parsed, _usage(response)
+        return parse_response(response, output_type)
 
     async def _search(
         self, *, system: str, user: str, model: str
@@ -61,6 +49,28 @@ class GeminiClient(LLMClient):
         if not found:
             raise LLMError("Gemini araması kaynak döndürmedi")
         return found, _usage(response)
+
+
+def json_config(system: str, output_type: type[BaseModel]) -> types.GenerateContentConfig:
+    """Yapılandırılmış (JSON Schema) çıktı isteğinin ayarları; toplu istemci de kullanır."""
+    return types.GenerateContentConfig(
+        system_instruction=system,
+        response_mime_type="application/json",
+        response_json_schema=output_type.model_json_schema(),
+    )
+
+
+def parse_response[T: BaseModel](
+    response: types.GenerateContentResponse, output_type: type[T]
+) -> tuple[T, LLMUsage]:
+    """Cevabı şemaya göre doğrular; toplu istemci de kullanır."""
+    if not response.text:
+        raise LLMError("Gemini boş yanıt döndürdü")
+    try:
+        parsed = output_type.model_validate_json(response.text)
+    except ValidationError as e:
+        raise LLMError(f"Gemini çıktısı şemaya uymuyor: {e}", raw=response.text) from e
+    return parsed, _usage(response)
 
 
 def _usage(response: types.GenerateContentResponse) -> LLMUsage:

@@ -39,7 +39,7 @@ from tutor.pipeline.storyboard import build_storyboard
 from tutor.pipeline.topic import build_topic_package, render_markdown
 from tutor.pipeline.writer import write_segment
 from tutor.prompts import load_prompt
-from tutor.providers.llm import get_llm_client, log_calls_to, resolved_provider
+from tutor.providers.llm import gemini_batch, get_llm_client, log_calls_to, resolved_provider
 from tutor.schemas import (
     Assessment,
     ConceptMap,
@@ -74,6 +74,7 @@ class Config:
     repeats: dict[str, int]
     modb_models: list[str]
     models: list[str]
+    ton_topics: list[str] | None = None  # ton deneyinin konuları; yoksa bütün konular
 
 
 def load_config(path: Path) -> Config:
@@ -110,9 +111,10 @@ def plan_jobs(cfg: Config, step: str, models: list[str] | None = None) -> list[J
     chosen = models or (cfg.modb_models if step == "modb" else cfg.models)
     chosen = sorted(chosen, key=lambda m: m != cfg.base_model)
     n = cfg.repeats[step]
+    topics = cfg.ton_topics if step == "ton" and cfg.ton_topics else cfg.topics
     jobs: list[Job] = []
     for model in chosen:
-        for topic in cfg.topics:
+        for topic in topics:
             for r in range(1, n + 1):
                 if step in ("agent1", "modb"):
                     jobs.append(Job(step, topic, model, r))
@@ -373,7 +375,9 @@ def settings_snapshot() -> dict:
     }
 
 
-async def run_job(job: Job, cfg: Config, out: Path, *, retry_errors: bool = False) -> str:
+async def run_job(
+    job: Job, cfg: Config, out: Path, *, retry_errors: bool = False, batch: bool = False
+) -> str:
     """Tek çalıştırma. Dönüş: "ok", "error", "skipped" ya da "missing_base"."""
     d = job.dir(out)
     manifest_path = d / "manifest.json"
@@ -407,6 +411,7 @@ async def run_job(job: Job, cfg: Config, out: Path, *, retry_errors: bool = Fals
         "error": error,
         "started_at": started_at,
         "seconds": round(time.perf_counter() - started, 1),
+        "batch": batch and job.model.startswith("gemini:"),  # süre batch beklemesini içerir
         "calls": summarize_calls(d),
         "warnings": len(list((d / "llm_warnings").glob("*.json"))),
         "rejections": len(list((d / "llm_rejections").glob("*.json"))),
@@ -428,23 +433,29 @@ async def run_step(
     models: list[str] | None = None,
     concurrency: int = 2,
     retry_errors: bool = False,
+    batch: bool = False,
     on_done: Callable[[Job, str], None] | None = None,
 ) -> dict[str, int]:
     """Adımın bütün çalıştırmaları; aynı anda en fazla `concurrency` çalıştırma. Adımlar
     birbirine dayanır (agent2 → agent1'in, agent3 → agent2'nin temel çıktısı); sırayla
-    çalıştırılır."""
+    çalıştırılır. `batch`: Gemini çağrıları Batch API ile (yarı fiyatına, gecikmeli); bütün
+    çalıştırmalar aynı anda başlar ki istekleri aynı batch işine girsin."""
     jobs = plan_jobs(cfg, step, models)
-    limit = asyncio.Semaphore(concurrency)
+    limit = asyncio.Semaphore(max(concurrency, len(jobs)) if batch else concurrency)
     counts: dict[str, int] = {}
 
     async def one(job: Job) -> None:
         async with limit:
-            status = await run_job(job, cfg, out, retry_errors=retry_errors)
+            status = await run_job(job, cfg, out, retry_errors=retry_errors, batch=batch)
         counts[status] = counts.get(status, 0) + 1
         if on_done:
             on_done(job, status)
 
-    await asyncio.gather(*(one(j) for j in jobs))
+    if batch:
+        async with gemini_batch():
+            await asyncio.gather(*(one(j) for j in jobs))
+    else:
+        await asyncio.gather(*(one(j) for j in jobs))
     return counts
 
 

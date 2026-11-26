@@ -1,5 +1,5 @@
 {
-  "_doc": "Değerlendirme üretiminin yapılandırması (docs/degerlendirme_plani.md). Üretim başladıktan sonra değiştirilmez; değişirse yeni bir sürüm (eval-v2) olarak üretilir. EVREN model adları henüz doğrulanmadı (probe_structured_output.py). Qwen2.5-72B çıkarıldı (26 Kasım): 4 bit ~41 GB, Kaggle 2xT4'e sığmıyor. Yerel Qwen2.5 modelleri Kaggle'da AWQ 4 bit sürümleriyle sunulur (rota adı aynı kalır; donanım ve nicemleme manifest'te).",
+  "_doc": "Değerlendirme üretiminin yapılandırması (docs/degerlendirme_plani.md). Üretim başladıktan sonra değiştirilmez; değişirse yeni bir sürüm (eval-v2) olarak üretilir. EVREN model adları henüz doğrulanmadı (probe_structured_output.py). Qwen2.5-72B çıkarıldı (26 Kasım): 4 bit ~41 GB, Kaggle 2xT4'e sığmıyor. Yerel Qwen2.5 modelleri Kaggle'da AWQ 4 bit sürümleriyle sunulur (rota adı aynı kalır; donanım ve nicemleme manifest'te). eval-v1.1 (26 Kasım): bütçe için agent3 ve modb 1 tekrar, ton deneyi 3 konuda (ton_topics: sözel ortaokul, sayısal lise, mesleki); Gemini Agent 2'den itibaren Batch API ile (--batch). Agent 1 çıktıları eval-v1 ile üretildi; agent1 ayarları değişmedi.",
   "base_model": "gemini:gemini-2.5-flash",
   "topics_dir": "eval/concept_maps/topics",
   "topics": [
@@ -20,12 +20,17 @@
     "friendly_serious",
     "formal"
   ],
+  "ton_topics": [
+    "ipek_yolu",
+    "turev",
+    "isg_korunma"
+  ],
   "repeats": {
     "agent1": 3,
     "agent2": 2,
-    "agent3": 2,
+    "agent3": 1,
     "ton": 1,
-    "modb": 2
+    "modb": 1
   },
   "modb_models": [
     "gemini:gemini-2.5-flash"

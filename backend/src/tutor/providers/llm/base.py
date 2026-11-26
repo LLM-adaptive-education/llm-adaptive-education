@@ -93,6 +93,7 @@ class LLMResult[T: BaseModel]:
 
 class LLMClient(ABC):
     provider: str = ""
+    batch: bool = False  # toplu (Batch API) istemci; kayıtta `batch: true`, süre hız değildir
 
     async def generate[T: BaseModel](
         self,
@@ -194,6 +195,8 @@ class LLMClient(ABC):
             "usage": asdict(usage) if usage else None,
             "error": error,
         }
+        if self.batch:
+            record["batch"] = True
         folder = target.dir if target else settings.runs_dir
         folder.mkdir(parents=True, exist_ok=True)
         with (folder / "llm_calls.jsonl").open("a", encoding="utf-8") as f:

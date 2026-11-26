@@ -200,3 +200,82 @@ async def test_generate_validated_closes_only_its_own_client(monkeypatch):
     assert resolved_provider("openai") == "mock"
     with pytest.raises(ValueError):
         resolved_provider("bilinmeyen")
+
+
+class _FakeBatches:
+    """Batch API taklidi: işi hemen bitmiş döndürür; 'bozuk' içeren istek hata alır."""
+
+    def __init__(self):
+        self.created: list[int] = []
+
+    async def create(self, *, model, src, config):
+        from google.genai import types
+
+        self.created.append(len(src))
+        responses = []
+        for req in src:
+            if "bozuk" in req.contents:
+                responses.append(types.InlinedResponse(error=types.JobError(message="x")))
+                continue
+            text = json.dumps({"title": req.contents, "count": 1, "tags": [], "note": None})
+            responses.append(
+                types.InlinedResponse(
+                    response=types.GenerateContentResponse(
+                        candidates=[
+                            types.Candidate(
+                                content=types.Content(parts=[types.Part(text=text)], role="model")
+                            )
+                        ],
+                        usage_metadata=types.GenerateContentResponseUsageMetadata(
+                            prompt_token_count=10, candidates_token_count=5, thoughts_token_count=2
+                        ),
+                    )
+                )
+            )
+        return types.BatchJob(
+            name="batches/1",
+            state=types.JobState.JOB_STATE_SUCCEEDED,
+            dest=types.BatchJobDestination(inlined_responses=responses),
+        )
+
+
+async def test_gemini_batch_groups_requests_and_marks_log(tmp_runs, monkeypatch):
+    import asyncio
+    from types import SimpleNamespace
+
+    from tutor.providers.llm import gemini_batch
+    from tutor.providers.llm.gemini_batch import GeminiBatchClient
+    from tutor.providers.llm.gemini_client import GeminiClient
+
+    monkeypatch.setattr(settings, "gemini_api_key", "test")
+    fake = _FakeBatches()
+
+    async def aclose():
+        pass
+
+    assert type(get_llm_client("gemini")) is GeminiClient  # blok dışında normal istemci
+    async with gemini_batch(idle=0.05, poll=0.01):
+        client = get_llm_client("gemini")
+        assert isinstance(client, GeminiBatchClient)
+        client._batcher.client = SimpleNamespace(aio=SimpleNamespace(batches=fake, aclose=aclose))
+        results = await asyncio.gather(
+            *(
+                client.generate(prompt_id="p", system="s", user=u, output_type=Out, model="m")
+                for u in ("bir", "iki", "bozuk")
+            ),
+            return_exceptions=True,
+        )
+    assert fake.created == [3]  # üç istek tek batch işinde
+    assert [r.output.title for r in results[:2]] == ["bir", "iki"]
+    assert results[0].usage.output_tokens == 7 and results[0].usage.thinking_tokens == 2
+    assert isinstance(results[2], LLMError)
+    log = [json.loads(line) for line in (tmp_runs / "llm_calls.jsonl").read_text().splitlines()]
+    assert len(log) == 3 and all(r["batch"] for r in log)
+
+
+def test_gemini_batch_uses_response_schema():
+    # Batch API response_json_schema'yı yok sayıyor (26 Kasım); şema response_schema ile verilir.
+    from tutor.providers.llm.gemini_batch import batch_config
+
+    config = batch_config("s", Out)
+    assert config.response_schema is Out and config.response_json_schema is None

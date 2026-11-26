@@ -56,13 +56,15 @@ def read_calls(runs: Path) -> list[dict]:
     return out
 
 
-def cost(provider: str, model: str, usage: dict | None) -> float | None:
+def cost(provider: str, model: str, usage: dict | None, batch: bool = False) -> float | None:
+    """Çağrının maliyeti; Batch API çağrıları yarı fiyatına."""
     if provider in FREE_PROVIDERS:
         return 0.0
     price = PRICES.get(model)
     if not price or not usage:
         return None
-    return (usage["input_tokens"] * price[0] + usage["output_tokens"] * price[1]) / 1e6
+    full = (usage["input_tokens"] * price[0] + usage["output_tokens"] * price[1]) / 1e6
+    return full / 2 if batch else full
 
 
 def call_table(calls: list[dict]) -> list[dict]:
@@ -76,9 +78,16 @@ def call_table(calls: list[dict]) -> list[dict]:
     rows = []
     for (source, provider, model, name), cs in sorted(groups.items()):
         ok = [c for c in cs if not c.get("error") and c.get("usage")]
-        lat = [c["latency_ms"] / 1000 for c in ok]
+        # batch çağrılarının süresi kuyruk beklemesidir, hız ölçümüne girmez
+        timed = [c for c in ok if not c.get("batch")]
+        lat = [c["latency_ms"] / 1000 for c in timed]
         out_tok = [c["usage"]["output_tokens"] for c in ok]
-        costs = [x for c in ok if (x := cost(provider, model, c["usage"])) is not None]
+        timed_tok = [c["usage"]["output_tokens"] for c in timed]
+        costs = [
+            x
+            for c in ok
+            if (x := cost(provider, model, c["usage"], c.get("batch", False))) is not None
+        ]
         mean_in = statistics.mean(c["usage"]["input_tokens"] for c in ok) if ok else None
         thinking = [c["usage"].get("thinking_tokens", 0) for c in ok]
         mean_think = statistics.mean(thinking) if thinking else None
@@ -94,7 +103,7 @@ def call_table(calls: list[dict]) -> list[dict]:
                 "mean_in": None if mean_in is None else round(mean_in),
                 "mean_out": round(statistics.mean(out_tok)) if ok else None,
                 "mean_thinking": None if mean_think is None else round(mean_think),
-                "out_tok_per_s": round(sum(out_tok) / sum(lat), 1) if lat and sum(lat) else None,
+                "out_tok_per_s": round(sum(timed_tok) / sum(lat), 1) if lat and sum(lat) else None,
                 "cost_per_call": round(statistics.mean(costs), 4) if costs else None,
             }
         )
