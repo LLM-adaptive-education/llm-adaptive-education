@@ -45,6 +45,8 @@ Agent 2 ve Agent 3'ü ayrı ölçmek için Gemini'nin konu paketi ve senaryosu s
 
 **eval-v1.2 (26 Kasım, model listesi):** OpenAI modelleri (`gpt-4.1`, `gpt-4o-mini`) bütçe kararına kadar üretimden çıkarıldı. Qwen API modelleri Alibaba Cloud Model Studio'dan (`alibaba:` sağlayıcısı, uluslararası uç; yeni hesaba model başına 1M token ücretsiz kota): `qwen3.8-flash` (ücretli, $0,15 / $0,47) ve `qwen4-max` (1M ücretsiz kota, 79 gün; kota bitince durur), düşünme kapalı. Deneme (26 Kasım): `response_format: json_schema` yalnızca `qwen3.8` ailesinde uygulanıyor; `qwen3.5-flash/plus` şemayı modele iletmiyor, `qwen3.5-27b` tutarsız. EVREN `qwen3.8-flash-next` çıkarıldı (Alibaba `qwen3.8-flash` ile aynı model). Qwen3.5-9B (Kaggle'da vLLM 0.34 sunucusu açılmadı; Alibaba'da yok) ve Qwen2.5-32B (Kaggle'da yavaş, eski nesil) çıkarıldı; Kaggle'da Qwen2.5-7B ve 14B kalır (internetsiz senaryo ve yerel donanım hızı). Sıra: bütün modellerin Agent 1/2/3'ü, sonra ton, en son Mod B.
 
+**EVREN sınırı (27 Kasım):** Yoğunlukta hesap bütün EVREN modellerinde toplam en fazla 4 eşzamanlı istek açabiliyor (aşılırsa 429 `fair_share_limit_exceeded`); `glm-5.3` ayrıca sık sık 503 "model dolu" dönüyor. İlk denemede (3 model × 3 iş, Agent 3'te iş başına ~5 paralel segment) isteklerin çoğu bu yüzden başarısız oldu. EVREN istemcisi artık eşzamanlı isteği sınırlar (`EVREN_MAX_CONCURRENCY=4`, bütün modellerde ortak) ve 429/503'te EVREN'in bildirdiği süre kadar bekleyip yeniden dener; bekleme süresi `wait_ms` olarak kaydedilir ve hız ölçümünden çıkarılır. Bu sınır uygulamayı da ilgilendirir: EVREN seçilirse Agent 3'ün paralel segmentleri sıraya girer.
+
 Teknik eleme üretim sırasında kendiliğinden kaydedilir (bkz. Eleme). Kalite elemesi yapılmaz.
 
 ### Değerlendirmeden önce yapılamayanlar

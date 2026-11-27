@@ -42,6 +42,9 @@ class LLMUsage:
     output_tokens: int = 0
     thinking_tokens: int = 0
     model_version: str | None = None
+    wait_ms: int = (
+        0  # sağlayıcı sınırı yüzünden sırada/beklemede geçen süre (hız ölçümünde çıkarılır)
+    )
 
 
 @dataclass

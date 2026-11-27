@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     # modellerde (qwen, gemma) çıktıyı max_tokens'a kadar uzatıp bozdu; varsayılan kapalı.
     # Virgülle ayrılmış listedeki modellerde açık kalır (ör. "glm-5.3").
     evren_thinking_models: str = ""
+    # Yoğunlukta hesap başına toplam 4 eşzamanlı istek (27 Kasım); aşılırsa 429. 429/503'te
+    # EVREN'in bildirdiği süre kadar beklenip en fazla `evren_busy_retries` kez yeniden denenir.
+    evren_max_concurrency: int = 4
+    evren_busy_retries: int = 8
 
     # Alibaba Cloud Model Studio, uluslararası (Singapur) uç. Düşünme varsayılan kapalı;
     # listedeki modellerde açık. Yeni hesaba model başına 1M token ücretsiz kota (90 gün).

@@ -358,6 +358,7 @@ def summarize_calls(run_dir: Path) -> dict:
         "output_tokens": sum(u["output_tokens"] for u in usage),
         "thinking_tokens": sum(u.get("thinking_tokens", 0) for u in usage),
         "latency_ms": sum(r["latency_ms"] for r in records),
+        "wait_ms": sum(u.get("wait_ms", 0) for u in usage),  # sağlayıcı sınırı beklemesi
         "model_versions": sorted({u["model_version"] for u in usage if u.get("model_version")}),
     }
 
@@ -366,6 +367,8 @@ def settings_snapshot() -> dict:
     return {
         "llm_max_attempts": settings.llm_max_attempts,
         "evren_max_tokens": settings.evren_max_tokens,
+        "evren_max_concurrency": settings.evren_max_concurrency,
+        "evren_busy_retries": settings.evren_busy_retries,
         "evren_thinking_models": settings.evren_thinking_models,
         "local_max_tokens": settings.local_max_tokens,
         "local_thinking_models": settings.local_thinking_models,

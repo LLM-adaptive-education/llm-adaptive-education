@@ -85,7 +85,12 @@ def get_llm_client(provider: str) -> LLMClient:
             m.strip() for m in settings.evren_thinking_models.split(",") if m.strip()
         )
         return EvrenClient(
-            settings.evren_api_key, settings.evren_base_url, settings.evren_max_tokens, thinking
+            settings.evren_api_key,
+            settings.evren_base_url,
+            settings.evren_max_tokens,
+            thinking,
+            max_concurrency=settings.evren_max_concurrency,
+            busy_retries=settings.evren_busy_retries,
         )
     if provider == "alibaba" and settings.dashscope_api_key:
         from .alibaba_client import AlibabaClient

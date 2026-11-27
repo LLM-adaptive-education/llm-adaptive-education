@@ -294,3 +294,43 @@ def test_alibaba_provider_sends_top_level_thinking_flag(monkeypatch):
     assert client._extra_body("qwen3.8-max") == {"enable_thinking": True}
     evren = EvrenClient("k", "http://x", 10)
     assert evren._extra_body("m") == {"chat_template_kwargs": {"enable_thinking": False}}
+
+
+async def test_evren_waits_on_busy_and_limits_concurrency(monkeypatch):
+    import asyncio
+
+    import httpx
+    from openai import RateLimitError
+
+    from tutor.providers.llm import evren_client
+
+    monkeypatch.setattr(evren_client, "_retry_after", lambda e, attempt: 0.01)
+    client = EvrenClient("k", "http://x", 10, max_concurrency=2, busy_retries=2)
+    state = {"active": 0, "peak": 0, "calls": 0}
+    ok = json.dumps({"title": "t", "count": 1, "tags": [], "note": None})
+
+    async def create(**kwargs):
+        state["calls"] += 1
+        first = state["calls"] == 1
+        state["active"] += 1
+        state["peak"] = max(state["peak"], state["active"])
+        await asyncio.sleep(0.02)
+        state["active"] -= 1
+        if first:  # ilk istek yoğunluk hatası alır, beklenip yeniden denenir
+            response = httpx.Response(429, request=httpx.Request("POST", "http://x"))
+            raise RateLimitError("yoğun", response=response, body=None)
+        message = type("M", (), {"content": ok})()
+        choice = type("C", (), {"message": message, "finish_reason": "stop"})()
+        usage = type("U", (), {"prompt_tokens": 1, "completion_tokens": 1})()
+        return type("R", (), {"choices": [choice], "usage": usage, "model": "m"})()
+
+    monkeypatch.setattr(client._client.chat.completions, "create", create)
+    results = await asyncio.gather(
+        *(
+            client.generate(prompt_id="p", system="s", user="u", output_type=Out, model="m")
+            for _ in range(4)
+        )
+    )
+    assert state["peak"] <= 2 and state["calls"] == 5
+    assert all(r.output.title == "t" for r in results)
+    assert max(r.usage.wait_ms for r in results) > 0

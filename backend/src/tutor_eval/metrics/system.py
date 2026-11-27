@@ -80,7 +80,8 @@ def call_table(calls: list[dict]) -> list[dict]:
         ok = [c for c in cs if not c.get("error") and c.get("usage")]
         # batch çağrılarının süresi kuyruk beklemesidir, hız ölçümüne girmez
         timed = [c for c in ok if not c.get("batch")]
-        lat = [c["latency_ms"] / 1000 for c in timed]
+        # sağlayıcı sınırı yüzünden beklenen süre (EVREN 429/503) hıza katılmaz
+        lat = [(c["latency_ms"] - c["usage"].get("wait_ms", 0)) / 1000 for c in timed]
         out_tok = [c["usage"]["output_tokens"] for c in ok]
         timed_tok = [c["usage"]["output_tokens"] for c in timed]
         costs = [
