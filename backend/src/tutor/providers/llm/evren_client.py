@@ -67,8 +67,9 @@ class EvrenClient(LLMClient):
         max_concurrency: int = 0,
         busy_retries: int = 0,
         max_per_model: int = 0,
+        timeout: float = 600,
     ) -> None:
-        self._client = AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=600)
+        self._client = AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=timeout)
         self._max_tokens = max_tokens
         self._thinking_models = thinking_models
         self._max_concurrency = max_concurrency  # 0: sınır yok

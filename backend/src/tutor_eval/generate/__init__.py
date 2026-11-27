@@ -370,6 +370,7 @@ def settings_snapshot() -> dict:
         "evren_max_concurrency": settings.evren_max_concurrency,
         "evren_busy_retries": settings.evren_busy_retries,
         "evren_max_per_model": settings.evren_max_per_model,
+        "evren_timeout_seconds": settings.evren_timeout_seconds,
         "evren_thinking_models": settings.evren_thinking_models,
         "local_max_tokens": settings.local_max_tokens,
         "local_thinking_models": settings.local_thinking_models,
