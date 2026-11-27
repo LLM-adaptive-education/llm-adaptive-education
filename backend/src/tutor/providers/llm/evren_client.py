@@ -5,10 +5,11 @@ doğrulanır. Düşünme modu varsayılan olarak kapatılır (`chat_template_kwa
 yalnızca `thinking_models` listesindeki modellerde açık kalır. Akıl yürüten modeller
 `max_tokens` bütçesini düşünme ve cevap arasında paylaştığı için bütçe geniş tutulur; cevaba
 karışan `<think>` bloğu atılır.
-Yoğunlukta hesap bütün modellerde toplam en fazla 4 eşzamanlı istek açabilir (aşılırsa 429
-`fair_share_limit_exceeded`); model doluysa 503 `model_capacity_exhausted` döner (27 Kasım
-değerlendirme üretimi). Bu yüzden istemci `max_concurrency` ile eşzamanlı isteği sınırlar (sınır
-bütün istemci örneklerinde ortaktır) ve 429/503'te EVREN'in bildirdiği `resets_at` zamanına kadar
+Yoğunlukta hesap bütün modellerde toplam en fazla 4, yoğun bir modelde en fazla 2 eşzamanlı
+istek açabilir (aşılırsa 429 `fair_share_limit_exceeded`); model doluysa 503
+`model_capacity_exhausted` döner (27 Kasım değerlendirme üretimi). Bu yüzden istemci eşzamanlı
+isteği toplamda `max_concurrency`, model başına `max_per_model` ile sınırlar (sınırlar bütün
+istemci örneklerinde ortaktır) ve 429/503'te EVREN'in bildirdiği `resets_at` zamanına kadar
 bekleyip en fazla `busy_retries` kez yeniden dener. Bekleme süresi `LLMUsage.wait_ms`'e yazılır;
 hız ölçümünde çıkarılır. Denemeler bitince hata `LLMError` olarak yükselir."""
 
@@ -16,7 +17,7 @@ import asyncio
 import re
 import time
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import UTC, datetime
 
 from openai import AsyncOpenAI, InternalServerError, RateLimitError
@@ -28,7 +29,8 @@ _THINK = re.compile(r"<think>.*?</think>", re.S)
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 
 
-_slots: dict[tuple[str, int], asyncio.Semaphore] = {}  # (sağlayıcı, event loop) → sınır
+# (sağlayıcı, model ya da "" = toplam, event loop) → sınır
+_slots: dict[tuple[str, str, int], asyncio.Semaphore] = {}
 
 
 def _retry_after(error: Exception, attempt: int) -> float:
@@ -64,21 +66,28 @@ class EvrenClient(LLMClient):
         thinking_models: frozenset[str] = frozenset(),
         max_concurrency: int = 0,
         busy_retries: int = 0,
+        max_per_model: int = 0,
     ) -> None:
         self._client = AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=600)
         self._max_tokens = max_tokens
         self._thinking_models = thinking_models
         self._max_concurrency = max_concurrency  # 0: sınır yok
+        self._max_per_model = max_per_model  # 0: sınır yok
         self._busy_retries = busy_retries
 
+    def _sem(self, model: str, limit: int) -> asyncio.Semaphore:
+        key = (self.provider, model, id(asyncio.get_running_loop()))
+        return _slots.setdefault(key, asyncio.Semaphore(limit))
+
     @asynccontextmanager
-    async def _slot(self) -> AsyncIterator[None]:
-        if not self._max_concurrency:
-            yield
-            return
-        key = (self.provider, id(asyncio.get_running_loop()))
-        sem = _slots.setdefault(key, asyncio.Semaphore(self._max_concurrency))
-        async with sem:
+    async def _slot(self, model: str) -> AsyncIterator[None]:
+        """Önce modelin, sonra toplam sınırın sırası (model sırası beklenirken toplam sınırdan
+        yer tutulmaz)."""
+        async with AsyncExitStack() as stack:
+            if self._max_per_model:
+                await stack.enter_async_context(self._sem(model, self._max_per_model))
+            if self._max_concurrency:
+                await stack.enter_async_context(self._sem("", self._max_concurrency))
             yield
 
     async def _create(self, **kwargs):
@@ -87,7 +96,7 @@ class EvrenClient(LLMClient):
         waited = 0.0
         for attempt in range(self._busy_retries + 1):
             queued = time.perf_counter()
-            async with self._slot():
+            async with self._slot(kwargs["model"]):
                 waited += time.perf_counter() - queued
                 try:
                     return await self._client.chat.completions.create(**kwargs), int(waited * 1000)

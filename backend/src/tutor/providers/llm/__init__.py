@@ -91,6 +91,7 @@ def get_llm_client(provider: str) -> LLMClient:
             thinking,
             max_concurrency=settings.evren_max_concurrency,
             busy_retries=settings.evren_busy_retries,
+            max_per_model=settings.evren_max_per_model,
         )
     if provider == "alibaba" and settings.dashscope_api_key:
         from .alibaba_client import AlibabaClient

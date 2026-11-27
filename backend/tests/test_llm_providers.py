@@ -305,7 +305,7 @@ async def test_evren_waits_on_busy_and_limits_concurrency(monkeypatch):
     from tutor.providers.llm import evren_client
 
     monkeypatch.setattr(evren_client, "_retry_after", lambda e, attempt: 0.01)
-    client = EvrenClient("k", "http://x", 10, max_concurrency=2, busy_retries=2)
+    client = EvrenClient("k", "http://x", 10, max_concurrency=3, busy_retries=2, max_per_model=2)
     state = {"active": 0, "peak": 0, "calls": 0}
     ok = json.dumps({"title": "t", "count": 1, "tags": [], "note": None})
 
