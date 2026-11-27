@@ -334,3 +334,22 @@ async def test_evren_waits_on_busy_and_limits_concurrency(monkeypatch):
     assert state["peak"] <= 2 and state["calls"] == 5
     assert all(r.output.title == "t" for r in results)
     assert max(r.usage.wait_ms for r in results) > 0
+
+
+async def test_openai_reasoning_effort_sent_only_when_set(monkeypatch):
+    from tutor.providers.llm.openai_client import OpenAIClient
+
+    sent: list[dict] = []
+
+    async def parse(**kwargs):
+        sent.append(kwargs)
+        usage = type("U", (), {"input_tokens": 1, "output_tokens": 1})()
+        out = Out(title="t", count=1, tags=[], note=None)
+        return type("R", (), {"output_parsed": out, "usage": usage, "model": "m"})()
+
+    for effort in ("none", ""):
+        client = OpenAIClient("k", effort)
+        monkeypatch.setattr(client._client.responses, "parse", parse)
+        await client.generate(prompt_id="p", system="s", user="u", output_type=Out, model="m")
+    assert sent[0]["reasoning"] == {"effort": "none"}
+    assert "reasoning" not in sent[1]  # eski modeller bu alanı kabul etmez

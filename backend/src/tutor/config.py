@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     # Varsayılan modeller. Hangi prompt'un hangi modeli kullanacağı ileride ayrı bir
     # yapılandırmayla belirlenecek; şimdilik deneme script'leri bunları kullanır.
     openai_default_model: str = "gpt-5-mini"
+    # Akıl yürütme seviyesi ("none", "low", …); boşsa gönderilmez (eski modeller kabul etmez).
+    openai_reasoning_effort: str = ""
     gemini_default_model: str = "gemini-2.5-flash"
     anthropic_default_model: str = "claude-sonnet-5-5"
     # Claude'da düşünme (varsayılan açık) ve cevap aynı token bütçesinden harcanır; konu paketi

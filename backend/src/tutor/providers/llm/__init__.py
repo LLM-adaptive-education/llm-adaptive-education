@@ -68,7 +68,7 @@ def get_llm_client(provider: str) -> LLMClient:
     if provider == "openai" and settings.openai_api_key:
         from .openai_client import OpenAIClient
 
-        return OpenAIClient(settings.openai_api_key)
+        return OpenAIClient(settings.openai_api_key, settings.openai_reasoning_effort)
     if provider == "gemini" and settings.gemini_api_key:
         batcher = _gemini_batcher.get()
         if batcher is not None:

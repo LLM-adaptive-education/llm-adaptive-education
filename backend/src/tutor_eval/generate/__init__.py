@@ -18,6 +18,7 @@ Her çalıştırma klasöründe `manifest.json` (koşullar, durum, süre, çağr
 olan çalıştırma atlanır (yarıda kalan üretim kaldığı yerden sürer)."""
 
 import asyncio
+import functools
 import json
 import os
 import shutil
@@ -318,7 +319,11 @@ STEP_FUNCS: dict[str, Callable[[Job, Config, Path, RunStore], Awaitable[dict]]] 
 # --- Çalıştırma ve manifest -------------------------------------------------------------
 
 
+@functools.cache
 def git_state() -> dict:
+    """Kodun git durumu; süreç başında bir kez okunur. Üretim sürerken repo değişse (commit,
+    düzenleme) de manifest'lere üretimi yapan kodun durumu yazılır."""
+
     def git(*args: str) -> str:
         return subprocess.run(
             ["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=False
@@ -371,6 +376,9 @@ def settings_snapshot() -> dict:
         "evren_busy_retries": settings.evren_busy_retries,
         "evren_max_per_model": settings.evren_max_per_model,
         "evren_timeout_seconds": settings.evren_timeout_seconds,
+        "openai_reasoning_effort": settings.openai_reasoning_effort,
+        "alibaba_thinking_models": settings.alibaba_thinking_models,
+        "alibaba_max_tokens": settings.alibaba_max_tokens,
         "evren_thinking_models": settings.evren_thinking_models,
         "local_max_tokens": settings.local_max_tokens,
         "local_thinking_models": settings.local_thinking_models,
