@@ -48,10 +48,13 @@ def test_ton_topics_limits_only_ton(cfg):
 
 async def test_batch_flag_without_key_runs_mock_and_is_recorded(cfg, tmp_path):
     out = tmp_path / "eval"
+    cfg.models.append("alibaba:qwen3.8-flash")
     assert set(await run_step(cfg, out, "agent1", batch=True)) == {"ok"}
     m = manifest(out, Job("agent1", "fotosentez", cfg.base_model, 1))
     assert m["batch"] is True
-    assert manifest(out, Job("agent1", "fotosentez", "openai:gpt-4.1", 1))["batch"] is False
+    assert manifest(out, Job("agent1", "fotosentez", "openai:gpt-4.1", 1))["batch"] is True
+    # Batch API yalnızca Gemini ve OpenAI'de; diğerleri normal istekle
+    assert manifest(out, Job("agent1", "fotosentez", "alibaba:qwen3.8-flash", 1))["batch"] is False
 
 
 async def test_steps_chain_and_write_manifests(cfg, tmp_path):

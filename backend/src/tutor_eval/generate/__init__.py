@@ -40,7 +40,7 @@ from tutor.pipeline.storyboard import build_storyboard
 from tutor.pipeline.topic import build_topic_package, render_markdown
 from tutor.pipeline.writer import write_segment
 from tutor.prompts import load_prompt
-from tutor.providers.llm import gemini_batch, get_llm_client, log_calls_to, resolved_provider
+from tutor.providers.llm import get_llm_client, llm_batch, log_calls_to, resolved_provider
 from tutor.schemas import (
     Assessment,
     ConceptMap,
@@ -53,6 +53,7 @@ from tutor.schemas import (
 from .profiles import PROFILES, answers_for
 
 STEPS = ("agent1", "agent2", "agent3", "ton", "modb")
+BATCH_PREFIXES = ("gemini:", "openai:")  # `--batch` ile Batch API kullanan sağlayıcılar
 PROMPTS = {
     "agent1": ["topic_package"],
     "agent2": ["storyboard"],
@@ -424,7 +425,7 @@ async def run_job(
         "error": error,
         "started_at": started_at,
         "seconds": round(time.perf_counter() - started, 1),
-        "batch": batch and job.model.startswith("gemini:"),  # süre batch beklemesini içerir
+        "batch": batch and job.model.startswith(BATCH_PREFIXES),  # süre batch beklemesini içerir
         "calls": summarize_calls(d),
         "warnings": len(list((d / "llm_warnings").glob("*.json"))),
         "rejections": len(list((d / "llm_rejections").glob("*.json"))),
@@ -451,8 +452,8 @@ async def run_step(
 ) -> dict[str, int]:
     """Adımın bütün çalıştırmaları; aynı anda en fazla `concurrency` çalıştırma. Adımlar
     birbirine dayanır (agent2 → agent1'in, agent3 → agent2'nin temel çıktısı); sırayla
-    çalıştırılır. `batch`: Gemini çağrıları Batch API ile (yarı fiyatına, gecikmeli); bütün
-    çalıştırmalar aynı anda başlar ki istekleri aynı batch işine girsin."""
+    çalıştırılır. `batch`: Gemini ve OpenAI çağrıları Batch API ile (yarı fiyatına,
+    gecikmeli); bütün çalıştırmalar aynı anda başlar ki istekleri aynı batch işine girsin."""
     jobs = plan_jobs(cfg, step, models)
     limit = asyncio.Semaphore(max(concurrency, len(jobs)) if batch else concurrency)
     counts: dict[str, int] = {}
@@ -465,7 +466,7 @@ async def run_step(
             on_done(job, status)
 
     if batch:
-        async with gemini_batch():
+        async with llm_batch():
             await asyncio.gather(*(one(j) for j in jobs))
     else:
         await asyncio.gather(*(one(j) for j in jobs))

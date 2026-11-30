@@ -20,29 +20,36 @@ from .mock_client import MOCK_SEARCH_HOST, MockLLMClient, fake_instance
 
 if TYPE_CHECKING:
     from .gemini_batch import GeminiBatcher
+    from .openai_batch import OpenAIBatcher
 
 PROVIDERS = ("openai", "gemini", "evren", "anthropic", "alibaba", "local", "mock")
 
 _gemini_batcher: ContextVar["GeminiBatcher | None"] = ContextVar("gemini_batcher", default=None)
+_openai_batcher: ContextVar["OpenAIBatcher | None"] = ContextVar("openai_batcher", default=None)
 
 
 @asynccontextmanager
-async def gemini_batch(*, idle: float = 15.0, poll: float = 30.0) -> AsyncIterator[None]:
-    """Blok içinde Gemini'nin yapılandırılmış çıktı çağrıları Batch API ile (yarı fiyatına,
-    gecikmeli) yapılır; yalnızca değerlendirme üretimi kullanır (`gemini_batch.py`). Gemini
-    anahtarı yoksa bir şey yapmaz (mock çalışır). Blok içinde başlatılan görevler devralır."""
-    if not settings.gemini_api_key:
-        yield
-        return
-    from .gemini_batch import GeminiBatcher
+async def llm_batch(*, idle: float = 15.0, poll: float = 30.0) -> AsyncIterator[None]:
+    """Blok içinde Gemini ve OpenAI'nin yapılandırılmış çıktı çağrıları Batch API ile (yarı
+    fiyatına, gecikmeli) yapılır; yalnızca değerlendirme üretimi kullanır (`gemini_batch.py`,
+    `openai_batch.py`). Anahtarı olmayan sağlayıcı etkilenmez (mock çalışır). Blok içinde
+    başlatılan görevler devralır. Diğer sağlayıcılar normal istekle gider."""
+    from contextlib import AsyncExitStack
 
-    batcher = GeminiBatcher(settings.gemini_api_key, idle=idle, poll=poll)
-    token = _gemini_batcher.set(batcher)
-    try:
+    async with AsyncExitStack() as stack:
+        if settings.gemini_api_key:
+            from .gemini_batch import GeminiBatcher
+
+            gemini = GeminiBatcher(settings.gemini_api_key, idle=idle, poll=poll)
+            stack.push_async_callback(gemini.aclose)
+            stack.callback(_gemini_batcher.reset, _gemini_batcher.set(gemini))
+        if settings.openai_api_key:
+            from .openai_batch import OpenAIBatcher
+
+            openai = OpenAIBatcher(settings.openai_api_key, idle=idle, poll=poll)
+            stack.push_async_callback(openai.aclose)
+            stack.callback(_openai_batcher.reset, _openai_batcher.set(openai))
         yield
-    finally:
-        _gemini_batcher.reset(token)
-        await batcher.aclose()
 
 
 def resolved_provider(provider: str) -> str:
@@ -66,6 +73,11 @@ def get_llm_client(provider: str) -> LLMClient:
     """Sağlayıcı istemcisini döndürür. Anahtar (yerel modelde sunucu adresi) tanımlı değilse
     mock istemci döner."""
     if provider == "openai" and settings.openai_api_key:
+        openai_batcher = _openai_batcher.get()
+        if openai_batcher is not None:
+            from .openai_batch import OpenAIBatchClient
+
+            return OpenAIBatchClient(openai_batcher, settings.openai_reasoning_effort)
         from .openai_client import OpenAIClient
 
         return OpenAIClient(settings.openai_api_key, settings.openai_reasoning_effort)
@@ -135,7 +147,7 @@ __all__ = [
     "MOCK_SEARCH_HOST",
     "MockLLMClient",
     "fake_instance",
-    "gemini_batch",
+    "llm_batch",
     "get_llm_client",
     "resolved_provider",
     "log_calls_to",

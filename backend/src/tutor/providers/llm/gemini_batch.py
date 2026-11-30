@@ -1,7 +1,7 @@
 """Gemini Batch API ile toplu çağrı (değerlendirme üretimi için).
 
 Batch API aynı isteği yarı fiyatına işler; cevap dakikalar ile saatler arasında gelir. Uygulama
-bunu kullanmaz: yalnızca `gemini_batch()` bloğu (`providers/llm/__init__.py`) içinde
+bunu kullanmaz: yalnızca `llm_batch()` bloğu (`providers/llm/__init__.py`) içinde
 `get_llm_client("gemini")` toplu istemci döndürür. Pipeline kodu değişmez: her `generate`
 isteği kuyruğa girer; kuyruğa `idle` saniye yeni istek gelmeyince bekleyenler tek batch işi
 olarak gönderilir ve iş bitince cevaplar sahiplerine dağıtılır. Şemaya uymayan cevabın yeniden
@@ -144,7 +144,7 @@ def batch_config(system: str, output_type: type[BaseModel]) -> types.GenerateCon
 
 class GeminiBatchClient(GeminiClient):
     """`generate` isteklerini ortak `GeminiBatcher`'a verir. Bağlantıyı batcher tutar;
-    `aclose` bir şey yapmaz (batcher'ı `gemini_batch()` bloğu kapatır)."""
+    `aclose` bir şey yapmaz (batcher'ı `llm_batch()` bloğu kapatır)."""
 
     batch = True
 

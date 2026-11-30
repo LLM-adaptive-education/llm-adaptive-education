@@ -243,7 +243,7 @@ async def test_gemini_batch_groups_requests_and_marks_log(tmp_runs, monkeypatch)
     import asyncio
     from types import SimpleNamespace
 
-    from tutor.providers.llm import gemini_batch
+    from tutor.providers.llm import llm_batch
     from tutor.providers.llm.gemini_batch import GeminiBatchClient
     from tutor.providers.llm.gemini_client import GeminiClient
 
@@ -254,7 +254,7 @@ async def test_gemini_batch_groups_requests_and_marks_log(tmp_runs, monkeypatch)
         pass
 
     assert type(get_llm_client("gemini")) is GeminiClient  # blok dışında normal istemci
-    async with gemini_batch(idle=0.05, poll=0.01):
+    async with llm_batch(idle=0.05, poll=0.01):
         client = get_llm_client("gemini")
         assert isinstance(client, GeminiBatchClient)
         client._batcher.client = SimpleNamespace(aio=SimpleNamespace(batches=fake, aclose=aclose))
@@ -279,6 +279,117 @@ def test_gemini_batch_uses_response_schema():
 
     config = batch_config("s", Out)
     assert config.response_schema is Out and config.response_json_schema is None
+
+
+class _FakeOpenAIBatchAPI:
+    """OpenAI Files + Batches taklidi: iş hemen biter; 'bozuk' içeren istek hata dosyasına,
+    'kirik' içeren istek şemaya uymayan cevapla döner."""
+
+    def __init__(self):
+        from types import SimpleNamespace
+
+        self.uploads: dict[str, list[dict]] = {}
+        self.contents: dict[str, str] = {}
+        self.created: list[dict] = []
+        self.files = SimpleNamespace(create=self._upload, content=self._content)
+        self.batches = SimpleNamespace(create=self._create, retrieve=self._retrieve)
+
+    async def _upload(self, *, file, purpose):
+        from types import SimpleNamespace
+
+        assert purpose == "batch"
+        file_id = f"file-{len(self.uploads)}"
+        self.uploads[file_id] = [json.loads(line) for line in file[1].decode().splitlines()]
+        return SimpleNamespace(id=file_id)
+
+    async def _content(self, file_id):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(text=self.contents[file_id])
+
+    async def _create(self, *, input_file_id, endpoint, completion_window, metadata):
+        from types import SimpleNamespace
+
+        rows = self.uploads[input_file_id]
+        self.created.append({"endpoint": endpoint, "rows": rows})
+        out, err = [], []
+        for row in rows:
+            user = row["body"]["input"]
+            if "bozuk" in user:
+                err.append({"custom_id": row["custom_id"], "response": None,
+                            "error": {"code": "x", "message": "x"}})  # fmt: skip
+                continue
+            data = {"title": user, "count": 1, "tags": [], "note": None}
+            text = "{" if "kirik" in user else json.dumps(data)
+            body = {
+                "model": row["body"]["model"] + "-2026",
+                "status": "completed",
+                "output": [
+                    {"type": "reasoning", "summary": []},
+                    {"type": "message", "content": [{"type": "output_text", "text": text}]},
+                ],
+                "usage": {
+                    "input_tokens": 10,
+                    "output_tokens": 5,
+                    "output_tokens_details": {"reasoning_tokens": 0},
+                },  # fmt: skip
+            }
+            out.append({"custom_id": row["custom_id"], "error": None,
+                        "response": {"status_code": 200, "body": body}})  # fmt: skip
+        n = len(self.created)
+        self.contents[f"out-{n}"] = "\n".join(json.dumps(r) for r in out)
+        self.contents[f"err-{n}"] = "\n".join(json.dumps(r) for r in err)
+        return SimpleNamespace(
+            id=f"batch_{n}",
+            status="completed",
+            output_file_id=f"out-{n}",
+            error_file_id=f"err-{n}" if err else None,
+            errors=None,
+        )
+
+    async def _retrieve(self, batch_id):
+        raise AssertionError("iş zaten bitti")
+
+    async def close(self):
+        pass
+
+
+async def test_openai_batch_sends_parse_body_and_marks_log(tmp_runs, monkeypatch):
+    import asyncio
+
+    from openai.lib._parsing._responses import type_to_text_format_param
+
+    from tutor.providers.llm import llm_batch
+    from tutor.providers.llm.openai_batch import OpenAIBatchClient
+    from tutor.providers.llm.openai_client import OpenAIClient
+
+    monkeypatch.setattr(settings, "openai_api_key", "test")
+    monkeypatch.setattr(settings, "openai_reasoning_effort", "none")
+    fake = _FakeOpenAIBatchAPI()
+    assert type(get_llm_client("openai")) is OpenAIClient  # blok dışında normal istemci
+    async with llm_batch(idle=0.05, poll=0.01):
+        client = get_llm_client("openai")
+        assert isinstance(client, OpenAIBatchClient)
+        client._batcher.client = fake
+        results = await asyncio.gather(
+            *(
+                client.generate(prompt_id="p", system="s", user=u, output_type=Out, model="m")
+                for u in ("bir", "iki", "bozuk", "kirik")
+            ),
+            return_exceptions=True,
+        )
+    assert len(fake.created) == 1  # dört istek tek batch işinde
+    batch = fake.created[0]
+    assert batch["endpoint"] == "/v1/responses"
+    body = batch["rows"][0]["body"]
+    # normal istekteki (responses.parse) gövdenin aynısı
+    assert body["text"] == {"format": type_to_text_format_param(Out)}
+    assert body["reasoning"] == {"effort": "none"} and body["instructions"] == "s"
+    assert [r.output.title for r in results[:2]] == ["bir", "iki"]
+    assert results[0].usage.output_tokens == 5 and results[0].usage.model_version == "m-2026"
+    assert isinstance(results[2], LLMError) and isinstance(results[3], LLMError)
+    log = [json.loads(line) for line in (tmp_runs / "llm_calls.jsonl").read_text().splitlines()]
+    assert len(log) >= 4 and all(r["batch"] for r in log)
 
 
 def test_alibaba_provider_sends_top_level_thinking_flag(monkeypatch):

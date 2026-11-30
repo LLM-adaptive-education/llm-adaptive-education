@@ -47,6 +47,8 @@ Agent 2 ve Agent 3'ü ayrı ölçmek için Gemini'nin konu paketi ve senaryosu s
 
 **EVREN sınırı (27 Kasım):** Yoğunlukta hesap bütün EVREN modellerinde toplam en fazla 4, yoğun bir modelde en fazla 2 eşzamanlı istek açabiliyor (aşılırsa 429 `fair_share_limit_exceeded`); `glm-5.3` ayrıca sık sık 503 "model dolu" dönüyor. İlk denemede (3 model × 3 iş, Agent 3'te iş başına ~5 paralel segment) isteklerin çoğu bu yüzden başarısız oldu. EVREN istemcisi artık eşzamanlı isteği sınırlar (`EVREN_MAX_CONCURRENCY=4` toplam, `EVREN_MAX_PER_MODEL=2` model başına) ve 429/503'te EVREN'in bildirdiği süre kadar bekleyip yeniden dener; bekleme süresi `wait_ms` olarak kaydedilir ve hız ölçümünden çıkarılır. Bu sınır uygulamayı da ilgilendirir: EVREN seçilirse Agent 3'ün paralel segmentleri sıraya girer. Yoğunlukta tek bir Agent 1 cevabı 8–13 dk sürdü; zaman aşımı 1200 sn'ye çıkarıldı. `glm-5.3` yoğunlukta kullanılamadı (18 Agent 1 denemesinin hepsi 429/503); EVREN üretiminden çıkarıldı, `deepseek-v4.1-flash` ve `gemma-4-31b` ile devam edildi.
 
+**eval-v1.7 (30 Kasım, OpenAI Batch):** OpenAI modelleri (`gpt-6-luna`, `gpt-6.1-terra`; düşünme kapalı, `OPENAI_REASONING_EFFORT=none`) Agent 1'den itibaren bütün adımlarda Batch API ile (yarı fiyatına) üretilir: `run --batch` artık Gemini ve OpenAI'yi birlikte kapsar (`llm_batch()`, `providers/llm/openai_batch.py`). OpenAI'de batch isteğinin gövdesi normal istekteki (`responses.parse`) ile aynıdır (aynı katı JSON şeması); Gemini'deki şema farkı yoktur. Batch çağrılarının süresi kuyruk beklemesi olduğundan OpenAI modellerinin hızı ölçülmez; raporda belirtilir.
+
 Teknik eleme üretim sırasında kendiliğinden kaydedilir (bkz. Eleme). Kalite elemesi yapılmaz.
 
 ### Değerlendirmeden önce yapılamayanlar

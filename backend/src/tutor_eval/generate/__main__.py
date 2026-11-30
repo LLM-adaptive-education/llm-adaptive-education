@@ -11,8 +11,8 @@ gerçek sağlayıcıya gitmeli; mock'a düşen model varsa durur. Ücretsiz dene
     uv run python -m tutor_eval.generate run --steps agent1 agent2 agent3 ton modb \\
         --out ../runs/eval_mock --allow-mock
 
-`--batch`: Gemini'nin yapılandırılmış çıktı çağrıları Batch API ile gider (yarı fiyatına;
-süre ölçümü anlamsızlaşır, manifest'te `batch: true`). Diğer sağlayıcılar etkilenmez.
+`--batch`: Gemini ve OpenAI'nin yapılandırılmış çıktı çağrıları Batch API ile gider (yarı
+fiyatına; süre ölçümü anlamsızlaşır, manifest'te `batch: true`). Diğer sağlayıcılar etkilenmez.
 
 Yerel modellerde donanım bilgisi `EVAL_HARDWARE` ortam değişkeniyle verilir
 (ör. "Kaggle 2xT4, AWQ 4-bit"); manifest'e yazılır.
@@ -111,7 +111,7 @@ def main() -> None:
     run.add_argument(
         "--batch",
         action="store_true",
-        help="Gemini çağrıları Batch API ile (yarı fiyatına; cevap dakikalar-saatler sürer)",
+        help="Gemini ve OpenAI çağrıları Batch API ile (yarı fiyatına; cevap dakikalar-saatler)",
     )
     run.set_defaults(func=cmd_run)
 
