@@ -18,6 +18,7 @@ Her çalıştırma klasöründe `manifest.json` (koşullar, durum, süre, çağr
 olan çalıştırma atlanır (yarıda kalan üretim kaldığı yerden sürer)."""
 
 import asyncio
+import contextlib
 import functools
 import json
 import os
@@ -25,6 +26,7 @@ import shutil
 import subprocess
 import time
 from collections.abc import Awaitable, Callable
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -62,6 +64,12 @@ PROMPTS = {
     "modb": ["research", "topic_package"],
 }
 SEGMENT_CONCURRENCY = 3
+# batch'te segmentlerin hepsi aynı anda istenir ki aynı batch işine girsin
+# batch kuyruğunun gönderilmeden önce yeni istek beklediği süre; gönder ve çık modunda her şey
+# gönderildikten sonra sürecin bitmesi için gereken sessizlik (sn)
+BATCH_IDLE = 15.0
+NO_WAIT_QUIET = 60.0
+_segment_limit: ContextVar[int] = ContextVar("segment_limit", default=SEGMENT_CONCURRENCY)
 LANGUAGE = "tr"
 
 
@@ -256,7 +264,7 @@ async def _segments(
 ) -> None:
     """Segmentler paralel yazılır (uygulamadaki gibi en fazla 3). Başarılı segmentler hata
     olsa da kaydedilir; biri bile başarısızsa çalıştırma hata sayılır."""
-    limit = asyncio.Semaphore(SEGMENT_CONCURRENCY)
+    limit = asyncio.Semaphore(_segment_limit.get())
     started = time.perf_counter()
 
     async def one(i: int) -> None:
@@ -448,12 +456,16 @@ async def run_step(
     concurrency: int = 2,
     retry_errors: bool = False,
     batch: bool = False,
+    no_wait: bool = False,
     on_done: Callable[[Job, str], None] | None = None,
 ) -> dict[str, int]:
     """Adımın bütün çalıştırmaları; aynı anda en fazla `concurrency` çalıştırma. Adımlar
     birbirine dayanır (agent2 → agent1'in, agent3 → agent2'nin temel çıktısı); sırayla
     çalıştırılır. `batch`: Gemini ve OpenAI çağrıları Batch API ile (yarı fiyatına,
-    gecikmeli); bütün çalıştırmalar aynı anda başlar ki istekleri aynı batch işine girsin."""
+    gecikmeli); bütün çalıştırmalar (ve segmentler) aynı anda başlar ki istekleri aynı batch
+    işine girsin. `no_wait` (yalnızca OpenAI batch): istekler gönderilir, cevap beklenmez;
+    her şey gönderilince süreç biter, cevabı gelmemiş çalıştırmalar "waiting" sayılır (manifest
+    yazılmaz, sonraki çalıştırma kayıttaki işlerden devam eder)."""
     jobs = plan_jobs(cfg, step, models)
     limit = asyncio.Semaphore(max(concurrency, len(jobs)) if batch else concurrency)
     counts: dict[str, int] = {}
@@ -466,9 +478,31 @@ async def run_step(
             on_done(job, status)
 
     if batch:
+        token = _segment_limit.set(1000)
         # OpenAI batch işlerinin kaydı: süreç kapanırsa yeniden başlatınca cevaplar oradan
-        async with llm_batch(openai_state=out / "_batch" / f"openai_{step}.json"):
-            await asyncio.gather(*(one(j) for j in jobs))
+        async with llm_batch(
+            idle=BATCH_IDLE,
+            openai_state=out / "_batch" / f"openai_{step}.json",
+            openai_wait=not no_wait,
+        ) as openai:
+            runs = asyncio.gather(*(one(j) for j in jobs))
+            if no_wait and openai is not None:
+                quiet = openai.settled(NO_WAIT_QUIET, check=NO_WAIT_QUIET / 12)
+                settled = asyncio.ensure_future(quiet)
+                await asyncio.wait({runs, settled}, return_when=asyncio.FIRST_COMPLETED)
+                settled.cancel()
+                if not runs.done():
+                    runs.cancel()
+                    waiting = len(jobs) - sum(counts.values())
+                    counts["waiting"] = waiting
+                with contextlib.suppress(asyncio.CancelledError):
+                    await runs
+                counts["openai_sent"] = openai.sent
+                counts["openai_received"] = openai.received
+                counts["openai_pending"] = openai.waiting()
+            else:
+                await runs
+        _segment_limit.reset(token)
     else:
         await asyncio.gather(*(one(j) for j in jobs))
     return counts

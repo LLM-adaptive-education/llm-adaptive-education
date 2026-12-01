@@ -441,6 +441,80 @@ async def test_openai_batch_resumes_after_restart(tmp_runs, monkeypatch):
     assert other[0].output.title == "iki"
 
 
+async def test_openai_batch_connection_error_does_not_resend(tmp_runs, monkeypatch):
+    # İzlerken bağlantı koparsa iş başarısız sayılmaz: sorgu yeniden denenir, istek bir kez gider.
+    import asyncio
+
+    import httpx
+    from openai import APIConnectionError
+
+    from tutor.providers.llm import llm_batch
+
+    monkeypatch.setattr(settings, "openai_api_key", "test")
+    fake = _FakeOpenAIBatchAPI()
+    real = fake._retrieve
+    fails = {"n": 2}
+
+    async def flaky(batch_id):
+        if fails["n"]:
+            fails["n"] -= 1
+            raise APIConnectionError(request=httpx.Request("GET", "http://x"))
+        return await real(batch_id)
+
+    fake.batches.retrieve = flaky
+    async with llm_batch(idle=0.05, poll=0.01):
+        client = get_llm_client("openai")
+        client._batcher.client = fake
+        result = await asyncio.wait_for(
+            client.generate(prompt_id="p", system="s", user="bir", output_type=Out, model="m"), 5
+        )
+    assert result.output.title == "bir" and len(fake.created) == 1 and fails["n"] == 0
+
+
+async def test_openai_batch_no_wait_sends_then_collects(tmp_runs, monkeypatch):
+    # Gönder ve çık: ilk çalıştırma isteği gönderir, beklemez; iş bitmeden yeniden çalıştırmak
+    # yeni istek göndermez; iş bitince cevap alınır.
+    import asyncio
+
+    from tutor.providers.llm import llm_batch, log_calls_to
+
+    monkeypatch.setattr(settings, "openai_api_key", "test")
+    state = tmp_runs / "_batch" / "openai.json"
+    remote: dict = {}
+
+    async def run(fake):
+        async with llm_batch(
+            idle=0.05, poll=0.01, openai_state=state, openai_wait=False
+        ) as batcher:
+            batcher.client = fake
+            with log_calls_to(tmp_runs / "r1"):
+                call = asyncio.ensure_future(
+                    get_llm_client("openai").generate(
+                        prompt_id="p", system="s", user="bir", output_type=Out, model="m"
+                    )
+                )
+                settled = asyncio.ensure_future(batcher.settled(quiet=0.2, check=0.02))
+                await asyncio.wait({call, settled}, return_when=asyncio.FIRST_COMPLETED)
+                settled.cancel()
+                if not call.done():
+                    call.cancel()
+                    return None, batcher
+                return call.result(), batcher
+
+    first = _FakeOpenAIBatchAPI(remote, hold=True)
+    result, batcher = await run(first)
+    assert result is None and len(first.created) == 1 and batcher.sent == 1
+    assert batcher.waiting() == 1
+
+    still = _FakeOpenAIBatchAPI(remote, hold=True)  # iş sürüyor
+    result, batcher = await run(still)
+    assert result is None and still.created == [] and batcher.waiting() == 1
+
+    done = _FakeOpenAIBatchAPI(remote)  # iş bitti
+    result, batcher = await run(done)
+    assert result.output.title == "bir" and done.created == [] and batcher.waiting() == 0
+
+
 def test_alibaba_provider_sends_top_level_thinking_flag(monkeypatch):
     from tutor.providers.llm.alibaba_client import AlibabaClient
 

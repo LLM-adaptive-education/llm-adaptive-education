@@ -57,6 +57,35 @@ async def test_batch_flag_without_key_runs_mock_and_is_recorded(cfg, tmp_path):
     assert manifest(out, Job("agent1", "fotosentez", "alibaba:qwen3.8-flash", 1))["batch"] is False
 
 
+async def test_no_wait_sends_and_exits_without_manifest(cfg, tmp_path, monkeypatch):
+    # Gönder ve çık: OpenAI istekleri gönderilir, manifest yazılmaz; iş sürerken yeniden
+    # çalıştırmak aynı istekleri (aynı gövde ve klasör) yeniden göndermez.
+    from test_llm_providers import _FakeOpenAIBatchAPI
+
+    from tutor.providers.llm import openai_batch
+    from tutor_eval import generate
+
+    monkeypatch.setattr(settings, "openai_api_key", "test")
+    monkeypatch.setattr(generate, "BATCH_IDLE", 0.05)
+    monkeypatch.setattr(generate, "NO_WAIT_QUIET", 0.3)
+    remote: dict = {}
+    fakes: list = []
+
+    def fake_client(**kwargs):
+        fakes.append(_FakeOpenAIBatchAPI(remote, hold=True))
+        return fakes[-1]
+
+    monkeypatch.setattr(openai_batch, "AsyncOpenAI", fake_client)
+    out = tmp_path / "eval"
+    jobs = plan_jobs(cfg, "agent1", ["openai:gpt-4.1"])
+    counts = await run_step(cfg, out, "agent1", models=["openai:gpt-4.1"], batch=True, no_wait=True)
+    assert counts["waiting"] == len(jobs) == counts["openai_sent"] == counts["openai_pending"]
+    assert not list(out.glob("agent1/*/*/*/manifest.json"))
+    again = await run_step(cfg, out, "agent1", models=["openai:gpt-4.1"], batch=True, no_wait=True)
+    assert again["openai_sent"] == 0 and again["waiting"] == len(jobs)
+    assert fakes[-1].created == []
+
+
 async def test_steps_chain_and_write_manifests(cfg, tmp_path):
     out = tmp_path / "eval"
     for step in ("agent1", "agent2", "agent3", "ton"):

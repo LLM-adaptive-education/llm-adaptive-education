@@ -13,6 +13,9 @@ gerçek sağlayıcıya gitmeli; mock'a düşen model varsa durur. Ücretsiz dene
 
 `--batch`: Gemini ve OpenAI'nin yapılandırılmış çıktı çağrıları Batch API ile gider (yarı
 fiyatına; süre ölçümü anlamsızlaşır, manifest'te `batch: true`). Diğer sağlayıcılar etkilenmez.
+`--no-wait` (yalnızca OpenAI): istekler gönderilir, cevap beklenmez; süreç biter. Aynı komut
+sonra yeniden çalıştırılınca gelen cevaplar alınır, gerekiyorsa (şemaya uymayan cevap, sonraki
+segmentler) yeni istekler gönderilir. Bilgisayar arada kapalı olabilir.
 
 Yerel modellerde donanım bilgisi `EVAL_HARDWARE` ortam değişkeniyle verilir
 (ör. "Kaggle 2xT4, AWQ 4-bit"); manifest'e yazılır.
@@ -41,6 +44,12 @@ def cmd_run(args: argparse.Namespace) -> None:
             + ", ".join(mocked)
             + "\n(.env'i kontrol et; ücretsiz deneme için --allow-mock ve ayrı bir --out)"
         )
+    if args.no_wait:
+        if not args.batch:
+            raise SystemExit("--no-wait yalnızca --batch ile")
+        others = [m for m in targets if not m.startswith("openai:")]
+        if others:
+            raise SystemExit("--no-wait yalnızca OpenAI modelleriyle: " + ", ".join(others))
     git = git_state()
     if git["dirty"] and not (args.allow_dirty or args.allow_mock):
         raise SystemExit("çalışma dizininde commit'lenmemiş değişiklik var (--allow-dirty)")
@@ -61,6 +70,7 @@ def cmd_run(args: argparse.Namespace) -> None:
                 concurrency=args.concurrency,
                 retry_errors=args.retry_errors,
                 batch=args.batch,
+                no_wait=args.no_wait,
                 on_done=on_done,
             )
         )
@@ -112,6 +122,11 @@ def main() -> None:
         "--batch",
         action="store_true",
         help="Gemini ve OpenAI çağrıları Batch API ile (yarı fiyatına; cevap dakikalar-saatler)",
+    )
+    run.add_argument(
+        "--no-wait",
+        action="store_true",
+        help="OpenAI batch: gönder ve çık; aynı komut sonra cevapları alır",
     )
     run.set_defaults(func=cmd_run)
 
