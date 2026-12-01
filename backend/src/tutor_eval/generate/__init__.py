@@ -466,7 +466,8 @@ async def run_step(
             on_done(job, status)
 
     if batch:
-        async with llm_batch():
+        # OpenAI batch işlerinin kaydı: süreç kapanırsa yeniden başlatınca cevaplar oradan
+        async with llm_batch(openai_state=out / "_batch" / f"openai_{step}.json"):
             await asyncio.gather(*(one(j) for j in jobs))
     else:
         await asyncio.gather(*(one(j) for j in jobs))

@@ -282,14 +282,16 @@ def test_gemini_batch_uses_response_schema():
 
 
 class _FakeOpenAIBatchAPI:
-    """OpenAI Files + Batches taklidi: iş hemen biter; 'bozuk' içeren istek hata dosyasına,
-    'kirik' içeren istek şemaya uymayan cevapla döner."""
+    """OpenAI Files + Batches taklidi: `hold` kapalıyken iş hemen biter; 'bozuk' içeren istek
+    hata dosyasına, 'kirik' içeren istek şemaya uymayan cevapla döner. Durum `state` sözlüğünde
+    (iki taklit aynı sözlüğü paylaşırsa OpenAI tarafında süren işleri görür)."""
 
-    def __init__(self):
+    def __init__(self, state: dict | None = None, hold: bool = False):
         from types import SimpleNamespace
 
+        self.hold = hold
+        self.jobs: dict = {} if state is None else state
         self.uploads: dict[str, list[dict]] = {}
-        self.contents: dict[str, str] = {}
         self.created: list[dict] = []
         self.files = SimpleNamespace(create=self._upload, content=self._content)
         self.batches = SimpleNamespace(create=self._create, retrieve=self._retrieve)
@@ -305,7 +307,7 @@ class _FakeOpenAIBatchAPI:
     async def _content(self, file_id):
         from types import SimpleNamespace
 
-        return SimpleNamespace(text=self.contents[file_id])
+        return SimpleNamespace(text=self.jobs[file_id])
 
     async def _create(self, *, input_file_id, endpoint, completion_window, metadata):
         from types import SimpleNamespace
@@ -336,19 +338,23 @@ class _FakeOpenAIBatchAPI:
             }
             out.append({"custom_id": row["custom_id"], "error": None,
                         "response": {"status_code": 200, "body": body}})  # fmt: skip
-        n = len(self.created)
-        self.contents[f"out-{n}"] = "\n".join(json.dumps(r) for r in out)
-        self.contents[f"err-{n}"] = "\n".join(json.dumps(r) for r in err)
-        return SimpleNamespace(
+        n = f"{id(self)}-{len(self.created)}"
+        self.jobs[f"out-{n}"] = "\n".join(json.dumps(r) for r in out)
+        self.jobs[f"err-{n}"] = "\n".join(json.dumps(r) for r in err)
+        self.jobs[f"batch_{n}"] = SimpleNamespace(
             id=f"batch_{n}",
             status="completed",
             output_file_id=f"out-{n}",
             error_file_id=f"err-{n}" if err else None,
             errors=None,
         )
+        return await self._retrieve(f"batch_{n}")
 
     async def _retrieve(self, batch_id):
-        raise AssertionError("iş zaten bitti")
+        from types import SimpleNamespace
+
+        job = self.jobs[batch_id]
+        return SimpleNamespace(id=batch_id, status="in_progress") if self.hold else job
 
     async def close(self):
         pass
@@ -390,6 +396,49 @@ async def test_openai_batch_sends_parse_body_and_marks_log(tmp_runs, monkeypatch
     assert isinstance(results[2], LLMError) and isinstance(results[3], LLMError)
     log = [json.loads(line) for line in (tmp_runs / "llm_calls.jsonl").read_text().splitlines()]
     assert len(log) >= 4 and all(r["batch"] for r in log)
+
+
+async def test_openai_batch_resumes_after_restart(tmp_runs, monkeypatch):
+    # Süreç kapanır, iş OpenAI'de sürer; yeniden başlatınca aynı istek yeniden gönderilmez,
+    # cevabı kayıttaki işten alınır. Kullanılan cevap tekrar kullanılmaz.
+    import asyncio
+
+    from tutor.providers.llm import llm_batch, log_calls_to
+
+    monkeypatch.setattr(settings, "openai_api_key", "test")
+    state = tmp_runs / "_batch" / "openai.json"
+    remote: dict = {}  # OpenAI tarafı
+
+    async def ask(fake, users, run_dir="r1"):
+        async with llm_batch(idle=0.05, poll=0.01, openai_state=state):
+            client = get_llm_client("openai")
+            client._batcher.client = fake
+            with log_calls_to(tmp_runs / run_dir):
+                return await asyncio.gather(
+                    *(
+                        client.generate(
+                            prompt_id="p", system="s", user=u, output_type=Out, model="m"
+                        )
+                        for u in users
+                    ),
+                    return_exceptions=True,
+                )
+
+    first = _FakeOpenAIBatchAPI(remote, hold=True)
+    with pytest.raises(TimeoutError):  # süreç cevap gelmeden kapanır
+        await asyncio.wait_for(ask(first, ["bir", "iki"]), 0.5)
+    assert len(first.created) == 1 and state.exists()
+
+    second = _FakeOpenAIBatchAPI(remote)  # iş bitti
+    results = await ask(second, ["iki", "bir"])
+    assert second.created == []  # yeniden gönderilmedi
+    assert [r.output.title for r in results] == ["iki", "bir"]
+
+    third = _FakeOpenAIBatchAPI(remote)
+    again = await ask(third, ["bir"])  # cevap kullanıldı: yeni istek
+    other = await ask(third, ["iki"], run_dir="r2")  # başka çalıştırmanın aynı isteği: yeni istek
+    assert len(third.created) == 2 and again[0].output.title == "bir"
+    assert other[0].output.title == "iki"
 
 
 def test_alibaba_provider_sends_top_level_thinking_flag(monkeypatch):

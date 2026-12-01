@@ -5,8 +5,15 @@ saatler arasında gelir; uygulama kullanmaz. `llm_batch()` bloğu (`providers/ll
 içinde `get_llm_client("openai")` toplu istemci döndürür. Her `generate` isteği kuyruğa girer;
 kuyruğa `idle` saniye yeni istek gelmeyince bekleyenler model başına bir JSONL dosyası olarak
 yüklenir ve `/v1/responses` uç noktasına tek batch işi olarak gönderilir (OpenAI bir dosyada
-tek model kabul eder). İş bitince çıktı dosyası okunur, cevaplar `custom_id` ile sahiplerine
-dağıtılır. Şemaya uymayan cevabın yeniden denemesi bir sonraki batch'e girer.
+tek model kabul eder). İş bitince çıktı dosyası okunur, cevaplar sahiplerine dağıtılır.
+Şemaya uymayan cevabın yeniden denemesi bir sonraki batch'e girer.
+
+Süreç kapanırsa (bilgisayar kapandı) batch işleri OpenAI'de sürer. `state_path` verilirse
+gönderilen her işin kimliği ve isteklerinin anahtarı (çağrı kaydı klasörü + istek gövdesinin
+özeti) bu dosyaya yazılır. Yeniden başlatınca dosyadaki işler sorgulanır: aynı anahtarlı istek
+yeniden gönderilmez, cevabı o işten alınır (iş bitmemişse bitmesi beklenir). Kullanılan her
+cevap dosyada işaretlenir; böylece şemaya uymayan bir cevap yeniden denemede tekrar
+kullanılmaz, yeni istek gider.
 
 İsteğin gövdesi normal istekteki (`responses.parse`) ile aynıdır: SDK'nın Pydantic modelinden
 ürettiği katı JSON şeması (`text.format`) ve varsa `reasoning.effort`. Gemini'deki şema farkı
@@ -14,18 +21,20 @@ burada yoktur.
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import time
 import uuid
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from openai import AsyncOpenAI
 from openai.lib._parsing._responses import type_to_text_format_param
 from pydantic import BaseModel, ValidationError
 
-from .base import LLMError, LLMUsage
+from .base import LLMError, LLMUsage, call_log_dir
 from .openai_client import OpenAIClient
 
 log = logging.getLogger(__name__)
@@ -33,24 +42,45 @@ log = logging.getLogger(__name__)
 ENDPOINT = "/v1/responses"
 DONE_STATES = {"completed", "failed", "expired", "cancelled"}
 
+Row = dict[str, Any] | LLMError  # çıktı/hata dosyasının satırı ya da işin hatası
+
+
+def request_key(body: dict[str, Any]) -> str:
+    """İsteğin anahtarı: aynı çalıştırmanın (çağrı kaydı klasörü) aynı isteği."""
+    data = json.dumps({"dir": str(call_log_dir()), "body": body}, sort_keys=True)
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
+def row_body(row: Row) -> dict[str, Any]:
+    """Satırdan cevabın gövdesi; başarısızsa `LLMError`."""
+    if isinstance(row, LLMError):
+        raise row
+    response = row.get("response") or {}
+    if row.get("error") or response.get("status_code") != 200:
+        error = row.get("error") or (response.get("body") or {}).get("error")
+        raise LLMError(f"OpenAI batch isteği başarısız: {error}")
+    return response["body"]
+
 
 @dataclass
 class _Pending:
     custom_id: str
+    key: str
     model: str
     body: dict[str, Any]
-    future: asyncio.Future[dict[str, Any]]
+    future: asyncio.Future[Row]
 
 
 @dataclass
 class OpenAIBatcher:
-    """İstekleri toplayıp batch işi olarak gönderir. `jobs`: gönderilen işlerin kimlikleri
-    (bir çalıştırma yarıda kesilirse işler OpenAI tarafında sürer ve ücretlendirilir)."""
+    """İstekleri toplayıp batch işi olarak gönderir. `jobs`: bu süreçte gönderilen işlerin
+    kimlikleri. `state_path`: süreç kapanınca cevapları geri almak için işlerin kaydı."""
 
     api_key: str
     idle: float = 15.0
     poll: float = 30.0
     max_size: int = 1000
+    state_path: Path | None = None
     jobs: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -59,15 +89,70 @@ class OpenAIBatcher:
         self._last_added = 0.0
         self._flusher: asyncio.Task[None] | None = None
         self._running: set[asyncio.Task[None]] = set()
+        self._state: dict[str, Any] = {"batches": {}, "used": []}
+        if self.state_path and self.state_path.exists():
+            self._state = json.loads(self.state_path.read_text(encoding="utf-8"))
+        self._used: set[str] = set(self._state["used"])
+        # önceki süreçten kalan işler: anahtar → hazır satırlar / henüz gelmemiş satır sayısı
+        self._ready: dict[str, list[tuple[str, Row]]] = {}
+        self._expected: dict[str, int] = {}
+        self._waiters: dict[str, list[asyncio.Future[tuple[str, Row]]]] = {}
+        self._restored: asyncio.Task[None] | None = None
+
+    def _save(self) -> None:
+        if not self.state_path:
+            return
+        self._state["used"] = sorted(self._used)
+        self.state_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.state_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self._state, indent=1), encoding="utf-8")
+        tmp.replace(self.state_path)
+
+    def _use(self, custom_id: str) -> None:
+        self._used.add(custom_id)
+        self._save()
+
+    async def _restore(self) -> None:
+        """Kayıttaki işlerin kullanılmamış istekleri beklenen satır olarak sayılır; işler
+        arka planda izlenir."""
+        for batch_id, info in self._state["batches"].items():
+            ids = {cid: key for cid, key in info["ids"].items() if cid not in self._used}
+            if not ids:
+                continue
+            for key in ids.values():
+                self._expected[key] = self._expected.get(key, 0) + 1
+            log.info("OpenAI batch işi kayıttan: %s (%d istek)", batch_id, len(ids))
+            self._spawn(self._watch(batch_id, ids))
+
+    def _spawn(self, coro) -> None:
+        task = asyncio.create_task(coro)
+        self._running.add(task)
+        task.add_done_callback(self._running.discard)
 
     async def submit(self, model: str, body: dict[str, Any]) -> dict[str, Any]:
-        """İsteği kuyruğa koyar; dönüş: cevabın gövdesi (Responses API nesnesi, sözlük)."""
-        future: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
-        self._pending.append(_Pending(uuid.uuid4().hex, model, body, future))
-        self._last_added = time.monotonic()
-        if self._flusher is None or self._flusher.done():
-            self._flusher = asyncio.create_task(self._flush_when_idle())
-        return await future
+        """İsteği kuyruğa koyar (kayıtta aynı istek varsa onun cevabını bekler); dönüş: cevabın
+        gövdesi (Responses API nesnesi, sözlük)."""
+        if self._restored is None:
+            self._restored = asyncio.create_task(self._restore())
+        await self._restored
+        key = request_key(body)
+        if self._ready.get(key):
+            custom_id, row = self._ready[key].pop(0)
+        elif self._expected.get(key, 0) > 0:
+            self._expected[key] -= 1
+            waiter: asyncio.Future[tuple[str, Row]] = asyncio.get_running_loop().create_future()
+            self._waiters.setdefault(key, []).append(waiter)
+            custom_id, row = await waiter
+        else:
+            custom_id = uuid.uuid4().hex
+            future: asyncio.Future[Row] = asyncio.get_running_loop().create_future()
+            self._pending.append(_Pending(custom_id, key, model, body, future))
+            self._last_added = time.monotonic()
+            if self._flusher is None or self._flusher.done():
+                self._flusher = asyncio.create_task(self._flush_when_idle())
+            row = await future
+        self._use(custom_id)
+        return row_body(row)
 
     async def _flush_when_idle(self) -> None:
         while self._pending:
@@ -80,11 +165,9 @@ class OpenAIBatcher:
             for p in taken:
                 by_model.setdefault(p.model, []).append(p)
             for items in by_model.values():
-                task = asyncio.create_task(self._run(items))
-                self._running.add(task)
-                task.add_done_callback(self._running.discard)
+                self._spawn(self._send(items))
 
-    async def _run(self, items: list[_Pending]) -> None:
+    async def _send(self, items: list[_Pending]) -> None:
         try:
             lines = [
                 json.dumps(
@@ -103,37 +186,54 @@ class OpenAIBatcher:
                 completion_window="24h",
                 metadata={"source": "tutor-eval"},
             )
-            self.jobs.append(job.id)
-            log.info("OpenAI batch işi gönderildi: %s (%d istek)", job.id, len(items))
+        except Exception as e:  # gönderilemedi: bütün istekler aynı hatayla biter
+            error = e if isinstance(e, LLMError) else LLMError(f"{type(e).__name__}: {e}")
+            for p in items:
+                if not p.future.done():
+                    p.future.set_exception(error)
+            return
+        self.jobs.append(job.id)
+        self._state["batches"][job.id] = {
+            "model": items[0].model,
+            "ids": {p.custom_id: p.key for p in items},
+        }
+        self._save()
+        log.info("OpenAI batch işi gönderildi: %s (%d istek)", job.id, len(items))
+        await self._watch(job.id, {p.custom_id: p.key for p in items}, items)
+
+    async def _watch(
+        self, batch_id: str, ids: dict[str, str], items: list[_Pending] | None = None
+    ) -> None:
+        """İş bitene kadar bekler, satırları dağıtır: bu süreçte gönderilen istekler kendi
+        future'larına, kayıttan gelenler anahtarlarını bekleyenlere ya da hazır listesine."""
+        rows: dict[str, Row] = {}
+        try:
+            job = await self.client.batches.retrieve(batch_id)
             while job.status not in DONE_STATES:
                 await asyncio.sleep(self.poll)
-                job = await self.client.batches.retrieve(job.id)
-            results: dict[str, dict[str, Any]] = {}
+                job = await self.client.batches.retrieve(batch_id)
             for file_id in (job.output_file_id, job.error_file_id):
                 if file_id:
                     content = await self.client.files.content(file_id)
                     for line in content.text.splitlines():
                         if line.strip():
                             row = json.loads(line)
-                            results[row["custom_id"]] = row
-            for p in items:
-                if p.future.done():
-                    continue
-                row = results.get(p.custom_id)
-                response = (row or {}).get("response") or {}
-                if row is None:
-                    message = f"OpenAI batch işi {job.id} ({job.status}): cevap yok {job.errors}"
-                    p.future.set_exception(LLMError(message))
-                elif row.get("error") or response.get("status_code") != 200:
-                    error = row.get("error") or (response.get("body") or {}).get("error")
-                    p.future.set_exception(LLMError(f"OpenAI batch isteği başarısız: {error}"))
-                else:
-                    p.future.set_result(response["body"])
-        except Exception as e:  # işin bütün istekleri aynı hatayla biter
-            error = e if isinstance(e, LLMError) else LLMError(f"{type(e).__name__}: {e}")
-            for p in items:
-                if not p.future.done():
-                    p.future.set_exception(error)
+                            rows[row["custom_id"]] = row
+            reason = f"OpenAI batch işi {batch_id} ({job.status}): cevap yok {job.errors}"
+            missing = LLMError(reason)
+        except Exception as e:
+            missing = e if isinstance(e, LLMError) else LLMError(f"{type(e).__name__}: {e}")
+        own = {p.custom_id: p for p in items or []}
+        for custom_id, key in ids.items():
+            row = rows.get(custom_id, missing)
+            if custom_id in own:
+                if not own[custom_id].future.done():
+                    own[custom_id].future.set_result(row)
+            elif self._waiters.get(key):
+                self._waiters[key].pop(0).set_result((custom_id, row))
+            else:
+                self._expected[key] -= 1
+                self._ready.setdefault(key, []).append((custom_id, row))
 
     async def aclose(self) -> None:
         if self._flusher and not self._flusher.done():

@@ -3,6 +3,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from tutor.config import settings
@@ -29,11 +30,14 @@ _openai_batcher: ContextVar["OpenAIBatcher | None"] = ContextVar("openai_batcher
 
 
 @asynccontextmanager
-async def llm_batch(*, idle: float = 15.0, poll: float = 30.0) -> AsyncIterator[None]:
+async def llm_batch(
+    *, idle: float = 15.0, poll: float = 30.0, openai_state: Path | None = None
+) -> AsyncIterator[None]:
     """Blok içinde Gemini ve OpenAI'nin yapılandırılmış çıktı çağrıları Batch API ile (yarı
     fiyatına, gecikmeli) yapılır; yalnızca değerlendirme üretimi kullanır (`gemini_batch.py`,
     `openai_batch.py`). Anahtarı olmayan sağlayıcı etkilenmez (mock çalışır). Blok içinde
-    başlatılan görevler devralır. Diğer sağlayıcılar normal istekle gider."""
+    başlatılan görevler devralır. Diğer sağlayıcılar normal istekle gider. `openai_state`:
+    OpenAI batch işlerinin kaydı; süreç yeniden başlarsa cevaplar oradaki işlerden alınır."""
     from contextlib import AsyncExitStack
 
     async with AsyncExitStack() as stack:
@@ -46,7 +50,9 @@ async def llm_batch(*, idle: float = 15.0, poll: float = 30.0) -> AsyncIterator[
         if settings.openai_api_key:
             from .openai_batch import OpenAIBatcher
 
-            openai = OpenAIBatcher(settings.openai_api_key, idle=idle, poll=poll)
+            openai = OpenAIBatcher(
+                settings.openai_api_key, idle=idle, poll=poll, state_path=openai_state
+            )
             stack.push_async_callback(openai.aclose)
             stack.callback(_openai_batcher.reset, _openai_batcher.set(openai))
         yield
