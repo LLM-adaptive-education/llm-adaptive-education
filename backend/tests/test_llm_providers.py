@@ -286,10 +286,12 @@ class _FakeOpenAIBatchAPI:
     hata dosyasına, 'kirik' içeren istek şemaya uymayan cevapla döner. Durum `state` sözlüğünde
     (iki taklit aynı sözlüğü paylaşırsa OpenAI tarafında süren işleri görür)."""
 
-    def __init__(self, state: dict | None = None, hold: bool = False):
+    def __init__(self, state: dict | None = None, hold: bool = False, hold_new: bool = False):
         from types import SimpleNamespace
 
         self.hold = hold
+        self.hold_new = hold_new  # yalnızca bu taklidin gönderdiği işler sürer
+        self.mine: set[str] = set()
         self.jobs: dict = {} if state is None else state
         self.uploads: dict[str, list[dict]] = {}
         self.created: list[dict] = []
@@ -348,13 +350,15 @@ class _FakeOpenAIBatchAPI:
             error_file_id=f"err-{n}" if err else None,
             errors=None,
         )
+        self.mine.add(f"batch_{n}")
         return await self._retrieve(f"batch_{n}")
 
     async def _retrieve(self, batch_id):
         from types import SimpleNamespace
 
         job = self.jobs[batch_id]
-        return SimpleNamespace(id=batch_id, status="in_progress") if self.hold else job
+        held = self.hold or (self.hold_new and batch_id in self.mine)
+        return SimpleNamespace(id=batch_id, status="in_progress") if held else job
 
     async def close(self):
         pass

@@ -497,9 +497,10 @@ async def run_step(
                     counts["waiting"] = waiting
                 with contextlib.suppress(asyncio.CancelledError):
                     await runs
+                released = openai.release(lambda d: (Path(d) / "manifest.json").exists())
                 counts["openai_sent"] = openai.sent
                 counts["openai_received"] = openai.received
-                counts["openai_pending"] = openai.waiting()
+                counts["openai_pending"] = openai.waiting() + released
             else:
                 await runs
         _segment_limit.reset(token)

@@ -35,6 +35,7 @@ import json
 import logging
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -119,6 +120,7 @@ class OpenAIBatcher:
         self._restored: asyncio.Task[None] | None = None
         self._sending = 0
         self._last_activity = time.monotonic()
+        self._used_ok: dict[str, str] = {}  # bu süreçte kullanılan başarılı cevap → çağrı klasörü
         self.sent = 0  # bu süreçte gönderilen istek sayısı
         self.received = 0  # bu süreçte kullanılan cevap sayısı
 
@@ -136,6 +138,18 @@ class OpenAIBatcher:
         self.received += 1
         self._last_activity = time.monotonic()
         self._save()
+
+    def release(self, finished: Callable[[str], bool]) -> int:
+        """Gönder ve çık: bitmeyen çalıştırmaların (`finished(klasör)` False) kullandığı başarılı
+        cevapları kullanılmamış sayar; çalıştırma sonra baştan kurulunca aynı istekler yeniden
+        gönderilmez, cevaplar kayıttan alınır. Dönüş: geri alınan cevap sayısı."""
+        back = [cid for cid, d in self._used_ok.items() if not finished(d)]
+        for cid in back:
+            self._used.discard(cid)
+            del self._used_ok[cid]
+        if back:
+            self._save()
+        return len(back)
 
     def waiting(self) -> int:
         """Gönderilmiş, cevabı henüz gelmemiş istek sayısı (kayıttakiler dahil)."""
@@ -215,6 +229,8 @@ class OpenAIBatcher:
                 self._flusher = asyncio.create_task(self._flush_when_idle())
             row = await future
         self._use(custom_id)
+        if not isinstance(row, LLMError) and not row.get("error"):
+            self._used_ok[custom_id] = str(call_log_dir())
         return row_body(row)
 
     async def _flush_when_idle(self) -> None:

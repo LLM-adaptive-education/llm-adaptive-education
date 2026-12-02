@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -84,6 +85,51 @@ async def test_no_wait_sends_and_exits_without_manifest(cfg, tmp_path, monkeypat
     again = await run_step(cfg, out, "agent1", models=["openai:gpt-4.1"], batch=True, no_wait=True)
     assert again["openai_sent"] == 0 and again["waiting"] == len(jobs)
     assert fakes[-1].created == []
+
+
+async def test_no_wait_keeps_answers_of_unfinished_runs(tmp_path, monkeypatch):
+    # Bir çalıştırmanın bazı istekleri bitti, diğeri sürüyor: çalıştırma bitmediği için
+    # kullanılan cevaplar kayıtta kullanılmamış kalır; sonraki çalıştırma yeniden göndermez.
+    import asyncio
+
+    from test_llm_providers import Out, _FakeOpenAIBatchAPI
+
+    from tutor.providers.llm import get_llm_client, llm_batch, log_calls_to
+
+    monkeypatch.setattr(settings, "openai_api_key", "test")
+    state = tmp_path / "openai.json"
+    remote: dict = {}
+    run_dir = tmp_path / "job"
+
+    async def run(fake, users):
+        async with llm_batch(idle=0.05, poll=0.01, openai_state=state, openai_wait=False) as b:
+            b.client = fake
+            with log_calls_to(run_dir):
+                client = get_llm_client("openai")
+                calls = [
+                    asyncio.ensure_future(
+                        client.generate(
+                            prompt_id="p", system="s", user=u, output_type=Out, model="m"
+                        )
+                    )
+                    for u in users
+                ]
+                settled = asyncio.ensure_future(b.settled(quiet=0.2, check=0.02))
+                await asyncio.wait({*calls, settled}, return_when=asyncio.ALL_COMPLETED, timeout=2)
+                settled.cancel()
+                for c in calls:
+                    c.cancel()
+            released = b.release(lambda d: (Path(d) / "manifest.json").exists())
+            return b, released
+
+    first = _FakeOpenAIBatchAPI(remote)  # "bir" hemen biter
+    await run(first, ["bir"])
+    held = _FakeOpenAIBatchAPI(remote, hold_new=True)  # "iki" sürüyor; çalıştırma bitmedi
+    b, released = await run(held, ["bir", "iki"])
+    assert released == 1 and len(held.created) == 1  # yalnızca "iki" gönderildi
+    again = _FakeOpenAIBatchAPI(remote, hold=True)
+    b, _ = await run(again, ["bir", "iki"])
+    assert again.created == []  # "bir"in cevabı kayıttan, "iki" bekliyor
 
 
 async def test_steps_chain_and_write_manifests(cfg, tmp_path):
