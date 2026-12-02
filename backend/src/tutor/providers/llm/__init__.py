@@ -142,7 +142,11 @@ def get_llm_client(provider: str) -> LLMClient:
             m.strip() for m in settings.local_thinking_models.split(",") if m.strip()
         )
         return LocalClient(
-            settings.local_api_key, settings.local_base_url, settings.local_max_tokens, thinking
+            settings.local_api_key,
+            settings.local_base_url,
+            settings.local_max_tokens,
+            thinking,
+            timeout=settings.local_timeout_seconds,
         )
     if provider == "anthropic" and settings.anthropic_api_key:
         from .anthropic_client import AnthropicClient

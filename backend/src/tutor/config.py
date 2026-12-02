@@ -57,11 +57,13 @@ class Settings(BaseSettings):
     # Yerel/kendi sunucumuzdaki modeller (vLLM, Ollama): OpenAI uyumlu uç, ör.
     # "http://localhost:8001/v1". Boşsa "local:" sağlayıcısı mock'a düşer. Çoğu sunucu anahtar
     # istemez; istemci boş anahtar kabul etmediği için yer tutucu verilir. `local_max_tokens`
-    # modelin bağlam penceresine sığmalı (girdi + çıktı).
+    # modelin bağlam penceresine sığmalı (girdi + çıktı). `local_timeout_seconds`: istek başına
+    # zaman aşımı (yavaş donanımda uzun cevaplar için artırılır).
     local_base_url: str = ""
     local_api_key: str = "local"
     local_max_tokens: int = 8192
     local_thinking_models: str = ""
+    local_timeout_seconds: float = 600
 
     # Prompt → model yönlendirmesi ("sağlayıcı:model"). Güçlü model ders başına bir kez
     # (kavram haritası + testler), hızlı model çok sayıda çağrıda (segment yazıcı, kontroller).

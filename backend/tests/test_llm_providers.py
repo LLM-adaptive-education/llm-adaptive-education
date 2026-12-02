@@ -112,6 +112,8 @@ def test_local_provider_needs_base_url(monkeypatch):
     monkeypatch.setattr(settings, "local_base_url", "http://localhost:8001/v1")
     client = get_llm_client("local")
     assert isinstance(client, LocalClient) and client.provider == "local"
+    monkeypatch.setattr(settings, "local_timeout_seconds", 1200)
+    assert get_llm_client("local")._client.timeout == 1200
 
 
 async def test_log_calls_to_redirects_log_and_saves_payload(tmp_runs, tmp_path):

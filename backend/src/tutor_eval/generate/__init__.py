@@ -385,6 +385,7 @@ def settings_snapshot() -> dict:
         "evren_busy_retries": settings.evren_busy_retries,
         "evren_max_per_model": settings.evren_max_per_model,
         "evren_timeout_seconds": settings.evren_timeout_seconds,
+        "local_timeout_seconds": settings.local_timeout_seconds,
         "openai_reasoning_effort": settings.openai_reasoning_effort,
         "alibaba_thinking_models": settings.alibaba_thinking_models,
         "alibaba_max_tokens": settings.alibaba_max_tokens,
