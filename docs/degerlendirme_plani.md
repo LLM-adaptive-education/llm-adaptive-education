@@ -18,9 +18,9 @@ Ses (TTS) ayrıca ölçülmez (karar, 26 Kasım): tek sağlayıcı var (EVREN `v
 Üretim ve değerlendirme birbirinden bağımsız iki aşamadır (karar, 26 Kasım).
 
 1. **Üretim:** Bütün üretici modeller sistemin kendi hattıyla çalıştırılır; çıktılar ve kayıtlar `runs/eval/` altına yazılır. Hakem yoktur.
-2. **Değerlendirme:** Ayrı betikler `runs/eval/`'i okur ve puanlar. Hakem modeli, rubrik ya da metrik değişirse dersler yeniden üretilmeden yeniden puanlanır. Hangi hakemin ve ne kadar bütçenin kullanılacağına çıktılar görüldükten sonra karar verilir.
+2. **Değerlendirme:** Ayrı betikler `runs/eval/`'i okur ve puanlar. Hakem modeli, rubrik ya da metrik değişirse dersler yeniden üretilmeden yeniden puanlanır. Hangi hakemin ve ne kadar bütçenin kullanılacağına çıktılar görüldükten sonra karar verilir (karar, 3 Aralık: Claude Sonnet ve Haiku, Claude aboneliğinden; bkz. [Hakem çalıştırma yöntemi](#hakem-çalıştırma-yöntemi-karar-3-aralık)).
 
-Hakem ders üretim hattının bir aşaması değildir; öğrencinin gördüğü hiçbir şeyi değiştirmez (sistem_tasarimi.md: "LLM-as-judge: Sadece değerlendirme setinde"). Ama sistemin altyapısını kullanır: çağrılar `providers/` üzerinden, JSON şemasıyla yapılır ve `llm_calls.jsonl`'a yazılır; hakem prompt'ları `prompts/tr/eval_*.md` dosyalarındadır.
+Hakem ders üretim hattının bir aşaması değildir; öğrencinin gördüğü hiçbir şeyi değiştirmez (sistem_tasarimi.md: "LLM-as-judge: Sadece değerlendirme setinde"). Hakem prompt'ları ve çıktı şemaları `tutor_eval` paketindedir (`prompts/tr/judge_*.md`, `judge/models.py`). Hakem çağrıları `providers/` üzerinden değil, Claude Code oturumunda subagent'larla yapılır; çıktılar kodla şemaya göre doğrulanır (CLAUDE.md kural 5'in değerlendirmeye özgü istisnası; bkz. Hakem çalıştırma yöntemi).
 
 | Aşama | Ne | LLM |
 | --- | --- | --- |
@@ -129,11 +129,9 @@ Model başına üretim (6 konu): ~270 istek, ~1,2M girdi ve ~0,85M çıktı toke
 | `gpt-4o-mini` | $0,15 / $0,60 | ~$0,7 | |
 | EVREN (4 model) | Kredi | ? | Ücretsiz dönem 1 Kasım'da bitmiş olabilir; kota ve kredi doğrulanmalı |
 | Yerel Qwen (Kaggle) | $0 | GPU saati | Bkz. Kaggle |
-| Hakem: Claude Sonnet 5.5 (Batch) | $1 / $5 | ~$21 (toplam) | |
-| Hakem: Claude Haiku 5.5 (Batch) | $0,05 / $0,25 | ~$1 (toplam) | |
-| İkinci hakem: `gpt-4.1` (Batch, %20) | $1 / $4 | ~$4 (toplam) | |
+| Hakem: Claude Sonnet 5.5 ve Haiku 5.5 | Claude aboneliği | $0 (abonelik kotası) | 3 Aralık kararı; önceki API tahmini Sonnet Batch ~$21, Haiku ~$1, ikinci hakem `gpt-4.1` ~$4 idi |
 
-Toplam para: üretim ~$13–15 (EVREN hariç), değerlendirme ~$25–30.
+Toplam para: üretim ~$13–15 (EVREN hariç), değerlendirme ~$25–30 (26 Kasım tahmini). 3 Aralık: hakem ve çözücü abonelikten yapılır; değerlendirmenin para maliyeti yoktur.
 
 **Kaggle (yerel modeller):** 2×T4 (2×16 GB, fp16; bf16 ve FP8 yok), haftada 30 saat, oturum başına 12 saat (bazı kaynaklar 9). Üretim Kaggle not defterinin içinde çalışır: vLLM `localhost`'ta, `tutor_eval.generate` aynı makinede (`LOCAL_BASE_URL=http://localhost:8001/v1`); repo özel olduğu için GitHub erişim anahtarı Kaggle Secret olarak verilir; Agent 2/3'ün temel girdisi (`runs/eval/agent1` ve `agent2`'deki Gemini çıktıları) veri seti olarak yüklenir; çıktılar `/kaggle/working`'den indirilir. Sığanlar: Qwen2.5-7B (fp16, TP=2), 14B (AWQ), 32B (AWQ, TP=2, bağlam ~16–24K), Qwen3.5-9B (fp16, TP=2). 72B (AWQ ~41 GB) sığmaz; çıkarıldı. Ölçüm (26 Kasım, vLLM 0.34, Kaggle 2×T4): Qwen2.5-7B fp16 TP=2 tek istekte ~20 token/sn; Qwen2.5-14B AWQ TP=2 aynı anda 1 / 8 / 20 istekte toplam 35 / 223 / 333 token/sn. Kurulum her oturumda ~9 dk (vLLM ~4 dk, model yükleme ~4–5 dk). Üretimde aynı anda ~20 istek gidecek şekilde çalıştırılır (`--concurrency 7–8`; Agent 3 iş başına 3 segment). Qwen modelinin tam üretimi ~0,5M çıktı token'ı: 14B için ~45–60 dk; 7B ve 9B benzer ya da daha kısa, 32B ~1,5–2 sa (tahmin). Dört yerel model toplam ~4–5 sa; 30 saatlik haftalık hakkın küçük bir kısmı. Uçtan uca test (Qwen2.5-7B, fotosentez, Agent 1/2/3): 6/6 çalıştırma başarılı, geçersiz JSON yok.
 
@@ -141,16 +139,28 @@ Toplam para: üretim ~$13–15 (EVREN hariç), değerlendirme ~$25–30.
 
 | Model | Rol | Neden |
 | --- | --- | --- |
-| `anthropic:claude-sonnet-5-5` | **Ana hakem** (sadakat, rubrik, ton tahmini, kişiselleştirme eşleştirmesi) | Claude üretici listesinde yok; 12 modelin hepsini aynı ölçekle puanlayabilir (kendi ailesini kayırma sorunu yok). API ve Batch API (%50 indirim) ile; tahmini hakem maliyeti ~20 $ |
-| `anthropic:claude-haiku-5-5` | Basit evet/hayır işlerinde hakem (ör. "bu ifade kaynakla destekleniyor mu") | Kalibrasyonda Sonnet kadar uyumlu çıkarsa kullanılır; maliyet neredeyse sıfır |
-| `openai:gpt-4.1` | **İkinci hakem**, yaklaşık %20'lik alt küme | Hakemler arası uyum. OpenAI çıktılarını puanlamaz |
-| `openai:gpt-4o-mini`, `local:Qwen/Qwen2.5-7B-Instruct`, `local:vngrs-ai/Kumru-2B` | Çözücü (cevaplanabilirlik, D2) | Farklı güç seviyeleri; kaynaksız çözme oranı zayıf modelde de yüksekse soru ipucu sızdırıyordur. Kumru-2B yerli Türkçe model |
+| Claude Sonnet 5.5 (`claude-sonnet-5-5`) | **Hakem** (sadakat, rubrik, ton tahmini, kişiselleştirme eşleştirmesi) | Claude üretici listesinde yok; bütün üretici modelleri aynı ölçekle puanlayabilir (kendi ailesini kayırma sorunu yok) |
+| Claude Haiku 5.5 (`claude-haiku-5-5`) | **Hakem**, aynı görevlerde | Kalibrasyonda bir görevde Sonnet kadar uyumlu çıkarsa o görevde kullanılır (ör. sadakatteki evet/hayır etiketleri); kotayı daha az harcar |
+| Claude Haiku 5.5 (`claude-haiku-5-5`) | Çözücü (cevaplanabilirlik, D2), kaynakla ve kaynaksız | 3 Aralık kararı; hakemle aynı yöntemle (abonelik, subagent). Önceki plan: `gpt-4o-mini`, Qwen2.5-7B ve Kumru-2B (farklı güç seviyeleri) |
 
-Claude üyeliği (Claude Code) yalnızca küçük işlerde kullanılır: hakem prompt'larını ve rubriği denemek. Üyelik API anahtarı vermez; büyük çalıştırmada kullanım sınırları ve tekrarlanabilirlik sorun olur.
+`gpt-4.1` ikinci hakem olarak çıkarıldı (3 Aralık): OpenAI modelleri (`gpt-6-luna`, `gpt-6.1-terra`) artık üretici listesinde ve API bütçesi kullanılmıyor. Çözücü olarak yalnızca Haiku kullanılır (3 Aralık). Kaynakla koşul cevap anahtarı hatalarını ve kaynakla cevaplanamayan soruları bulur; asıl kazanç buradadır. Kaynaksız koşulda Haiku güçlü bir model olduğundan yüksek doğru oranı "soru ipucu veriyor" değil "soru genel bilgiyle çözülebiliyor" diye yorumlanır; ipucu sızıntısı ayrıca kod metrikleriyle ölçülür (en uzun şık, kökle örtüşen şık; `tutor_eval.metrics.agent1`). Raporda sınırlama olarak yazılır. Zayıf çözücü (Qwen2.5-7B, Kumru-2B) ve `gpt-4o-mini` çıkarıldı.
 
-**Rubrik ve prompt'lar:** [hakem_rubrigi.md](hakem_rubrigi.md); prompt'lar `backend/src/tutor_eval/prompts/tr/`, çıktı şemaları `tutor_eval/judge/` (taslak, 26 Kasım; çalıştırıcı bütçe kararından sonra).
+Hakemler arası uyum Sonnet ile Haiku arasında ölçülür; aynı aileden oldukları için bu uyum sınırlı bir kanıttır, hakemin geçerliliği asıl olarak insanlarla uyumla (kalibrasyon) gösterilir.
 
-**Hakem kalibrasyonu:** Her hakem metriği için yaklaşık 50 madde iki kişi tarafından elle etiketlenir; hakem–insan uyumu Krippendorff α ile raporlanır. α < 0,667 ise o metrik hakemle raporlanmaz.
+**Rubrik ve prompt'lar:** [hakem_rubrigi.md](hakem_rubrigi.md); prompt'lar `backend/src/tutor_eval/prompts/tr/judge_*.md`, çıktı şemaları `tutor_eval/judge/models.py` (taslak, 26 Kasım).
+
+#### Hakem çalıştırma yöntemi (karar, 3 Aralık)
+
+Hakem çağrıları API'den değil, Claude aboneliğinden (Claude Code) yapılır; para maliyeti yoktur, sınır abonelik kotasıdır. 26 Kasım'daki "üyelik yalnızca küçük işlerde kullanılır" kararının yerini alır.
+
+- **Orkestratör ve subagent'lar:** Bir Claude Code oturumu orkestratördür. İş maddelerini subagent'lara dağıtır; her subagent'a birkaç madde ve hakem modeli (Sonnet ya da Haiku) verilir. Subagent maddeyi okur, prompt'u uygular ve cevabı JSON dosyası olarak verilen yere yazar. Orkestratörün izlediği adımlar bir talimat dosyasında yazılıdır; iş yarıda kalırsa bir sonraki oturum kaldığı yerden sürdürür.
+- **İş maddeleri kodla hazırlanır:** Bir betik `runs/eval/` çıktılarından her görev için madde dosyaları üretir (prompt metni ve girdiler, `judge_*.md` dosyalarından aynen). Model adı ve çıktının yolu maddede yer almaz; madde kimlikleri modeli belli etmez. Subagent `runs/eval/`'i doğrudan okumaz, yalnızca kendi maddelerini okur. Hangi maddenin hangi modele ait olduğu ayrı bir eşleme dosyasındadır.
+- **Kayıt yeri:** Madde dosyaları ve ham hakem cevapları `runs/eval_judge/<görev>/` altında (git'e girmez); her cevapta hakem modeli, tarih ve Claude Code sürümü yazılır. Doğrulanmış puanların özeti `eval/judge/scores.json` ve `eval/judge/README.md` (git'e girer).
+- **Şema doğrulaması kodda:** Abonelikte JSON şeması modele zorlanamaz. Bir betik her cevabı `judge/models.py`'deki Pydantic şemasıyla doğrular. Şemaya uymayan cevap **silinmez**: ham hâli olduğu gibi kalır ve "hatalı" diye işaretlenir. Hata yalnızca biçimdeyse (JSON sözdizimi, alan adı, etiketin yazımı) elle düzeltilir; düzeltilmiş hâl ayrı bir dosyaya yazılır ve ne değiştiği not edilir. Düzeltme hakemin kararını (etiket, puan) asla değiştirmez. Elle düzeltilemeyen madde yeniden puanlatılır; eski cevap yine silinmez. Hata ve düzeltme sayıları raporlanır.
+- **Tekrarlanabilirlik:** Sıcaklık ve diğer ayarlar kontrol edilemez. Bunu ölçmek için maddelerin yaklaşık %10'u aynı hakeme ikinci kez puanlatılır (kendi kendisiyle uyum). Raporda sınırlama olarak yazılır.
+- **Sıra:** (1) Pilot: ~10 segment, her iki hakemle; kota tüketimi, şema hatası oranı ve prompt sorunları görülür. (2) Kalibrasyon (aşağıda). (3) Tam çalıştırma, görev görev; gerekirse birden çok oturuma yayılır. Kalibrasyonun tam çalıştırmadan önce yapılması, eşiği geçemeyen bir görevde kotanın boşa harcanmasını önler.
+
+**Hakem kalibrasyonu:** Her hakem metriği için yaklaşık 50 madde iki kişi tarafından elle etiketlenir; hakem–insan uyumu Krippendorff α ile raporlanır. α < 0,667 ise o metrik hakemle raporlanmaz. Etiketleme pilot hakem çalıştırmasından sonra yapılır (3 Aralık); etiketleyenler hakemin puanlarını ve maddenin hangi modelden geldiğini görmez. Kalibrasyon sonucuna göre her görev için hakem seçilir: Haiku bir görevde Sonnet kadar uyumluysa o görevde Haiku kullanılır.
 
 ### Seçilmeyenler
 
@@ -184,7 +194,7 @@ Numaralar [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md)'deki öncel
 
 - **Kural kontrolleri (kod):** IWF madde yazım kusurlarının kodla bakılabilenleri: en uzun şık doğru mu (açık bulgu: 21'de 11), "hepsi/hiçbiri" şıkları, şık uzunluk dengesi, soru kökünde ipucu kelime, olumsuz kök.
 - **Kapsam (kod):** Her ana kavram ön ve son testte ölçülüyor mu (açık bulgu, P2); haritada olmayan kavrama bağlanan soru.
-- **Cevaplanabilirlik (çözücü):** Çözücüler soruları kaynakla ve kaynaksız çözer (her modelin yalnızca 1. tekrarı). İstenen: kaynakla yüksek, kaynaksız şans düzeyine (%25) yakın.
+- **Cevaplanabilirlik (çözücü):** Çözücü (Haiku, 3 Aralık) soruları kaynakla ve kaynaksız çözer (her modelin yalnızca 1. tekrarı). İstenen: kaynakla yüksek, kaynaksız şans düzeyine (%25) yakın.
 - **Paralel form (kod + çözücü):** Ön ve son testin çözücü doğru oranları yakın mı.
 
 ### D3. Agent 2 ve Agent 3: ders içeriği — öncelik 4 ve rubrik
@@ -272,13 +282,13 @@ D1–D3 ve D7'nin sonuçları tek tabloda birleşir: her model × rol için kali
 
 Değerlendirme için:
 
-5. **Metrik betikleri** (Agent 1'in kodla ölçülenleri yapıldı, 26 Kasım: `tutor_eval.metrics.agent1`, `make eval-agent1`; P43 sınırları, genel bakış kavramı, döngü, en uzun şık ve kökle örtüşen şık doğru mu, doğru/çeldirici uzunluk oranı, hepsi/hiçbiri, olumsuz kök, P2 kapsamı, P3, P6 tekrarı): test kural kontrolleri, kapsam, cevaplanabilirlik, sadakat ve rubrik hakemi (prompt'lar `prompts/tr/eval_*.md`, Batch API), P44 simülatörü, sistem tablosu, karar matrisi, kazanım istatistikleri.
+5. **Metrik betikleri** (Agent 1'in kodla ölçülenleri yapıldı, 26 Kasım: `tutor_eval.metrics.agent1`, `make eval-agent1`; P43 sınırları, genel bakış kavramı, döngü, en uzun şık ve kökle örtüşen şık doğru mu, doğru/çeldirici uzunluk oranı, hepsi/hiçbiri, olumsuz kök, P2 kapsamı, P3, P6 tekrarı): test kural kontrolleri, kapsam, cevaplanabilirlik, sadakat ve rubrik hakemi (prompt'lar `prompts/tr/judge_*.md`; iş maddesi hazırlayıcı, doğrulayıcı ve birleştirici betikler, orkestratör talimatı; bkz. Hakem çalıştırma yöntemi), P44 simülatörü, sistem tablosu, karar matrisi, kazanım istatistikleri.
 
 Pilot için:
 
 6. **Pilot arayüzü:** aynı katılımcıya iki ders; ek problem bölümü; anket ekranları (SUS, Paas, IMI, avatar ve ses soruları, tercih sorusu); cevaplar `runs/<id>/` altına.
 
-Hakem ve çözücü çağrıları da `providers/` üzerinden, JSON şemasıyla yapılır (CLAUDE.md kural 5).
+Hakem ve çözücü çağrıları CLAUDE.md kural 5'in (`providers/` üzerinden) istisnasıdır: abonelikte subagent'larla yapılır, şema kodda doğrulanır (bkz. Hakem çalıştırma yöntemi).
 
 ## Takvim
 
@@ -294,6 +304,6 @@ Final teslimi 21 Aralık 2026. 29 Kasım (KT4) iç kilometre taşı.
 ## Açık sorular
 
 - **Donanım:** Qwen2.5-32B ve 72B için GPU nerede (üniversite sunucusu, kiralık)? 72B yarım hassasiyette yaklaşık 145 GB, 4 bit nicemlemeyle yaklaşık 40 GB bellek ister.
-- **Bütçe ve kota:** OpenAI, Anthropic API (hakem) ve EVREN kotası. Eleme turundan sonra `llm_calls.jsonl` ile tahmin edilir.
+- **Bütçe ve kota:** OpenAI ve EVREN kotası. Eleme turundan sonra `llm_calls.jsonl` ile tahmin edilir. Hakem için Anthropic API kullanılmıyor (3 Aralık); sınır Claude aboneliğinin kotası, pilotta ölçülür.
 - **Elle etiketleme:** Hakem kalibrasyonunu (iki kişi, toplam 3–4 saat) kim yapacak?
 - **Pilot katılımcıları** ve deneme yeri.

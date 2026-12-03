@@ -59,6 +59,7 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 5. **LLM çağrıları:**
     - Sadece `providers/` üzerinden yapılır. Her çağrı yapılandırılmış çıktı (JSON Schema) kullanır ve sonuç Pydantic ile doğrulanır.
     - İstisna, web araması (Mod B): kaynaklar sağlayıcının kaynak listesinden (grounding metadata, citation) alınır; modelin yazdığı URL'ler kullanılmaz (tasarım dokümanı, Mimari kararlar 8).
+    - İstisna, değerlendirme hakemi ve çözücüsü (`tutor_eval`): bu çağrılar Claude aboneliğinde subagent'larla yapılır; cevaplar kodla Pydantic şemasına göre doğrulanır (docs/degerlendirme_plani.md, "Hakem çalıştırma yöntemi").
     - Kodun zaten bildiği alanları (id'ler, sıralar, süreler, dosya yolları) LLM'e ürettirme; kod doldurur.
 6. **Prompt'lar koda gömülmez:** `backend/src/tutor/prompts/<dil>/` altında dosya olarak durur. Kullanıcıya görünen metinler de koda gömülmez; frontend'de `i18n/` kullanılır. Kodda Türkçeye özel varsayım yapma, dil `language` alanından gelir.
 7. **Anahtarsız çalışma ve testler:**

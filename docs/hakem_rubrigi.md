@@ -7,10 +7,11 @@ Bu rubrik [degerlendirme_plani.md](degerlendirme_plani.md)'deki D3 (pedagojik ru
 ## Genel kurallar
 
 - Hakem modeli, puanladığı çıktıyı üreten modelle aynı aileden olamaz.
+- Hakemler Claude Sonnet 5.5 ve Haiku 5.5'tir (karar, 3 Aralık); Claude Code oturumunda subagent'larla çalıştırılır. Yöntem, kayıt yeri ve şema hatalarının ele alınışı: [degerlendirme_plani.md](degerlendirme_plani.md), "Hakem çalıştırma yöntemi".
 - Hakem ve insan, çıktının hangi modelden geldiğini görmez.
 - Her puan bir gerekçeyle verilir; gerekçe metinden kısa bir alıntıya dayanır.
 - Bir ölçüt o segment için geçerli değilse (ör. yanlış cevaplanan soru yoksa R5) puan verilmez: "uygulanamaz".
-- Kalibrasyon: her görev için ~50 madde iki kişi tarafından bağımsız etiketlenir; uyum Krippendorff α ile ölçülür (α ≥ 0,667 değilse o metrik hakemle raporlanmaz).
+- Kalibrasyon: her görev için ~50 madde iki kişi tarafından bağımsız etiketlenir; uyum Krippendorff α ile ölçülür (α ≥ 0,667 değilse o metrik hakemle raporlanmaz). Etiketleyenler hakemin puanlarını görmez.
 
 ## 1. Sadakat (segment başına)
 
@@ -61,7 +62,7 @@ Metrik: doğru eşleştirme oranı (şans %50).
 
 ## 5. Çözücü (cevaplanabilirlik, D2)
 
-Hakem değil, çözücüdür; puanlamaz. Girdi: soru ve şıklar; "kaynaklı" koşulda ayrıca konu bilgisi. Çözücü bir şık seçer. Metrik: kaynaklı ve kaynaksız doğru oranı; kaynaksız oranın şans düzeyinden farkı.
+Hakem değil, çözücüdür; puanlamaz. Çözücü Claude Haiku 5.5'tir (karar, 3 Aralık), hakemle aynı yöntemle çalıştırılır. Girdi: soru ve şıklar; "kaynaklı" koşulda ayrıca konu bilgisi. Çözücü bir şık seçer. Metrik: kaynaklı ve kaynaksız doğru oranı; kaynaksız oranın şans düzeyinden farkı.
 
 ## Açık noktalar
 
