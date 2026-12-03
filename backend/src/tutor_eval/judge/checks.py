@@ -1,0 +1,55 @@
+"""Şemanın anlatamadığı kurallar (docs/hakem_rubrigi.md). Pydantic doğrulamasından sonra çalışır.
+
+Bağlam (`ctx`) iş maddesini hazırlayan kodun bildikleridir: hangi maddelerde "uygulanamaz"
+verilebileceği, şık sayısı, yeniden kontrol edilecek ifadelerin sırası. Dönen liste boşsa cevap
+geçerlidir; değilse her eleman bir sorunun Türkçe açıklamasıdır."""
+
+from pydantic import BaseModel
+
+from .models import (
+    Check,
+    FaithfulnessOut,
+    FaithfulnessVerifyOut,
+    PairwiseOut,
+    SolverOut,
+    ToneOut,
+)
+
+
+def _checks(out: BaseModel) -> dict[str, Check]:
+    return {k: v for k, v in out if isinstance(v, Check)}
+
+
+def problems(out: BaseModel, ctx: dict) -> list[str]:
+    errs: list[str] = []
+    checks = _checks(out)
+    if checks:
+        na_allowed = set(ctx.get("na_allowed", []))
+        for key, c in checks.items():
+            if c.answer == "na" and key not in na_allowed:
+                errs.append(f"{key}: bu maddede 'na' verilemez")
+            if c.answer != "na" and key in set(ctx.get("na_required", [])):
+                errs.append(f"{key}: bu maddede yalnızca 'na' verilebilir")
+            if c.answer == "no" and not c.reason.strip():
+                errs.append(f"{key}: 'no' için gerekçe boş")
+    if isinstance(out, FaithfulnessOut):
+        for i, c in enumerate(out.claims):
+            if not c.claim.strip():
+                errs.append(f"claims[{i}]: ifade boş")
+            if c.label != "not_in_source" and not c.evidence.strip():
+                errs.append(f"claims[{i}]: {c.label} için kanıt boş")
+    if isinstance(out, FaithfulnessVerifyOut):
+        got = [v.claim_index for v in out.verdicts]
+        want = list(ctx.get("claim_indices", []))
+        if sorted(got) != sorted(want):
+            errs.append(f"verdicts: beklenen ifade sıraları {want}, gelen {got}")
+        for v in out.verdicts:
+            if v.label != "not_in_source" and not v.evidence.strip():
+                errs.append(f"verdicts[{v.claim_index}]: {v.label} için kanıt boş")
+    if isinstance(out, (PairwiseOut, ToneOut)) and not out.reason.strip():
+        errs.append("reason: gerekçe boş")
+    if isinstance(out, SolverOut):
+        n = ctx.get("n_options")
+        if n is not None and not 0 <= out.option_index < n:
+            errs.append(f"option_index: 0–{n - 1} arasında olmalı, gelen {out.option_index}")
+    return errs

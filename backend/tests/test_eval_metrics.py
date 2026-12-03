@@ -141,46 +141,118 @@ def test_system_tables(tmp_path):
 
 async def test_judge_prompts_render_and_schemas_work(example):
     from tutor.providers.llm import MockLLMClient
-    from tutor.schemas import BuiltLesson, LearnerProfile, LessonPlan
+    from tutor.schemas import BuiltLesson, LearnerProfile, LessonPlan, LessonStoryboard
     from tutor_eval.judge import (
         TASKS,
+        lesson_text,
         load_eval_prompt,
         missed_text,
+        plan_overview_text,
         plan_text,
+        previous_text,
         profile_text,
         segment_text,
         spoken_text,
+        storyboard_text,
     )
 
     lesson = BuiltLesson.model_validate(example("built_lesson"))
     plan = LessonPlan.model_validate(example("lesson_plan"))
+    board = LessonStoryboard.model_validate(example("lesson_storyboard"))
     profile = LearnerProfile.model_validate(example("learner_profile"))
     seg, planned = lesson.segments[0], plan.segments[0]
     text = segment_text(seg)
     assert "Ses:" in text and "Ekran:" in text
-    assert profile.nickname not in profile_text(profile, hide_name=True)
+    assert profile.nickname not in profile_text(profile)
+    assert "ilk segment" in previous_text(plan, planned)
+    if len(plan.segments) > 1:
+        assert planned.concept_name in previous_text(plan, plan.segments[1])
+    seg_vars = {
+        "profile": profile_text(profile),
+        "plan": plan_text(plan, planned),
+        "missed": missed_text(planned),
+    }
     variables = {
         "judge_faithfulness": {"knowledge": "k", "segment_title": "s", "segment_text": text},
-        "judge_rubric": {
-            "profile": profile_text(profile),
-            "plan": plan_text(plan, planned),
-            "missed": missed_text(planned),
+        "judge_faithfulness_verify": {
+            "knowledge": "k",
+            "segment_title": "s",
+            "segment_text": text,
+            "claims": "0) x",
+        },
+        "judge_segment_checklist": {
+            **seg_vars,
+            "previous": previous_text(plan, planned),
             "segment_text": text,
         },
-        "judge_tone": {"spoken": spoken_text(seg)},
-        "judge_profile_match": {
-            "profile_1": "a",
-            "profile_2": "b",
-            "lesson_a": "x",
-            "lesson_b": "y",
+        "judge_lesson_checklist": {"tone": "formal", "lesson_text": lesson_text(lesson.segments)},
+        "judge_storyboard_checklist": {
+            **seg_vars,
+            "plan": plan_overview_text(plan),
+            "missed": missed_text(plan.segments),
+            "storyboard": storyboard_text(board),
         },
+        "judge_pairwise_segment": {**seg_vars, "text_a": text, "text_b": text},
+        "judge_pairwise_storyboard": {
+            **seg_vars,
+            "text_a": storyboard_text(board),
+            "text_b": storyboard_text(board),
+        },
+        "judge_tone": {"spoken": spoken_text(seg)},
         "solver": {"context": "", "stem": "s", "options": "0) a\n1) b"},
     }
+    assert set(variables) == set(TASKS)
     client = MockLLMClient()
     for name, output_type in TASKS.items():
         prompt = load_eval_prompt(name)
         user = prompt.render_user(**variables[name])  # eksik değişken KeyError verir
+        assert "$" not in user.replace("$$", "")
         result = await client.generate(
             prompt_id=prompt.id, system=prompt.system, user=user, output_type=output_type, model="m"
         )
         assert isinstance(result.output, output_type)
+
+
+def test_judge_checks():
+    from tutor_eval.judge.checks import problems
+    from tutor_eval.judge.models import (
+        Check,
+        Claim,
+        FaithfulnessOut,
+        FaithfulnessVerifyOut,
+        LessonChecklistOut,
+        SolverOut,
+    )
+
+    ok, na, no_reason = (
+        Check(answer="yes", reason=""),
+        Check(answer="na", reason=""),
+        Check(answer="no", reason=""),
+    )
+    out = LessonChecklistOut(
+        d1_transitions=ok, d2_greeting_once=na, d3_tone_consistent=no_reason, d4_tone_matches=ok
+    )
+    errs = problems(out, {})
+    assert any("d2_greeting_once" in e for e in errs)
+    assert any("d3_tone_consistent" in e for e in errs)
+    assert not problems(
+        out.model_copy(update={"d2_greeting_once": ok, "d3_tone_consistent": ok}), {}
+    )
+    assert problems(
+        out.model_copy(update={"d1_transitions": ok}), {"na_allowed": ["d2_greeting_once"]}
+    ) == [e for e in errs if "d3" in e]
+    assert problems(
+        out.model_copy(update={"d2_greeting_once": ok, "d3_tone_consistent": ok}),
+        {"na_allowed": ["d1_transitions"], "na_required": ["d1_transitions"]},
+    )
+    faith = FaithfulnessOut(
+        claims=[
+            Claim(claim="a", label="supported", evidence=""),
+            Claim(claim="b", label="not_in_source", evidence=""),
+        ]
+    )
+    assert problems(faith, {}) == ["claims[0]: supported için kanıt boş"]
+    verify = FaithfulnessVerifyOut(verdicts=[])
+    assert problems(verify, {"claim_indices": [2]})
+    assert problems(SolverOut(option_index=4), {"n_options": 4})
+    assert not problems(SolverOut(option_index=3), {"n_options": 4})

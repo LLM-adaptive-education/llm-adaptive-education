@@ -109,4 +109,4 @@ Hakem değil, çözücüdür; puanlamaz. Çözücü Claude Haiku 5.5'tir (karar,
 
 - K7 için "öğrencinin düzeyi" profildeki yaş aralığı ve eğitimden okunur; ön test sonucu planlanan derinliğe zaten yansımıştır.
 - Kontrol listesi maddelerinden kalibrasyonda α eşiğini geçemeyenler raporlanmaz; kalan maddelerin ortalaması model başına tek sayı olarak verilir.
-- Prompt'lar ve şemalar 3 Aralık kararına göre yeniden yazılacak (kontrol listeleri, ikili karşılaştırma, sadakat aşama 2); eski `judge_rubric` ve `judge_profile_match` kaldırılır.
+- Prompt'lar (`tutor_eval/prompts/tr/judge_*.md`) ve şemalar (`tutor_eval/judge/models.py`) 3 Aralık kararına göre yeniden yazıldı; şemanın anlatamadığı kurallar (hangi maddede "uygulanamaz" verilebilir, kanıt zorunluluğu) `tutor_eval/judge/checks.py`'de. Eski `judge_rubric` ve `judge_profile_match` kaldırıldı.

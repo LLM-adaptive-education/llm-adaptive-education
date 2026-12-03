@@ -10,6 +10,10 @@ $plan
 
 $missed
 
-## Segment metni (sahne sahne; "Ses:" seslendirme, "Ekran:" ekran yazıları)
+## Versiyon A
 
-$segment_text
+$text_a
+
+## Versiyon B
+
+$text_b
