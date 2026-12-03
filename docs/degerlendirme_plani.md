@@ -139,8 +139,8 @@ Toplam para: üretim ~$13–15 (EVREN hariç), değerlendirme ~$25–30 (26 Kas�
 
 | Model | Rol | Neden |
 | --- | --- | --- |
-| Claude Sonnet 5.5 (`claude-sonnet-5-5`) | **Hakem** (sadakat, rubrik, ton tahmini, kişiselleştirme eşleştirmesi) | Claude üretici listesinde yok; bütün üretici modelleri aynı ölçekle puanlayabilir (kendi ailesini kayırma sorunu yok) |
-| Claude Haiku 5.5 (`claude-haiku-5-5`) | **Hakem**, aynı görevlerde | Kalibrasyonda bir görevde Sonnet kadar uyumlu çıkarsa o görevde kullanılır (ör. sadakatteki evet/hayır etiketleri); kotayı daha az harcar |
+| Claude Sonnet 5.5 (`claude-sonnet-5-5`) | **Hakem:** ikili karşılaştırma, sadakatin ikinci aşaması ("çelişiyor" denen ifadelerin yeniden kontrolü) | Claude üretici listesinde yok; bütün üretici modelleri aynı ölçekle puanlayabilir (kendi ailesini kayırma sorunu yok) |
+| Claude Haiku 5.5 (`claude-haiku-5-5`) | **Hakem:** kontrol listeleri, sadakatin ilk aşaması (ifade çıkarma ve etiketleme), ton tahmini | Basit, kısa kararlar; kotayı az harcar. Kalibrasyonda bir görevde yetersiz çıkarsa o görev Sonnet'e geçer |
 | Claude Haiku 5.5 (`claude-haiku-5-5`) | Çözücü (cevaplanabilirlik, D2), kaynakla ve kaynaksız | 3 Aralık kararı; hakemle aynı yöntemle (abonelik, subagent). Önceki plan: `gpt-4o-mini`, Qwen2.5-7B ve Kumru-2B (farklı güç seviyeleri) |
 
 `gpt-4.1` ikinci hakem olarak çıkarıldı (3 Aralık): OpenAI modelleri (`gpt-6-luna`, `gpt-6.1-terra`) artık üretici listesinde ve API bütçesi kullanılmıyor. Çözücü olarak yalnızca Haiku kullanılır (3 Aralık). Kaynakla koşul cevap anahtarı hatalarını ve kaynakla cevaplanamayan soruları bulur; asıl kazanç buradadır. Kaynaksız koşulda Haiku güçlü bir model olduğundan yüksek doğru oranı "soru ipucu veriyor" değil "soru genel bilgiyle çözülebiliyor" diye yorumlanır; ipucu sızıntısı ayrıca kod metrikleriyle ölçülür (en uzun şık, kökle örtüşen şık; `tutor_eval.metrics.agent1`). Raporda sınırlama olarak yazılır. Zayıf çözücü (Qwen2.5-7B, Kumru-2B) ve `gpt-4o-mini` çıkarıldı.
@@ -157,10 +157,11 @@ Hakem çağrıları API'den değil, Claude aboneliğinden (Claude Code) yapılı
 - **İş maddeleri kodla hazırlanır:** Bir betik `runs/eval/` çıktılarından her görev için madde dosyaları üretir (prompt metni ve girdiler, `judge_*.md` dosyalarından aynen). Model adı ve çıktının yolu maddede yer almaz; madde kimlikleri modeli belli etmez. Subagent `runs/eval/`'i doğrudan okumaz, yalnızca kendi maddelerini okur. Hangi maddenin hangi modele ait olduğu ayrı bir eşleme dosyasındadır.
 - **Kayıt yeri:** Madde dosyaları ve ham hakem cevapları `runs/eval_judge/<görev>/` altında (git'e girmez); her cevapta hakem modeli, tarih ve Claude Code sürümü yazılır. Doğrulanmış puanların özeti `eval/judge/scores.json` ve `eval/judge/README.md` (git'e girer).
 - **Şema doğrulaması kodda:** Abonelikte JSON şeması modele zorlanamaz. Bir betik her cevabı `judge/models.py`'deki Pydantic şemasıyla doğrular. Şemaya uymayan cevap **silinmez**: ham hâli olduğu gibi kalır ve "hatalı" diye işaretlenir. Hata yalnızca biçimdeyse (JSON sözdizimi, alan adı, etiketin yazımı) elle düzeltilir; düzeltilmiş hâl ayrı bir dosyaya yazılır ve ne değiştiği not edilir. Düzeltme hakemin kararını (etiket, puan) asla değiştirmez. Elle düzeltilemeyen madde yeniden puanlatılır; eski cevap yine silinmez. Hata ve düzeltme sayıları raporlanır.
+- **Hakem rolleri:** Her görev tek hakemle çalışır (yukarıdaki tablo). İki hakem birlikte yalnızca kalibrasyon alt kümesinde çalışır; orada her görev için Haiku ile Sonnet'in insanlarla uyumu karşılaştırılır ve görev, eşiği geçen en hafif hakemde kalır.
 - **Tekrarlanabilirlik:** Sıcaklık ve diğer ayarlar kontrol edilemez. Bunu ölçmek için maddelerin yaklaşık %10'u aynı hakeme ikinci kez puanlatılır (kendi kendisiyle uyum). Raporda sınırlama olarak yazılır.
-- **Sıra:** (1) Pilot: ~10 segment, her iki hakemle; kota tüketimi, şema hatası oranı ve prompt sorunları görülür. (2) Kalibrasyon (aşağıda). (3) Tam çalıştırma, görev görev; gerekirse birden çok oturuma yayılır. Kalibrasyonun tam çalıştırmadan önce yapılması, eşiği geçemeyen bir görevde kotanın boşa harcanmasını önler.
+- **Sıra:** (1) Pilot: ~10 segment (ve ~20 ikili karşılaştırma), her iki hakemle; kota tüketimi, şema hatası oranı ve prompt sorunları görülür. (2) Kalibrasyon (aşağıda). (3) Tam çalıştırma, görev görev; gerekirse birden çok oturuma yayılır. Kalibrasyonun tam çalıştırmadan önce yapılması, eşiği geçemeyen bir görevde kotanın boşa harcanmasını önler.
 
-**Hakem kalibrasyonu:** Her hakem metriği için yaklaşık 50 madde iki kişi tarafından elle etiketlenir; hakem–insan uyumu Krippendorff α ile raporlanır. α < 0,667 ise o metrik hakemle raporlanmaz. Etiketleme pilot hakem çalıştırmasından sonra yapılır (3 Aralık); etiketleyenler hakemin puanlarını ve maddenin hangi modelden geldiğini görmez. Kalibrasyon sonucuna göre her görev için hakem seçilir: Haiku bir görevde Sonnet kadar uyumluysa o görevde Haiku kullanılır.
+**Hakem kalibrasyonu:** İki kişi bağımsız olarak etiketler: ~50 ikili karşılaştırma (hangisi daha iyi), ~50 segmentte kontrol listesi (evet/hayır), ~50 sadakat ifadesi (destekleniyor / çelişiyor / kaynakta yok). Ton tahmini ve çözücü için insan etiketi gerekmez: doğru cevap (seçilen ton, cevap anahtarı) bilinir. Hakem–insan uyumu Krippendorff α ile raporlanır. α < 0,667 ise o metrik hakemle raporlanmaz. Etiketleme pilot hakem çalıştırmasından sonra yapılır (3 Aralık); etiketleyenler hakemin puanlarını ve maddenin hangi modelden geldiğini görmez. Kalibrasyon sonucuna göre her görev için hakem seçilir: Haiku bir görevde Sonnet kadar uyumluysa o görevde Haiku kullanılır.
 
 ### Seçilmeyenler
 
@@ -200,11 +201,15 @@ Numaralar [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md)'deki öncel
 ### D3. Agent 2 ve Agent 3: ders içeriği — öncelik 4 ve rubrik
 
 - Agent 2 karşılaştırmasında Agent 3 yoktur, senaryo tek başına puanlanır; Agent 3 karşılaştırmasında senaryo Gemini'ninkidir. Her fark hangi role ait olduğu bilinerek ölçülür.
-- Agent 2: senaryonun planla uyumu (segment sırası, bütün ana kavramlar var mı), P-kural uyarıları.
+- **Kalite ölçümü (karar, 3 Aralık):** 1–5 puanlı rubrik (R1–R7) yerine iki yöntem. Neden: LLM hakemlerin mutlak 1–5 puanları kararsızdır ve orta değerlere yığılır; yedi ayrı sıralı ölçütte insanlar arası α ≥ 0,667 de zordur; elle etiketleme ağırdır. Ayrıntı: [hakem_rubrigi.md](hakem_rubrigi.md).
+    - **İkili karşılaştırma (Sonnet):** Aynı yuvadaki (aynı konu, profil ve segment; Agent 2'de aynı konu ve profil) iki modelin çıktısı yan yana verilir; hakem hangisinin bu öğrenciye daha iyi öğrettiğini seçer (berabere olabilir). Bütün modeller aynı girdiyle ürettiği için karşılaştırma adildir. Sonuçlardan Bradley–Terry yöntemiyle her rol için model sıralaması ve puanı (bootstrap güven aralığıyla) çıkar; karar matrisinin (D9) kalite sütunu budur. Çiftler her modelin eşit sayıda karşılaştırılacağı biçimde örneklenir. Agent 3: 60 yuva × ~6 çift ≈ 360 karşılaştırma; Agent 2 (yalnızca r1): 12 yuva × ~12 çift ≈ 144. Sıra etkisi için çiftlerin ~%20'si ters sırayla yeniden sorulur.
+    - **Evet/hayır kontrol listesi (Haiku):** Rubrik ölçütleri tek tek evet/hayır sorularına çevrildi (segment, ders ve senaryo düzeyi); her soru bir P kuralına bağlıdır. Metrik: model başına her maddenin "evet" oranı (uygulanamaz olanlar hariç).
+- Agent 2: senaryonun planla uyumu (segment sırası, bütün ana kavramlar var mı) ve P-kural uyarıları (kod); senaryo kontrol listesi ve ikili karşılaştırma (hakem, yalnızca r1 tekrarları: 108 senaryo).
 - Agent 3:
     - Kural uyarı oranı (`llm_warnings/`): P28 kelime sayısı, P42 bölge vb.
-    - Sadakat: segment metni atomik ifadelere bölünür, hakem her ifadenin konu bilgisi/kaynakla desteklenip desteklenmediğini söyler; desteklenen oranı.
-    - Pedagojik rubrik (hakem, 1–5): açıklık, doğru düzey, örnek kullanımı, segmentler arası akış. Rubrik pedagoji_kurallari.md'deki kodla denetlenemeyen kurallara dayanır.
+    - Sadakat (iki aşama): Haiku segment metnini atomik ifadelere böler ve her ifadeyi konu bilgisine göre etiketler; "çelişiyor" denen ifadeleri Sonnet yeniden kontrol eder, son etiket Sonnet'inkidir. Metrikler: çelişen ifade sayısı (en önemlisi, yanlış bilgi), desteklenen oranı, kaynakta olmayan oranı.
+    - Segment kontrol listesi (540 segment) ve ders kontrol listesi (akış, selamlama, ton tutarlılığı; 108 ders).
+    - İkili karşılaştırma (yukarıda).
     - Ateşman okunabilirlik (`say.spoken` ve ekran metni).
 - Her iki rolde: süre, token, maliyet (Gemini düşünme token'ları kayda girmiyor; üretimden önce düzeltilir).
 
@@ -215,12 +220,18 @@ LLM gerekmez; üretimi beklemez. Konu paketleri için sahte öğrenciler üretil
 - Çıkarımın (`pipeline/assessment`) her alt kavram için verdiği karar gerçek bilgi durumuyla karşılaştırılır: doğruluk, "biliyor" denip bilmeyen oranı (gereksiz atlama), "bilmiyor" denip bilen oranı (gereksiz uzatma), AUROC.
 - Açık P44 bulguları sayıya dökülür: tek yanlış ileri sorunun kaç alt kavramı 0 yaptığı.
 - Pilotta ALEKS tarzı ek problemlerle insan üzerinde doğrulanır (D8).
+- **P44 pilottan önce değişir (karar, 3 Aralık):** Simülasyon (`eval/inference/scores.json`), konuyu iyi bilen öğrencide ("ileri" profil) çıkarımla verilen 0'ların ~%90'ının yanlış olduğunu gösterdi; sorun bütün modellerde aynı, yani kuralda. Tek bir kayma (bilinen sorunun yanlış cevaplanması) ya da çok kavramı ölçen tek bir yanlış soru, birden fazla alt kavramı 0'a, dolayısıyla `detailed` anlatıma götürüyor. Aday kurallar aynı simülasyonla karşılaştırılır:
+    - A. Çıkarım yalnızca "biliniyor" yönünde yayılır; çıkarımla 0 verilmez, kanıtı olmayan kavram ölçülmemiş (`standard`) kalır.
+    - B. Çıkarımla "bilinmiyor" denen kavram 0 değil ölçülmemiş sayılır (`standard`); `detailed` yalnızca doğrudan yanlış cevaplanan kavrama verilir.
+    - C. "Bilinmiyor" yayılması için en az iki bağımsız yanlış kanıt gerekir.
+    - D. Birden çok kavramı ölçen yanlış soru, kavramlarının her birine 0 değil kısmi kanıt verir.
+  Seçim ölçütü (sonuçlar görülmeden sabitlendi): önce gereksiz atlama oranı (en zararlısı) artmamalı; sonra çıkarımla 0 yanılgısı ve gereksiz anlatım oranı en düşük, AUROC en yüksek olan kural. Seçilen kural önce [pedagoji_kurallari.md](pedagoji_kurallari.md) (P44) ve [sistem_tasarimi.md](sistem_tasarimi.md)'ye yazılır, sonra kodlanır. Eski kuralla üretilmiş dersler yeniden üretilmez (Agent 2/3 karşılaştırması sabit plan üzerinden yapılır); simülasyon iki kural için de raporlanır.
 
 ### D5. Kişiselleştirme — öncelik 5
 
 - Üretimdeki 2 profilin dersleri kullanılır (ek üretim yok).
 - Kod: derinlik–içerik uyumu ("atla" denen kavram derste geçmiyor mu, "detaylı" denen kavramın süre payı).
-- Kör eşleştirme (hakem): iki ders ve iki profil verilir, hangisi kimin için sorulur. Şans düzeyi %50.
+- Kör eşleştirme (hakem) çıkarıldı (karar, 3 Aralık): iki profil yaş, ilgi alanı ve tonda o kadar farklı ki (derslerde "Futbol" teması açıkça geçiyor) her model tavana yakın çıkar ve görev modelleri ayırmaz. Yerine kontrol listesindeki "öğrencinin yanlış yaptığı sorular ele alınıyor mu" ve "anlatım planlanan derinliğe uygun mu" maddeleri kullanılır.
 
 ### D6. Mod B
 
@@ -263,8 +274,8 @@ D1–D3 ve D7'nin sonuçları tek tabloda birleşir: her model × rol için kali
 ### D10. Ton seçiminin katkısı
 
 **a) Ton metne yansıyor mu, içeriği bozuyor mu (üretimdeki ton dersleri, insan gerekmez):**
-- **Manipülasyon kontrolü:** Hakem, tonu söylenmeden bir segmenti okur ve hangi tonda yazıldığını tahmin eder (şans %33). Kod: hitap biçimi (sen/siz), ünlem ve soru oranı, cümle uzunluğu.
-- **İçerik bozuluyor mu:** Üç ton arasında sadakat, rubrik puanı, P28 kelime sayısı ve okunabilirlik karşılaştırılır.
+- **Manipülasyon kontrolü:** Hakem (Haiku), tonu söylenmeden bir segmenti okur ve hangi tonda yazıldığını tahmin eder (şans %33). Bütün segmentler değil, örneklem: her model × ton için 6 segment (karar, 3 Aralık). Ton deneyinden önce mevcut Agent 3 dersleriyle (profil a esprili, b resmi) iki tonda bir ön ölçüm yapılır. Kod: hitap biçimi (sen/siz), ünlem ve soru oranı, cümle uzunluğu.
+- **İçerik bozuluyor mu:** Üç ton arasında sadakat, kontrol listesi oranları, P28 kelime sayısı ve okunabilirlik karşılaştırılır.
 - Her üretici modelde ayrı ölçülür; "hangi model tonu tutturuyor" karar matrisine (D9) girer.
 
 **b) Eğitime katkısı (pilot):**
@@ -282,7 +293,7 @@ D1–D3 ve D7'nin sonuçları tek tabloda birleşir: her model × rol için kali
 
 Değerlendirme için:
 
-5. **Metrik betikleri** (Agent 1'in kodla ölçülenleri yapıldı, 26 Kasım: `tutor_eval.metrics.agent1`, `make eval-agent1`; P43 sınırları, genel bakış kavramı, döngü, en uzun şık ve kökle örtüşen şık doğru mu, doğru/çeldirici uzunluk oranı, hepsi/hiçbiri, olumsuz kök, P2 kapsamı, P3, P6 tekrarı): test kural kontrolleri, kapsam, cevaplanabilirlik, sadakat ve rubrik hakemi (prompt'lar `prompts/tr/judge_*.md`; iş maddesi hazırlayıcı, doğrulayıcı ve birleştirici betikler, orkestratör talimatı; bkz. Hakem çalıştırma yöntemi), P44 simülatörü, sistem tablosu, karar matrisi, kazanım istatistikleri.
+5. **Metrik betikleri** (Agent 1'in kodla ölçülenleri yapıldı, 26 Kasım: `tutor_eval.metrics.agent1`, `make eval-agent1`; P43 sınırları, genel bakış kavramı, döngü, en uzun şık ve kökle örtüşen şık doğru mu, doğru/çeldirici uzunluk oranı, hepsi/hiçbiri, olumsuz kök, P2 kapsamı, P3, P6 tekrarı): test kural kontrolleri, kapsam, cevaplanabilirlik, sadakat, kontrol listesi ve ikili karşılaştırma hakemi, Bradley–Terry sıralaması (prompt'lar `prompts/tr/judge_*.md`; iş maddesi hazırlayıcı, doğrulayıcı ve birleştirici betikler, orkestratör talimatı; bkz. Hakem çalıştırma yöntemi), P44 simülatörü, sistem tablosu, karar matrisi, kazanım istatistikleri.
 
 Pilot için:
 

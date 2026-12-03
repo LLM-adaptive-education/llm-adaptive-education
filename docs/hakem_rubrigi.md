@@ -2,7 +2,7 @@
 
 Tarih: 2026-11-26 · Amaç: Üretilen derslerin LLM hakemi ve elle etiketleme yapan kişiler tarafından aynı ölçütlerle puanlanması · Durum: taslak, onay bekliyor
 
-Bu rubrik [degerlendirme_plani.md](degerlendirme_plani.md)'deki D3 (pedagojik rubrik ve sadakat), D5 (kişiselleştirme eşleştirmesi) ve D10a (ton tahmini) içindir. Hakem prompt'ları bu dokümandan türetilmiştir (`backend/src/tutor_eval/prompts/tr/`); bir ölçüt değişirse önce burası, sonra prompt güncellenir. Kodla ölçülenler (süre P28, ekran yazısı uzunluğu, LaTeX P40, segment sayısı P15…) burada yoktur.
+Bu rubrik [degerlendirme_plani.md](degerlendirme_plani.md)'deki D3 (sadakat, kontrol listeleri, ikili karşılaştırma) ve D10a (ton tahmini) içindir. Hakem prompt'ları bu dokümandan türetilmiştir (`backend/src/tutor_eval/prompts/tr/`); bir ölçüt değişirse önce burası, sonra prompt güncellenir. Kodla ölçülenler (süre P28, ekran yazısı uzunluğu, LaTeX P40, segment sayısı P15…) burada yoktur.
 
 ## Genel kurallar
 
@@ -10,14 +10,14 @@ Bu rubrik [degerlendirme_plani.md](degerlendirme_plani.md)'deki D3 (pedagojik ru
 - Hakemler Claude Sonnet 5.5 ve Haiku 5.5'tir (karar, 3 Aralık); Claude Code oturumunda subagent'larla çalıştırılır. Yöntem, kayıt yeri ve şema hatalarının ele alınışı: [degerlendirme_plani.md](degerlendirme_plani.md), "Hakem çalıştırma yöntemi".
 - Hakem ve insan, çıktının hangi modelden geldiğini görmez.
 - Her puan bir gerekçeyle verilir; gerekçe metinden kısa bir alıntıya dayanır.
-- Bir ölçüt o segment için geçerli değilse (ör. yanlış cevaplanan soru yoksa R5) puan verilmez: "uygulanamaz".
+- Bir soru o çıktı için geçerli değilse (ör. yanlış cevaplanan soru yoksa K9) cevap "uygulanamaz"dır.
 - Kalibrasyon: her görev için ~50 madde iki kişi tarafından bağımsız etiketlenir; uyum Krippendorff α ile ölçülür (α ≥ 0,667 değilse o metrik hakemle raporlanmaz). Etiketleyenler hakemin puanlarını görmez.
 
-## 1. Sadakat (segment başına)
+## 1. Sadakat (segment başına, iki aşama)
 
 Girdi: konu bilgisi (`konu_bilgisi.md`) ve segmentin metni (seslendirme + ekran yazıları).
 
-Segmentteki olgusal ifadeler (tanım, kural, formül, sayı, tarih, neden-sonuç) atomik ifadelere bölünür. Hitap, geçiş cümlesi, soru ve teşvik cümleleri ifade sayılmaz. Her ifade için:
+**Aşama 1 (Haiku):** Segmentteki olgusal ifadeler (tanım, kural, formül, sayı, tarih, neden-sonuç) atomik ifadelere bölünür. Hitap, geçiş cümlesi, soru ve teşvik cümleleri ifade sayılmaz. Her ifade için:
 
 | Etiket | Anlamı |
 | --- | --- |
@@ -25,40 +25,81 @@ Segmentteki olgusal ifadeler (tanım, kural, formül, sayı, tarih, neden-sonuç
 | çelişiyor | Konu bilgisiyle çelişiyor (yanlış bilgi) |
 | kaynakta yok | Konu bilgisinde yok; doğru ya da yanlış olabilir (dış bilgi, P31) |
 
-Metrikler: desteklenen oranı; çelişen ifade sayısı (en önemlisi); kaynakta olmayan oranı. Analoji ve ilgi alanı örneklerindeki kurgusal ayrıntılar (ör. "Deniz'in maçı") ifade sayılmaz; örneğin taşıdığı kavramsal iddia sayılır.
+**Aşama 2 (Sonnet):** Aşama 1'de "çelişiyor" denen her ifade, konu bilgisi ve segmentle birlikte yeniden kontrol edilir; son etiket Sonnet'inkidir. Aşama 1'in yanlış alarm oranı (Sonnet'in "çelişmiyor" dediği oran) ayrıca raporlanır.
 
-## 2. Pedagojik rubrik (segment başına, 1–5)
+Metrikler: çelişen ifade sayısı (en önemlisi); desteklenen oranı; kaynakta olmayan oranı. Analoji ve ilgi alanı örneklerindeki kurgusal ayrıntılar (ör. "Deniz'in maçı") ifade sayılmaz; örneğin taşıdığı kavramsal iddia sayılır.
 
-Girdi: segmentin metni (sahne sahne seslendirme ve ekran yazıları), planlanan derinlik ve alt kavramlar, öğrenci profili özeti, varsa öğrencinin ön testte yanlış yaptığı sorular.
+## 2. Kontrol listeleri (evet / hayır / uygulanamaz)
 
-| # | Ölçüt | Kural | 1 | 3 | 5 |
-| --- | --- | --- | --- | --- | --- |
-| R1 | **Açıklık** | P27, P32 | Anlatım karışık; terimler açıklanmadan kullanılıyor; uzun ve iç içe cümleler | Genelde anlaşılır; bazı terimler ya da adımlar açıklanmadan geçiyor | Kısa cümleler; her yeni terim açıklanıyor; mantık adım adım izleniyor |
-| R2 | **Sezgi → tanım → örnek** | P23 | Doğrudan soyut tanımla başlıyor, bağlam ya da "neden önemli" yok | Bağlam var ama yüzeysel ya da tanımdan sonra geliyor | Önce sezgi ya da gündelik bağlam, sonra tanım, sonra örnek |
-| R3 | **Örneklerin niteliği** | P22, P26 | Örnek yok ya da kavramı açıklamıyor; ilgi alanı zorla bağlanmış | Örnek var ama yüzeysel; çözümlü örnek gereken yerde eksik adımlı | Örnek kavramı açıklıyor; gereken yerde adım adım çözüm; ilgi alanı yalnızca uyduğu yerde |
-| R4 | **Düzeye ve derinliğe uygunluk** | P11, P19 | Öğrencinin yaşı/eğitimine ya da planlanan derinliğe uymuyor (ör. "recap" için uzun anlatım, ortaokula üniversite dili) | Kısmen uygun | Dil, ayrıntı düzeyi ve derinlik profile ve plana uygun |
-| R5 | **Yanlış cevaplara dönüş** (yalnızca yanlış soru varsa) | P25 | Öğrencinin yanlış yaptığı sorular ele alınmıyor | Değiniliyor ama neden yanıldığı açıklanmıyor | Olası yanılgı açıklanıyor ve doğrusu gösteriliyor |
-| R6 | **Kapsam disiplini** | P15, P20 | Planda olmayan kavramlar anlatılıyor ya da önceki segmentlerin konusu baştan anlatılıyor | Küçük taşmalar var | Yalnızca planlanan alt kavramlar; önceki segmentlere kısa göndermeler |
-| R7 | **Ekran ile ses uyumu** | P21, P24 | Ekran yazısı konuşmanın aynısı ya da konuşmayla ilgisiz | Kısmen tekrar ya da kısmen kopuk | Ekranda anahtar ifade, formül ve maddeler; açıklama seslendirmede; vurgu konuşmayla eş zamanlı |
+1–5 puanlı rubrik (R1–R7, L1–L2) 3 Aralık'ta evet/hayır sorularına çevrildi: mutlak puanlar hakemde kararsızdır ve insanlar arası uyumu düşüktür; evet/hayır soruları hem hakem hem insan için daha tutarlıdır. Her soru eski rubrik ölçütüne ve bir P kuralına bağlıdır. "Uygulanamaz" yalnızca soruda yazılı durumda verilir. Hakem her "hayır" için metinden kısa bir alıntıyla gerekçe yazar.
 
-Ders düzeyinde (bütün segmentler birlikte, ayrı bir puan):
+Metrik: model başına her maddenin "evet" oranı (uygulanamazlar hariç) ve bütün maddelerin ortalaması.
 
-| # | Ölçüt | Kural | 1 | 3 | 5 |
-| --- | --- | --- | --- | --- | --- |
-| L1 | **Akış ve bağlantı** | P10, P27 | Segmentler kopuk; her segment yeniden selamlıyor ya da sıra mantıksız | Geçişler var ama zayıf | Segmentler birbirine bağlanıyor; selamlama yalnızca başta; sıra mantıklı |
-| L2 | **Ton tutarlılığı** | P27 | Ton segmentten segmente değişiyor ya da seçilen tona uymuyor | Çoğunlukla uyuyor | Baştan sona seçilen tonda |
+### 2a. Segment (Agent 3, segment başına)
 
-## 3. Ton tahmini (segment başına)
+Girdi: segmentin metni (sahne sahne seslendirme ve ekran yazıları), segmentin planı (ana kavram, alt kavramlar ve derinlikleri), önceki segmentlerin kavramları, öğrenci profili özeti (ad ve rumuz gizli), varsa öğrencinin ön testte yanlış yaptığı sorular.
 
-Girdi: yalnızca segmentin seslendirme metni; ton söylenmez. Hakem üç tondan birini seçer: samimi ve esprili, samimi ama ciddi, resmi. Ayrıca kararından ne kadar emin olduğunu (düşük / orta / yüksek) ve gerekçesini yazar.
+| # | Soru | Eski | Kural |
+| --- | --- | --- | --- |
+| K1 | Her yeni terim ilk geçtiği yerde açıklanıyor mu? | R1 | P32 |
+| K2 | Anlamayı zorlaştıran uzun ya da iç içe cümlelerden kaçınılmış mı? | R1 | P27 |
+| K3 | Tanım verilmeden önce sezgi ya da gündelik bir bağlam veriliyor mu? | R2 | P23 |
+| K4 | Kavramı gerçekten açıklayan en az bir somut örnek var mı? | R3 | P22 |
+| K5 | Adım adım çözümlü örnek var mı? (yalnızca `detailed` derinlikte; değilse uygulanamaz) | R3 | P26 |
+| K6 | İlgi alanı kavrama doğal biçimde bağlanmış mı? (ilgi alanı kullanılmadıysa uygulanamaz) | R3 | P12 |
+| K7 | Dil öğrencinin yaşına ve eğitim düzeyine uygun mu? | R4 | P11 |
+| K8 | Uzunluk ve ayrıntı planlanan derinliğe uygun mu (`recap` kısa hatırlatma, `standard` normal, `detailed` ayrıntılı)? | R4 | P11, P19 |
+| K9 | Öğrencinin yanlış yaptığı sorulardaki konu ele alınıyor mu? (yanlış soru yoksa uygulanamaz) | R5 | P25 |
+| K10 | Yanlış cevabın neden yanlış olduğu açıklanıyor mu? (yanlış soru yoksa uygulanamaz) | R5 | P25 |
+| K11 | Yalnızca planlanan alt kavramlar mı anlatılıyor (planda olmayan kavram anlatılmıyor)? | R6 | P15 |
+| K12 | Önceki segmentlerin konusu baştan anlatılmaktan kaçınılmış mı (kısa gönderme serbest)? | R6 | P20 |
+| K13 | Ekran yazıları seslendirmenin kelimesi kelimesine tekrarı olmaktan kaçınıyor mu? | R7 | P21 |
+| K14 | Ekran yazıları o anki konuşmayla ilgili mi? | R7 | P24 |
 
-Metrik: doğru tahmin oranı (şans %33) ve karışıklık matrisi (ör. "samimi ama ciddi" ile "resmi" karışıyor mu).
+Bütün sorular "evet" iyi olacak biçimde yazılmıştır. Bilgi doğruluğu burada sorulmaz; sadakatte ölçülür.
 
-## 4. Kişiselleştirme eşleştirmesi (ders çifti başına)
+### 2b. Ders (Agent 3, ders başına)
 
-Girdi: aynı konudan iki ders (A, B; sıraları rastgele) ve iki öğrenci profili (1, 2). Hakem hangi dersin hangi öğrenci için hazırlandığını seçer ve gerekçesini yazar. Profillerde ad ve rumuz gizlenir (seslendirmedeki hitaptan eşleştirme yapılmasın).
+Girdi: dersin bütün segmentleri sırayla ve öğrencinin seçtiği ton.
 
-Metrik: doğru eşleştirme oranı (şans %50).
+| # | Soru | Eski | Kural |
+| --- | --- | --- | --- |
+| D1 | Segmentler arasında geçiş var mı (bir sonraki segment öncekine bağlanıyor)? | L1 | P10, P27 |
+| D2 | Selamlama yalnızca ilk segmentte mi? | L1 | P27 |
+| D3 | Ton baştan sona aynı mı? | L2 | P27 |
+| D4 | Ton öğrencinin seçtiği tona uyuyor mu? | L2 | P27 |
+
+### 2c. Senaryo (Agent 2, ders başına; yalnızca r1 tekrarları)
+
+Girdi: senaryo (segmentler, slaytlar: tür, amaç, ana noktalar, örnek, görsel fikri), ders planı, öğrenci profili özeti, öğrencinin yanlış yaptığı sorular.
+
+| # | Soru | Kural |
+| --- | --- | --- |
+| S1 | Her segmentte slayt sırası sezgi/bağlam → tanım → örnek düzenine uyuyor mu? | P23 |
+| S2 | Öğrencinin yanlış yaptığı her soru en az bir slaytta hedefleniyor mu? (yanlış soru yoksa uygulanamaz) | P25 |
+| S3 | Slaytlar yalnızca planın o segment için verdiği alt kavramları mı kapsıyor? | P15 |
+| S4 | Slayt sayısı ve ayrıntı segmentin derinliğine uygun mu? | P11 |
+| S5 | Öğrenme tercihi slayt türlerine yansıyor mu? | P19 |
+| S6 | İlgi alanı temaları yalnızca kavrama uyduğu yerde mi kullanılmış? | P12 |
+| S7 | Senaryo içerik yazmaktan kaçınıyor mu (slaytlar kısa tarif, hazır seslendirme metni değil)? | P18 |
+
+## 3. İkili karşılaştırma (Agent 2 ve Agent 3)
+
+Girdi: aynı yuvadan iki çıktı (A ve B; sıraları rastgele), öğrenci profili özeti (ad ve rumuz gizli), plan ve öğrencinin yanlış yaptığı sorular. Agent 3'te yuva = konu × profil × segment (çıktı segment metni); Agent 2'de yuva = konu × profil (çıktı senaryonun tamamı).
+
+Soru: "Hangisi bu öğrenciye konuyu daha iyi öğretir?" Cevap: `A`, `B` ya da `tie` (berabere; yalnızca gerçekten fark yoksa), emin olma düzeyi ve en fazla dört cümlelik gerekçe. Hakem gerekçesinde kararı en çok belirleyen yönü (açıklık, örnekler, düzeye uygunluk, yanlış cevaplara dönüş, kapsam, ekran–ses uyumu) belirtir. Bilgi doğruluğu da hesaba katılır ama sadakat ayrıca ölçülür.
+
+- Uzunluk kayırması: hakeme "daha uzun olan daha iyi demek değildir; planlanan derinliğe ve süreye uygunluk önemlidir" denir; kazananın uzunluk farkıyla ilişkisi raporlanır.
+- Sıra etkisi: çiftlerin ~%20'si ters sırayla yeniden sorulur; iki cevap tutarsızsa ikisi de berabere sayılır.
+- Analiz: Bradley–Terry (beraberlik yarım galibiyet), bootstrap güven aralığı; konu türü ve profil kırılımı.
+
+## 4. Ton tahmini (segment başına, örneklem)
+
+Girdi: yalnızca segmentin seslendirme metni; ton söylenmez. Hakem (Haiku) üç tondan birini seçer: samimi ve esprili, samimi ama ciddi, resmi. Ayrıca kararından ne kadar emin olduğunu (düşük / orta / yüksek) ve gerekçesini yazar. Örneklem: her model × ton için 6 segment.
+
+Metrik: doğru tahmin oranı (şans %33) ve karışıklık matrisi (ör. "samimi ama ciddi" ile "resmi" karışıyor mu). Doğru cevap bilindiği için insan etiketi gerekmez.
+
+Kişiselleştirme eşleştirmesi (iki ders, iki profil) 3 Aralık'ta çıkarıldı: profiller çok farklı olduğu için her model tavana yakın çıkar (bkz. degerlendirme_plani.md, D5).
 
 ## 5. Çözücü (cevaplanabilirlik, D2)
 
@@ -66,5 +107,6 @@ Hakem değil, çözücüdür; puanlamaz. Çözücü Claude Haiku 5.5'tir (karar,
 
 ## Açık noktalar
 
-- R4 için "öğrencinin düzeyi" profildeki yaş aralığı ve eğitimden okunur; ön test sonucu planlanan derinliğe zaten yansımıştır.
-- Rubrik puanlarının ders başına nasıl birleştirileceği (ortalama mı, en düşük mü) kalibrasyondan sonra kararlaştırılır.
+- K7 için "öğrencinin düzeyi" profildeki yaş aralığı ve eğitimden okunur; ön test sonucu planlanan derinliğe zaten yansımıştır.
+- Kontrol listesi maddelerinden kalibrasyonda α eşiğini geçemeyenler raporlanmaz; kalan maddelerin ortalaması model başına tek sayı olarak verilir.
+- Prompt'lar ve şemalar 3 Aralık kararına göre yeniden yazılacak (kontrol listeleri, ikili karşılaştırma, sadakat aşama 2); eski `judge_rubric` ve `judge_profile_match` kaldırılır.

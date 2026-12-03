@@ -20,7 +20,7 @@ Bu klasör projenin kararlarını, kurallarını, araştırmalarını ve deneme 
 | [deneme_bulgulari.md](deneme_bulgulari.md) | Gerçek LLM denemelerinde ve kod incelemelerinde görülen sorunlar; açık/çözüldü durumuyla | Güncel; kayıt defteri |
 | [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md) | Benzer projelerde kullanılan değerlendirme metrikleri (literatür) ve bizim için öncelik sırası | Araştırma; değerlendirme işinin dayanağı |
 | [degerlendirme_plani.md](degerlendirme_plani.md) | Sistemin ve modellerin nasıl değerlendirileceği: katmanlar, model seçimi ve rolleri, deneyler, takvim | Plan; taslak, onay bekliyor |
-| [hakem_rubrigi.md](hakem_rubrigi.md) | Hakem modelin ve elle etiketleyenlerin kullandığı ölçütler: sadakat, pedagojik rubrik (R1–R7, L1–L2), ton tahmini, kişiselleştirme eşleştirmesi, çözücü | Taslak, onay bekliyor; hakem prompt'ları buradan türetilir |
+| [hakem_rubrigi.md](hakem_rubrigi.md) | Hakem modelin ve elle etiketleyenlerin kullandığı ölçütler: sadakat (iki aşama), kontrol listeleri (segment, ders, senaryo), ikili karşılaştırma, ton tahmini, çözücü | Taslak, onay bekliyor; hakem prompt'ları buradan türetilir |
 | [arayuz_tasarimi.md](arayuz_tasarimi.md) | Arayüzün görsel dili ve ekran davranışları; pedagojik araştırmaya dayalı "Sıcak çalışma masası" | Araştırma + karar (27 Ekim'de kabul edildi, uygulandı) |
 | [tts_arastirmasi.md](tts_arastirmasi.md) | Türkçe TTS sağlayıcıları, forced alignment, avatar senkronu; EVREN `voxcpm2` kararı | Araştırma + karar; açık maddeleri hâlâ geçerli |
 | [demo_incelemesi.md](demo_incelemesi.md) | Önceki demo projesinden ("özel ders ai") aktarılabilecek fikirler | Tarihsel (9 Ekim); kararları sistem_tasarimi.md'ye işlendi |
