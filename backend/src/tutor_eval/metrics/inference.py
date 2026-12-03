@@ -94,7 +94,16 @@ def sample_state(m: Map, profile: str, rng: random.Random) -> set[str]:
 def answer(m: Map, test: Assessment, known: set[str], rng: random.Random) -> list[Answer]:
     out = []
     for q in test.questions:
-        correct = next(i for i, o in enumerate(q.options) if o.correct)
+        correct = next((i for i, o in enumerate(q.options) if o.correct), None)
+        if correct is None:  # doğru şıkkı olmayan soru (P3 ihlali): her cevap yanlış sayılır
+            out.append(
+                Answer(
+                    question_id=q.id,
+                    option_index=rng.randrange(len(q.options)),
+                    response_ms=5000,
+                )
+            )
+            continue
         if all(m.knows(known, cid) for cid in q.concept_ids):
             ok = rng.random() >= SLIP
         else:
