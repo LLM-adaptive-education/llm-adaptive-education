@@ -42,7 +42,7 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
     - `src/i18n/` arayüz metinleri · `src/api/` backend istemcisi · `e2e/` tarayıcı akış testi
     - Geliştirme: `?fast=1` dersi 10 kat hızlı oynatır; `?example=1&autoplay=1` örnek dersi hazırlatıp oynatır; `?lesson=<id>` `runs/<id>/` altındaki hazır dersi oynatır (betiklerle üretilen dersler için)
 - `shared/json-schema/` (üretilir) · `shared/examples/` (elle yazılmış örnekler)
-- `backend/src/tutor_eval/` — değerlendirme paketi; `tutor`'u kütüphane olarak kullanır, `tutor` onu **içe aktarmaz**. `generate/`: bütün modellerle üretim, çıktılar `runs/eval/<adım>/<konu>/<model>/<tekrar>/` (`manifest.json`, çağrı kaydı, prompt ve cevaplar); `metrics/`: kodla ölçülen metrikler (`make eval-agent1`)
+- `backend/src/tutor_eval/` — değerlendirme paketi; `tutor`'u kütüphane olarak kullanır, `tutor` onu **içe aktarmaz**. `generate/`: bütün modellerle üretim, çıktılar `runs/eval/<adım>/<konu>/<model>/<tekrar>/` (`manifest.json`, çağrı kaydı, prompt ve cevaplar); `metrics/`: kodla ölçülen metrikler (`make eval-agent1`); `judge/`: hakem ve çözücü (Claude aboneliğinde subagent'larla): madde hazırlama, doğrulama, puanlar (`python -m tutor_eval.judge`), maddeler ve cevaplar `runs/eval_judge/`, orkestratör talimatı `eval/judge/ORKESTRATOR.md`
 - `eval/` — değerlendirme setleri. `generation.json`: üretimin modelleri, konuları, tekrarları. `concept_maps/`: konu kaynakları, elle hazırlanmış referans haritalar, model eşleştirmeleri ve puanlar (betikler `backend/scripts/eval_concept_maps.py`, `score_concept_maps.py`)
 - `docs/` — dokümanlar; dizin ve nereye ne yazılacağı: `docs/README.md`
 - `runs/` — pipeline ara çıktıları, git'e girmez

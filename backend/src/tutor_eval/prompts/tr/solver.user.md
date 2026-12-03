@@ -1,9 +1,5 @@
 $context
 
-## Soru
+## Test
 
-$stem
-
-## Şıklar
-
-$options
+$questions

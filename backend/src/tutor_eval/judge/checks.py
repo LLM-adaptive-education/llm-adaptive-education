@@ -49,7 +49,14 @@ def problems(out: BaseModel, ctx: dict) -> list[str]:
     if isinstance(out, (PairwiseOut, ToneOut)) and not out.reason.strip():
         errs.append("reason: gerekçe boş")
     if isinstance(out, SolverOut):
-        n = ctx.get("n_options")
-        if n is not None and not 0 <= out.option_index < n:
-            errs.append(f"option_index: 0–{n - 1} arasında olmalı, gelen {out.option_index}")
+        n_options: dict[str, int] = ctx.get("n_options", {})
+        got = [a.question_id for a in out.answers]
+        if sorted(got) != sorted(n_options):
+            errs.append(f"answers: beklenen sorular {sorted(n_options)}, gelen {got}")
+        for a in out.answers:
+            n = n_options.get(a.question_id)
+            if n is not None and not 0 <= a.option_index < n:
+                errs.append(
+                    f"{a.question_id}: şık 0–{n - 1} arasında olmalı, gelen {a.option_index}"
+                )
     return errs

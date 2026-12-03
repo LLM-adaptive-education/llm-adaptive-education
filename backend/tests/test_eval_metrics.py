@@ -199,7 +199,7 @@ async def test_judge_prompts_render_and_schemas_work(example):
             "text_b": storyboard_text(board),
         },
         "judge_tone": {"spoken": spoken_text(seg)},
-        "solver": {"context": "", "stem": "s", "options": "0) a\n1) b"},
+        "solver": {"context": "", "questions": "### q1\ns\n0) a\n1) b"},
     }
     assert set(variables) == set(TASKS)
     client = MockLLMClient()
@@ -221,6 +221,7 @@ def test_judge_checks():
         FaithfulnessOut,
         FaithfulnessVerifyOut,
         LessonChecklistOut,
+        SolverAnswer,
         SolverOut,
     )
 
@@ -254,5 +255,12 @@ def test_judge_checks():
     assert problems(faith, {}) == ["claims[0]: supported için kanıt boş"]
     verify = FaithfulnessVerifyOut(verdicts=[])
     assert problems(verify, {"claim_indices": [2]})
-    assert problems(SolverOut(option_index=4), {"n_options": 4})
-    assert not problems(SolverOut(option_index=3), {"n_options": 4})
+    assert problems(
+        SolverOut(answers=[SolverAnswer(question_id="q1", option_index=4)]),
+        {"n_options": {"q1": 4}},
+    )
+    assert problems(SolverOut(answers=[]), {"n_options": {"q1": 4}})
+    assert not problems(
+        SolverOut(answers=[SolverAnswer(question_id="q1", option_index=3)]),
+        {"n_options": {"q1": 4}},
+    )

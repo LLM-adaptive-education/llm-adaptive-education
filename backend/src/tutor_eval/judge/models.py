@@ -110,5 +110,10 @@ class ToneOut(BaseModel):
     reason: str
 
 
-class SolverOut(BaseModel):
+class SolverAnswer(BaseModel):
+    question_id: str
     option_index: int
+
+
+class SolverOut(BaseModel):
+    answers: list[SolverAnswer]
