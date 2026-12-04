@@ -11,7 +11,7 @@ Bu rubrik [degerlendirme_plani.md](degerlendirme_plani.md)'deki D3 (sadakat, kon
 - Hakem ve insan, çıktının hangi modelden geldiğini görmez.
 - Her puan bir gerekçeyle verilir; gerekçe metinden kısa bir alıntıya dayanır.
 - Bir soru o çıktı için geçerli değilse (ör. yanlış cevaplanan soru yoksa K9) cevap "uygulanamaz"dır.
-- Kalibrasyon: her görev için ~50 madde iki kişi tarafından bağımsız etiketlenir; uyum Krippendorff α ile ölçülür (α ≥ 0,667 değilse o metrik hakemle raporlanmaz). Etiketleyenler hakemin puanlarını görmez.
+- Kalibrasyon (karar, 4 Aralık): bilinen hata ekleme (doğru cevabı bilinen bozuk segmentler; yakalama ≥ %80, yanlış alarm ≤ %10) ve tek kişinin ~30 ikili karşılaştırma ile ~30 segment kontrol listesini etiketlemesi (insan–hakem uyumu Krippendorff α ≥ 0,667). Eşiği geçmeyen metrik ya da madde hakemle raporlanmaz. Etiketleyen hakemin puanlarını görmez. Ayrıntı: [degerlendirme_plani.md](degerlendirme_plani.md), "Hakem kalibrasyonu".
 
 ## 1. Sadakat (segment başına, iki aşama)
 
@@ -108,5 +108,5 @@ Hakem değil, çözücüdür; puanlamaz. Çözücü Claude Haiku 5.5'tir (karar,
 ## Açık noktalar
 
 - K7 için "öğrencinin düzeyi" profildeki yaş aralığı ve eğitimden okunur; ön test sonucu planlanan derinliğe zaten yansımıştır.
-- Kontrol listesi maddelerinden kalibrasyonda α eşiğini geçemeyenler raporlanmaz; kalan maddelerin ortalaması model başına tek sayı olarak verilir.
+- Kontrol listesi maddelerinden kalibrasyonda eşiği (hata yakalama ya da insanla α) geçemeyenler raporlanmaz; kalan maddelerin ortalaması model başına tek sayı olarak verilir.
 - Prompt'lar (`tutor_eval/prompts/tr/judge_*.md`) ve şemalar (`tutor_eval/judge/models.py`) 3 Aralık kararına göre yeniden yazıldı; şemanın anlatamadığı kurallar (hangi maddede "uygulanamaz" verilebilir, kanıt zorunluluğu) `tutor_eval/judge/checks.py`'de. Eski `judge_rubric` ve `judge_profile_match` kaldırıldı.

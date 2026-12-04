@@ -426,6 +426,7 @@ def verify_items(stage1: list[tuple[dict, dict, BaseModel]]) -> list[Item]:
                 {**record["key"], "stage1": record["id"]},
                 {**variables, "claims": claims},
                 ctx={"claim_indices": idx, "stage1": record["id"]},
+                sets=[s for s in record.get("sets", []) if s != "repeat"],
             )
         )
     return items

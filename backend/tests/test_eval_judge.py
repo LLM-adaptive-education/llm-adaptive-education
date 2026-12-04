@@ -211,3 +211,129 @@ def test_faithfulness_counts_non_verbatim_evidence(tmp_path):
     write_answer(tmp_path, task, "haiku", item.id, json.dumps({"claims": claims}))
     row = faithfulness_scores(tmp_path)["m"]
     assert row["claims"] == 3 and row["evidence_not_verbatim"] == 1
+
+
+SEG = "\n".join(
+    [
+        "### Sahne 1 (title)",
+        "Ekran: Başlık",
+        "Ses: Merhaba.",
+        "### Sahne 2 (concept)",
+        "Ekran: Kural",
+        "Ses: Uzun bir açıklama cümlesi burada yer alıyor ve devam ediyor.",
+        "### Sahne 3 (concept)",
+        "Ekran: İkinci",
+        "Ses: Kısa açıklama.",
+        "### Sahne 4 (worked_example)",
+        "Ekran: Örnek",
+        "Ses: Adım adım çözelim.",
+    ]
+)
+
+
+def test_perturb_helpers():
+    import random as _r
+
+    from tutor_eval.judge.perturb import _new_number, degrade, join, scenes
+
+    assert join(scenes(SEG)) == SEG
+    longer = degrade(SEG, _r.Random(1), longer=True)
+    shorter = degrade(SEG, _r.Random(1), longer=False)
+    assert len(longer) > len(SEG) > len(shorter)
+    assert "Uzun bir açıklama" not in shorter  # en uzun konu sahnesi çıkarıldı
+    assert _new_number("1348", {"1358"}) == "1368"
+
+
+def test_perturb_items_and_scores(tmp_path):
+    from tutor_eval.judge.aggregate import perturb_scores
+    from tutor_eval.judge.perturb import checklist_items
+
+    task = "judge_segment_checklist"
+    base = {"model": "m", "topic": "t", "profile": "p"}
+    ctx = {"na_allowed": ["k5_worked_example"], "na_required": ["k5_worked_example"]}
+    srcs = [
+        Item(
+            task,
+            {**base, "segment": f"seg_0{i}"},
+            {**PV, "previous": "", "segment_text": SEG},
+            ctx=ctx,
+            sets=["calib"],
+        )
+        for i in range(2)
+    ]
+    write_items(tmp_path, task, srcs)
+    rng = random.Random(0)
+    items = checklist_items(tmp_path, rng)
+    kinds = Counter(it.ctx["perturb"] for it in items)
+    assert kinds["k12"] == 1 and kinds["k5"] == 0  # K5 uygulanamaz (detailed değil)
+    k13 = next(it for it in items if it.ctx["perturb"] == "k13")
+    assert "Ekran: Merhaba." in k13.variables["segment_text"]
+    write_items(tmp_path, task, items)
+    # tam çalıştırma bozuk maddeleri vermez
+    assert len(pending(tmp_path, task, "haiku", "all", 10)) == 2
+    assert len(pending(tmp_path, task, "haiku", "perturb", 10)) == len(items)
+    yes = {"answer": "yes", "reason": "r"}
+    no = {"answer": "no", "reason": "r"}
+    keys = [
+        "k1_terms_explained",
+        "k2_sentences_clear",
+        "k3_intuition_first",
+        "k4_concrete_example",
+        "k6_interest_fit",
+        "k7_language_level",
+        "k8_depth_fit",
+        "k9_missed_addressed",
+        "k10_misconception_explained",
+        "k11_plan_scope",
+        "k12_no_repetition",
+        "k13_screen_not_verbatim",
+        "k14_screen_relevant",
+    ]
+    na = {"answer": "na", "reason": ""}
+    full = {k: yes for k in keys} | {"k5_worked_example": na}
+    for it in srcs:
+        write_answer(tmp_path, task, "haiku", it.id, json.dumps(full))
+    for it in items:
+        target = {"k12": "k12_no_repetition", "k13": "k13_screen_not_verbatim"}[it.ctx["perturb"]]
+        write_answer(tmp_path, task, "haiku", it.id, json.dumps(full | {target: no}))
+    s = perturb_scores(tmp_path)["haiku"]["checklist"]
+    assert s["k13"]["detected"] == 1.0 and s["k13"]["source_yes"] == 1.0
+    assert s["k13"]["others_changed"] == 0.0
+    # bozuk maddeler model puanlarına girmez
+    assert checklist_scores(tmp_path, task, "haiku")["m"]["n"] == 2
+
+
+def test_verify_items_keep_sets():
+    out = FaithfulnessOut(claims=[Claim(claim="b", label="contradicted", evidence="k")])
+    rec = {"id": "fait_1", "key": {"model": "m"}, "sets": ["calib", "repeat"]}
+    (item,) = verify_items([(rec, {"knowledge": "k"}, out)])
+    assert item.sets == ["calib"]
+
+
+def test_human_form_and_agreement(tmp_path):
+    from tutor_eval.judge.human import build_form, human_agreement
+
+    task = "judge_pairwise_segment"
+    items = [
+        Item(
+            task,
+            {"slot": i, "a": "x", "b": "y"},
+            {**PV, "text_a": "a", "text_b": "b"},
+            ctx={"a": "x", "b": "y"},
+            sets=["calib"],
+        )
+        for i in range(4)
+    ]
+    write_items(tmp_path, task, items)
+    info = build_form(tmp_path, tmp_path / "insan" / "form.html", n_pair=4, n_check=0)
+    html = (tmp_path / "insan" / "form.html").read_text(encoding="utf-8")
+    assert info["items"] == 4 and '"x"' not in html  # model adı (ctx) sayfada yok
+    out = {"confidence": "high", "deciding_aspect": "clarity", "reason": "r"}
+    human = {}
+    for it, w in zip(items, "AABB", strict=True):
+        write_answer(tmp_path, task, "sonnet", it.id, json.dumps({**out, "winner": w}))
+        human[it.id] = {"winner": w}
+    (tmp_path / "insan" / "etiket_ben.json").write_text(json.dumps({"labels": human}))
+    row = human_agreement(tmp_path)["ben"][task]
+    assert row["sonnet"]["hepsi"]["agree"] == 1.0 and row["sonnet"]["hepsi"]["n"] == 4
+    assert row["haiku"]["hepsi"]["n"] == 0

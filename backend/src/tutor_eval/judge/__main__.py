@@ -3,6 +3,8 @@
 Kullanım (backend klasöründen):
     uv run python -m tutor_eval.judge prepare                 # bütün görevlerin maddeleri
     uv run python -m tutor_eval.judge prepare-verify          # sadakat aşama 2 (aşama 1'den sonra)
+    uv run python -m tutor_eval.judge prepare-perturb         # bilinen hata ekleme maddeleri
+    uv run python -m tutor_eval.judge human-form              # insan etiketleme formu (HTML)
     uv run python -m tutor_eval.judge next TASK JUDGE [--set all|calib|pilot|repeat] [--n 5]
     uv run python -m tutor_eval.judge log TASK JUDGE ID...     # orkestratörün grup kaydı
     uv run python -m tutor_eval.judge validate TASK JUDGE [--repeat]
@@ -31,12 +33,15 @@ def main() -> None:
     ap.add_argument("--runs", type=Path, default=RUNS)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("prepare")
+    p = sub.add_parser("prepare-perturb")
+    p.add_argument("--dry-run", action="store_true", help="yazma, yalnızca say ve örnek göster")
+    sub.add_parser("human-form")
     p = sub.add_parser("prepare-verify")
     p.add_argument("--judge", default="haiku")
     p = sub.add_parser("next")
     p.add_argument("task", choices=list(TASKS))
     p.add_argument("judge", choices=["haiku", "sonnet"])
-    p.add_argument("--set", default="all", choices=["all", "calib", "pilot", "repeat"])
+    p.add_argument("--set", default="all", choices=["all", "calib", "pilot", "repeat", "perturb"])
     p.add_argument("--n", type=int, default=5)
     p = sub.add_parser("log")
     p.add_argument("task", choices=list(TASKS))
@@ -58,6 +63,23 @@ def main() -> None:
         for task, items in build_all(args.runs).items():
             new = write_items(root, task, items)
             print(f"{task}: {len(items)} madde ({new} yeni)")
+    elif args.cmd == "prepare-perturb":
+        from .perturb import build
+
+        for task, items in build(root).items():
+            kinds: dict[str, int] = {}
+            for it in items:
+                kinds[it.ctx["perturb"]] = kinds.get(it.ctx["perturb"], 0) + 1
+            new = 0 if args.dry_run else write_items(root, task, items)
+            print(f"{task}: {len(items)} madde {kinds} ({new} yeni)")
+    elif args.cmd == "human-form":
+        from .human import build_form
+
+        out = root / "insan" / "form.html"
+        info = build_form(root, out)
+        print(json.dumps(info, ensure_ascii=False))
+        print(f"form: {out}")
+        print(f"etiket dosyasını (Dışa aktar) buraya koy: {root / 'insan'}/etiket_<ad>.json")
     elif args.cmd == "prepare-verify":
         stage1 = []
         for rec in records(root, "judge_faithfulness"):

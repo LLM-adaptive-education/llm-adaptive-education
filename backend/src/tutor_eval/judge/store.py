@@ -127,6 +127,8 @@ def pending(root: Path, task: str, judge: str, subset: str, n: int) -> list[dict
     for rec in records(root, task):
         if subset != "all" and subset not in rec["sets"]:
             continue
+        if subset == "all" and "perturb" in rec["sets"]:  # hata ekleme yalnızca kendi kümesinde
+            continue
         if (adir / f"{rec['id']}.json").exists():
             continue
         todo.append(

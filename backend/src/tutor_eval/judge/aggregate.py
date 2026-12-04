@@ -13,15 +13,24 @@
 import json
 import math
 import random
+import re
 import statistics
 from collections import defaultdict
 from pathlib import Path
 
 from .checks import evidence_in_source
 from .models import Check
-from .store import load_answer, records
+from .store import load_answer
+from .store import records as all_records
 
 BOOTSTRAP = 500
+TARGET = {"k5": "k5_worked_example", "k12": "k12_no_repetition", "k13": "k13_screen_not_verbatim"}
+DETECT_MIN, FALSE_ALARM_MAX = 0.8, 0.1  # hata ekleme eşikleri (degerlendirme_plani.md)
+
+
+def records(root: Path, task: str) -> list[dict]:
+    """Model puanlarına giren maddeler: bilinen hata ekleme maddeleri (`perturb`) hariç."""
+    return [r for r in all_records(root, task) if "perturb" not in r["sets"]]
 
 
 def krippendorff_alpha(units: list[list], level: str = "nominal") -> float | None:
@@ -285,6 +294,111 @@ def solver_scores(root: Path, judge: str = "haiku") -> dict:
     }
 
 
+# --- Bilinen hata ekleme ---
+
+
+def _rate(xs: list[float]) -> float | None:
+    return round(sum(xs) / len(xs), 3) if xs else None
+
+
+def _mentions(text: str, number: str) -> bool:
+    return re.search(rf"(?<![\d.,]){number}(?![\d.,])", text) is not None
+
+
+def perturb_scores(root: Path) -> dict:
+    """Hakem başına yakalama oranları (doğru cevap bilinir). Sadakatte `final`: Haiku aşama 1 +
+    Sonnet aşama 2 (tam çalıştırmadaki düzen)."""
+    out: dict = {}
+    pert = {
+        t: [r for r in all_records(root, t) if "perturb" in r["sets"]]
+        for t in ("judge_faithfulness", "judge_segment_checklist", "judge_pairwise_segment")
+    }
+    verify = {
+        r["ctx"]["stage1"]: load_answer(root, "judge_faithfulness_verify", "sonnet", r)
+        for r in all_records(root, "judge_faithfulness_verify")
+    }
+    by_id = {r["id"]: r for r in all_records(root, "judge_faithfulness")}
+    for judge in ("haiku", "sonnet"):
+        f = {"detected": [], "mentioned": [], "false_alarm": []}
+        final = []
+        for rec in pert["judge_faithfulness"]:
+            ans = load_answer(root, "judge_faithfulness", judge, rec)
+            if ans is None:
+                continue
+            new = rec["ctx"]["new"]
+            labels = [c.label for c in ans.claims]
+            hits = [i for i, c in enumerate(ans.claims) if _mentions(c.claim, new)]
+            f["mentioned"].append(bool(hits))
+            f["detected"].append(any(labels[i] == "contradicted" for i in hits))
+            if judge == "haiku" and verify.get(rec["id"]) is not None:
+                for v in verify[rec["id"]].verdicts:
+                    labels[v.claim_index] = v.label
+                final.append(any(labels[i] == "contradicted" for i in hits))
+            src = by_id.get(rec["ctx"]["source"])
+            sans = load_answer(root, "judge_faithfulness", judge, src) if src else None
+            if sans is not None:
+                f["false_alarm"].append(any(c.label == "contradicted" for c in sans.claims))
+        c = {k: {"detected": [], "source_yes": [], "others_changed": []} for k in TARGET}
+        for rec in pert["judge_segment_checklist"]:
+            ans = load_answer(root, "judge_segment_checklist", judge, rec)
+            if ans is None:
+                continue
+            kind = rec["ctx"]["perturb"]
+            got = _checks(ans)
+            c[kind]["detected"].append(got[TARGET[kind]] == "no")
+            src = next(
+                (
+                    r
+                    for r in all_records(root, "judge_segment_checklist")
+                    if r["id"] == rec["ctx"]["source"]
+                ),
+                None,
+            )
+            sans = load_answer(root, "judge_segment_checklist", judge, src) if src else None
+            if sans is not None:
+                base = _checks(sans)
+                c[kind]["source_yes"].append(base[TARGET[kind]] == "yes")
+                others = [k for k in got if k != TARGET[kind]]
+                c[kind]["others_changed"].append(
+                    sum(got[k] != base[k] for k in others) / len(others)
+                )
+        p = {"correct": [], "tie": [], "correct_when_degraded_longer": []}
+        for rec in pert["judge_pairwise_segment"]:
+            ans = load_answer(root, "judge_pairwise_segment", judge, rec)
+            if ans is None:
+                continue
+            ok = ans.winner == rec["ctx"]["expected"]
+            p["correct"].append(ok)
+            p["tie"].append(ans.winner == "tie")
+            if rec["ctx"]["longer_degraded"]:
+                p["correct_when_degraded_longer"].append(ok)
+        faith = {k: _rate(v) for k, v in f.items()} | {"n": len(f["detected"])}
+        if judge == "haiku":
+            faith["final_detected"] = _rate(final) if len(final) == len(f["detected"]) else None
+        check = {
+            k: {name: _rate(v) for name, v in d.items()} | {"n": len(d["detected"])}
+            for k, d in c.items()
+        }
+        pair = {k: _rate(v) for k, v in p.items()} | {"n": len(p["correct"])}
+        det = faith.get("final_detected") or faith["detected"]
+        out[judge] = {
+            "faithfulness": faith,
+            "checklist": check,
+            "pairwise": pair,
+            "pass": {
+                "faithfulness": None
+                if det is None
+                else (det >= DETECT_MIN and (faith["false_alarm"] or 0) <= FALSE_ALARM_MAX),
+                "pairwise": None if pair["correct"] is None else pair["correct"] >= DETECT_MIN,
+                **{
+                    f"checklist_{k}": None if v["detected"] is None else v["detected"] >= DETECT_MIN
+                    for k, v in check.items()
+                },
+            },
+        }
+    return out
+
+
 # --- Uyum ---
 
 
@@ -340,7 +454,11 @@ def all_scores(root: Path) -> dict:
         "tone": tone_scores(root),
         "solver": solver_scores(root),
         "agreement": {},
+        "perturb": perturb_scores(root),
     }
+    from .human import human_agreement
+
+    scores["human"] = human_agreement(root)
     for task, judge in DEFAULT_JUDGE.items():
         if task in ("solver", "judge_faithfulness_verify"):
             continue
