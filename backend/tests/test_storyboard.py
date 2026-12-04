@@ -52,7 +52,7 @@ def mock_out(plan, knowledge, profile):
 def test_prompt_parts(ctx):
     plan, knowledge, profile = ctx
     constraints = format_constraints(plan)
-    assert "- seg_01 | Klorofil | derinlik: detailed | hedef süre: 90 sn" in constraints
+    assert "- seg_01 | Klorofil | derinlik: detailed | hedef süre: 70 sn" in constraints
     missed = "Soru: Yapraklar neden yeşil görünür? | Seçtiği: Klorofil yeşil ışığı soğurduğu için"
     assert missed in constraints  # P13
     assert "İlgi alanları: spor, müzik" in format_profile(profile)

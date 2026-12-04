@@ -28,6 +28,12 @@ Bu dosya bir kayıt defteridir: kararlar burada alınmaz. Bir bulgu kural ya da 
 | Arayüz | E2E ders ekranı görüntüsünde tahta boş (ilk ses geç yükleniyor olabilir) | — | 25 Kasım |
 | Süre | Konu hazırlığı 56–134 sn; çoğu Agent 1'in cevap süresi | — | 26 Kasım |
 | TTS | EVREN `voxcpm2` sesi sabitleyemiyor; adımlar farklı sesle okunabiliyor ([tts_arastirmasi.md](tts_arastirmasi.md)) | — | 26 Ekim |
+| Değerlendirme üretimi | Kurum içi EVREN sunucusu yoğun: deepseek çağrıları medyan ~15 dk, aynı model Alibaba API'sinde ~53 sn; gemma ve glm'de 429 hataları | — | 27 Kasım |
+| Değerlendirme üretimi | OpenAI Batch API işleri 10–24 saat sürdü; kayıttaki süre gerçek bekleme değil | — | 2 Aralık |
+| Değerlendirme üretimi | Yerel Qwen modelleri Agent 1'de ön testi son teste kopyalıyor (42–44 soru) ve ana kavramların çoğunu ölçmüyor | P2 | 3 Aralık |
+| Değerlendirme (kod metrikleri) | P28 (kelime sayısı) uyarısı bütün modellerde sık; 9 modelin 8'inde 60 çağrıda 17–54 uyarı | P28 | 3 Aralık |
+| Değerlendirme (kod metrikleri) | Simüle öğrencide çıkarımla 0 verilen birimlerin gerçekte bilinen oranı ileri profilde ~%80 | P44 | 3 Aralık |
+| Hakem pilotu | İkili karşılaştırmada olası sıra yanlılığı; sadakatte "contradicted" etiketi yok; Haiku alıntıları bazen özet | — | 3 Aralık |
 
 ---
 
@@ -35,7 +41,7 @@ Bu dosya bir kayıt defteridir: kararlar burada alınmaz. Bir bulgu kural ya da 
 
 Küçük bir sahte haritayla `infer_scores` denendi.
 
-- **Açık (P44):** Bir ileri soru iki alt kavramı birlikte ölçüyor ve yanlış cevaplanıyorsa ikisi de 0 oluyor. Oysa yanlış cevap yalnızca "en az biri bilinmiyor" demek. Bu 0'lar ön koşul üzerinden başka ana kavramlara yayılıyor; dersler gereğinden uzayabilir.
+- **Açık (P44):** Bir ileri soru iki alt kavramı birlikte ölçüyor ve yanlış cevaplanıyorsa ikisi de 0 oluyor. Oysa yanlış cevap yalnızca "en az biri bilinmiyor" demek. Bu 0'lar ön koşul üzerinden başka ana kavramlara yayılıyor; dersler gereğinden uzayabilir. Yayılma kısmı 4 Aralık'ta kapandı (çıkarımla 0 verilmiyor, P44 kuralı B); doğrudan ölçümde iki kavramın birden 0 olması açık (aday D, kullanıcı denemesinden sonra; [degerlendirme_plani.md](degerlendirme_plani.md) D4).
 - **Açık (P44):** Ana kavram puanı yalnızca puanı olan alt kavramların ortalaması. Tek bir alt kavram çıkarımla 0 bulunduysa ana kavram 0 görünüyor. Bu puan `inferred` listesinden de çıkarılıyor; sonuç ekranı onu doğrudan ölçülmüş gibi gösteriyor.
 
 ## 25 Kasım — Uçtan uca akış, gerçek Gemini (Mod A)
@@ -78,3 +84,40 @@ Konu `topic_751d59e5bb` (Kurtuluş Savaşı'nın hazırlık dönemi), `topic_dbf
 - **Açık (P43):** Dar konuda alt kavramlar bir anlatımın bölümleri ("Deneyin Amacı / Kurulumu / Gözlemleri"); "bağımsız bilinebilir" tanımına uymuyor. Ön koşul döngüsü uyarısı çıktı.
 - **Açık (P2):** Türev'de bir test sorusu haritada olmayan bir kavram anahtarına bağlandı (atıldı); ön ve son testte birer ana kavram ölçülmüyor.
 - Hata yolu (mock): kaynak bulunamayınca ekranda "web'de bu konu için kullanılabilir kaynak bulunamadı" çıkıyor; `00_research.json` başarısız aramada da yazılıyor.
+
+## 27 Kasım — Değerlendirme üretimi: EVREN yoğunluğu ve deepseek'in değiştirilmesi
+
+Agent 1 üretimi, `eval/generation.json` eval-v1.5 → eval-v1.9. Kayıtlar `runs/eval_arsiv/` (EVREN deepseek) ve `runs/eval/` (Alibaba deepseek).
+
+- **Açık (altyapı):** `evren:deepseek-v4.1-flash` ile Agent 1 çağrıları 17 başarılı çağrıda medyan 895 sn (en kısa 293, en uzun 2153 sn); hatalılarla birlikte (21 çağrı) 934 sn. Aynı model Alibaba API'sinde (`alibaba:deepseek-v4.1-flash`) 18 çağrıda medyan 53,1 sn, hata yok. Oturum notunda ~1113 sn yazıyordu; kayıtlardan bu sayı doğrulanamadı.
+- 21 çağrının 4'ü 429 ile döndü ("hesabınız bu modelde en fazla 1 eşzamanlı istek açabilir"). EVREN'de ayrıca `glm-5.3` hiç çıktı vermedi (27 Kasım'da çıkarıldı) ve `gemma-4-31b` Agent 1'de medyan 256 sn sürdü (Gemini 88 sn).
+- Etki: 6 konu × 3 tekrar deepseek üretimi EVREN'de saatler sürüyordu ve süre karşılaştırması anlamsız oluyordu; süre ölçümü sunucu yoğunluğunu ölçüyor, modeli değil.
+- **Alınan önlem (3 Aralık, eval-v1.9, commit 130bd58):** EVREN deepseek üretimden çıkarıldı (yalnızca Agent 1 üretilebildi, 17/18; çıktıları `runs/eval_arsiv/` altında duruyor), yerine `alibaba:deepseek-v4.1-flash` eklendi. Agent 3 çıktıları tarihli sürümle (`alibaba:deepseek-v4.1-flash-1017`) üretildi; sistem metriklerinde ayrı model adı olarak görünür.
+- Durum: **çözüldü** (3 Aralık). EVREN süreleri modeller arası süre karşılaştırmasına katılmamalı; rapora "kurum içi sunucu, yoğunluğa bağlı" notuyla girer.
+
+## 1–2 Aralık — OpenAI Batch API süreleri ve bağlantı kopması
+
+- **Kabul:** OpenAI Batch API işleri (gpt-6-luna, gpt-6.1-terra; Agent 1–3, `runs/eval/_batch/`) 10–24 saat sürdü; pencere 24 saat. Kaynak: oturum notu; kayıtlarda gönderim saati tutulmadığı için doğrulanamadı. Çağrı kayıtlarında `batch: true` ve `latency_ms` ~3 sn görünüyor: bu sonuç toplama süresi, gerçek bekleme değil. Bu yüzden Agent 1 özetindeki "medyan 3,0 sn" OpenAI için yanıltıcı. Sonuçlar 2 Aralık'ta (15:58 sonrası) toplandı. Alınan önlem: Batch işleri gönder-ve-çık (`--no-wait`) ile çalıştırılıyor. Süre karşılaştırmasında Batch modelleri ayrı etiketlenmeli (henüz yapılmadı).
+- **Açık:** 1 Aralık'ta üretim sırasında bir bağlantı kopması yaşandı. Ayrıntısı bilinmiyor (kaynak: oturum notu). Kayıtlarda 1 Aralık tarihli hiçbir çağrı yok (son kayıt 30 Kasım, sonraki 2 Aralık). Hata mesajı ya da başarısız tekrar bulunamadı; Agent 1'deki 3 hatalı çalıştırma 26 Kasım'dan, hepsi yerel Qwen modelinden: Qwen2.5-14B zaman aşımı (newton, r2), Qwen2.5-7B yanıt `max_tokens`'ta kesildi (kurtulus_savasi, r3), Qwen2.5-14B "kavram id'leri benzersiz" şema hatası (turev, r1). Üretimde eksik tekrar kalıp kalmadığı bu kayıtlardan anlaşılamıyor.
+- Başka hata kümeleri (`llm_calls.jsonl`): Qwen2.5-14B 21 zaman aşımı (26 Kasım 18, 30 Kasım 3), Qwen2.5-7B 7 zaman aşımı (26 Kasım); gemma-4-31b 29 Kasım ve 30 Kasım'da `max_tokens`'ta kesilen 6 segment çıktısı.
+
+## 3 Aralık — Değerlendirme üretimi: kod metrikleri
+
+Kaynak: `eval/agent1/scores.json`, `eval/inference/scores.json`, `eval/system/scores.json`. 9 model; Agent 1 için 6 konu × 3 tekrar (18 çalıştırma). Hakemsiz, yalnızca kodla ölçüldü.
+
+- **Açık (P5):** Doğru şıkkın en uzun şık olma oranı (şans ~0,25): gpt-6.1-terra 0,23; gpt-6-luna 0,40; qwen4-max 0,51; gemini 0,53; qwen3.8-flash 0,55; deepseek 0,58. Önceki "21 sorunun 11'i" bulgusu bu ölçümle bütün büyük modellerde doğrulandı; yalnızca terra şans düzeyinde.
+- **Açık (P43):** Ana kavram sayısı ve haritayla ilgili kural ihlalleri: Qwen2.5-7B 31, Qwen2.5-14B 11, Gemini 8, deepseek 6, gemma 5, gpt-6-luna 3, qwen4-max 1, qwen3.8-flash 0, gpt-6.1-terra 0. "Genel bakış / giriş" ana kavramı: Gemini 5, deepseek 3, qwen4-max 3, gemma 3 (18 haritada).
+- **Açık (P2):** Ölçülmeyen ana kavram sayısı: Qwen2.5-7B 68, Qwen2.5-14B 24, gemma 13, qwen3.8-flash ve deepseek 10, Gemini 9; gpt-6.1-terra 2, gpt-6-luna 1. Yerel Qwen modellerinde son test sorusu ön testle aynı (`post_repeats_pre`: 14B 42, 7B 44; diğer modellerde 0).
+- **Açık (P28):** Segment yazarında kelime sayısı uyarısı sık. Agent 3 kayıtlarında P28 uyarıları (60 çağrı başına; yerel Qwen'de 61): Qwen2.5-7B 54, deepseek 47, gemma 44 (66 çağrı), qwen3.8-flash 44, Qwen2.5-14B 41, gpt-6-luna 38, Gemini 28, qwen4-max 17, gpt-6.1-terra 8. Bütün kayıtlarda segment yazarının en sık uyarısı P28 (355), "diğer" (795, çoğu yinelenen id gibi kod düzeltmeleri) hariç.
+- **Açık (P44):** Simüle öğrenci (200 öğrenci, hata payı 0,1) üzerinde, 9 modelin ortalaması (eski kural; 4 Aralık'tan beri `eval/inference/rules.json`, `old`): çıkarımla 0 verilen birimlerin gerçekte bilinen oranı hiç bilmeyen profilde 0,02, temel 0,32, kısmi 0,37, ileri 0,80. Yani ileri öğrencide çıkarımın "0" demesi çoğunlukla yanlış. "Gereksiz anlatım" (bilinen konunun yine anlatılması) 0,36–0,47; ölçülmeyen birim payı ~0,29–0,31. 25 Kasım'daki P44 bulgusunun ölçülmüş hâli. **Alınan önlem (4 Aralık):** P44 değişti, çıkarımla "bilinmiyor" 0 değil 0,5 (`standard`); dört aday kuralın karşılaştırması [degerlendirme_plani.md](degerlendirme_plani.md) D4'te. Durum: **çözüldü** (çok kavramlı soru kısmı açık).
+- **Altyapı:** Süre (Agent 1 medyan): deepseek (Alibaba) 53 sn, qwen3.8-flash 72 sn, Gemini 90 sn, qwen4-max 93 sn, gemma (EVREN) 333 sn, Qwen2.5-7B 922 sn, Qwen2.5-14B 2519 sn (Kaggle'da yerel). Yerel modellerde hata oranı yüksek: Agent 1 `topic_package` çağrılarında Qwen2.5-14B %51, Qwen2.5-7B %30.
+- Maliyet: Gemini çağrı başı `topic_package` 0,054 $ (ortalama 10 294 düşünme token'ı); Alibaba ve EVREN çağrıları için fiyat tablosu yok (`cost_per_call` boş).
+
+## 3 Aralık — Hakem pilotu (Claude Haiku ve Sonnet)
+
+Kaynak: oturum notu; ham cevaplar `runs/eval_judge/` altında (burada yeniden sayılmadı). Pilot: sadakat 10, segment kontrol listesi 10, ikili karşılaştırma 20 madde; her madde Haiku ve Sonnet ile. Bütün cevaplar şemaya uydu.
+
+- İkili karşılaştırma: 17/20 maddede aynı kazanan. Haiku "A"yı 13/20, Sonnet 10/20 seçti; olası sıra yanlılığı, örnek küçük. **Açık:** A/B sırası yarı yarıya dengelenmiş mi ve yanlılık tam çalıştırmada büyüyor mu, bakılacak.
+- Segment kontrol listesi: 140 kararın 129'unda aynı cevap (%92).
+- Sadakat: hiçbir maddede "contradicted" etiketi yok; ikinci aşama (Sonnet ile yeniden kontrol) tam çalıştırmada neredeyse hiç devreye girmeyecek. Kanıt alıntılarının çoğu konu bilgisinde birebir geçiyor (Haiku 87/94, Sonnet 90/96); kalanlar özet ya da formül yazımı farkı. Alınan önlem: alıntı kodla denetleniyor (`judge/checks.py`, `evidence_in_source`); geçmeyen alıntı cevabı geçersiz kılmaz, puanlarda model başına `evidence_not_verbatim` olarak sayılır. "contradicted" yokluğu kalibrasyonda insan etiketiyle sınanacak: **açık**.
+- Süreç: bir subagent dosyayı `Write` yerine `Bash` ile yazdı; bir başkası ilgisiz bir araç (Docs) çağırdı. Alınan önlem: subagent prompt'u yalnızca Read ve Write'a izin veriyor, kanıtın birebir kopyalanmasını istiyor; orkestratör başka araç çağrısını grup notuna yazıyor (`eval/judge/ORKESTRATOR.md`). Durum: **çözüldü** (3 Aralık).

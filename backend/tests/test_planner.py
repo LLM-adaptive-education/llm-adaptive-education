@@ -141,9 +141,10 @@ def test_plan_order_and_missed_questions(cmap, pre_test, profile):
     assert missed.stem == "Yapraklar neden yeşil görünür?"
     assert missed.chosen == "Klorofil yeşil ışığı soğurduğu için"
     assert missed.correct == "Klorofil yeşil ışığı yansıttığı için"
-    # soğurma ölçülmedi ama ön koşulu (girdiler) yanlış → bilinmiyor (P44) → detaylı
+    # soğurma ölçülmedi ama ön koşulu (girdiler) yanlış → zayıf olabilir (P44, 0,5) → standart;
+    # detaylı yalnızca doğrudan yanlış cevaplanan alt kavram
     assert [(s.name, s.depth) for s in klorofil.subconcepts] == [
-        ("Işığın soğurulması", "detailed"),
+        ("Işığın soğurulması", "standard"),
         ("Yaprakların yeşil görünmesi", "detailed"),
     ]
     assert len(plan.segments[0].missed_questions) == 2  # girdiler + ürünler

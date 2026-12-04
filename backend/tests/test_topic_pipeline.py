@@ -212,10 +212,10 @@ def test_score_with_inference(example):
         "c_urunler": 0.0,
         "c_yesil_gorunme": 0.0,
         "c_katsayilar": 0.0,
-        "c_denklem_taraflar": 0.0,  # ön koşulu (ürünler) yanlış → bilinmiyor
+        "c_denklem_taraflar": 0.5,  # ön koşulu (ürünler) yanlış → zayıf olabilir (0 değil)
         "c_fotosentez": 0.5,  # ana kavram: alt kavramların ortalaması
         "c_klorofil": 0.0,
-        "c_denklem": 0.0,
+        "c_denklem": 0.25,
     }  # ışığın soğurulması: kanıt yok (ön koşulu doğru, gerektireni yanlış) → ölçülmedi
     assert result.inferred == ["c_denklem_taraflar"]
 

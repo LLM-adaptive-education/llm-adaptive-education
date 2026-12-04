@@ -1,15 +1,19 @@
-"""Test puanlama (kod): sabit test + çıkarım (karar, 12 Kasım; P44).
+"""Test puanlama (kod): sabit test + çıkarım (karar, 12 Kasım; P44, 4 Aralık'ta değişti).
 
 1. Doğrudan ölçüm: her kavram için, onu ölçen soruların doğru oranı.
 2. Çıkarım: doğrudan ölçülmeyen kavram için
    - onu gerektiren bir kavram (ön koşulu olduğu kavram ya da ana kavramı) tamamen doğruysa → 1,
-   - değilse, gerektirdiği bir kavram (ön koşulu ya da alt kavramı) tamamen yanlışsa → 0,
+   - değilse, gerektirdiği bir kavram (ön koşulu ya da alt kavramı) tamamen yanlışsa → 0,5
+     (zayıf olabilir: `standard` anlatılır; çıkarımla 0 verilmez, `detailed` yalnızca doğrudan
+     yanlış cevaplanan kavrama),
    - hiçbiri yoksa kavram ölçülmemiş kalır (puanı yok).
 3. Ana kavram: alt kavramlarının ve varsa kendi doğrudan ölçümünün ortalaması."""
 
 from collections import defaultdict
 
 from tutor.schemas import Answer, Assessment, AssessmentResult, ConceptMap
+
+INFERRED_WEAK = 0.5  # çıkarımla "bilinmiyor olabilir" (P44)
 
 
 class AnswerError(ValueError):
@@ -74,8 +78,8 @@ def infer_scores(cmap: ConceptMap, direct: dict[str, float]) -> tuple[dict[str, 
         elif any(c.id in requires[d] for d in mastered):  # onu gerektiren bir kavram biliniyor
             scores[c.id] = 1.0
             inferred.append(c.id)
-        elif requires[c.id] & failed:  # gerektirdiği bir kavram bilinmiyor
-            scores[c.id] = 0.0
+        elif requires[c.id] & failed:  # gerektirdiği bir kavram bilinmiyor: zayıf olabilir
+            scores[c.id] = INFERRED_WEAK
             inferred.append(c.id)
 
     for main in cmap.main_concepts():  # ana kavram: alt kavramların (ve kendi ölçümünün) ortalaması

@@ -226,6 +226,19 @@ LLM gerekmez; üretimi beklemez. Konu paketleri için sahte öğrenciler üretil
     - C. "Bilinmiyor" yayılması için en az iki bağımsız yanlış kanıt gerekir.
     - D. Birden çok kavramı ölçen yanlış soru, kavramlarının her birine 0 değil kısmi kanıt verir.
   Seçim ölçütü (sonuçlar görülmeden sabitlendi): önce gereksiz atlama oranı (en zararlısı) artmamalı; sonra çıkarımla 0 yanılgısı ve gereksiz anlatım oranı en düşük, AUROC en yüksek olan kural. Seçilen kural önce [pedagoji_kurallari.md](pedagoji_kurallari.md) (P44) ve [sistem_tasarimi.md](sistem_tasarimi.md)'ye yazılır, sonra kodlanır. Eski kuralla üretilmiş dersler yeniden üretilmez (Agent 2/3 karşılaştırması sabit plan üzerinden yapılır); simülasyon iki kural için de raporlanır.
+- **Sonuç (karar, 4 Aralık): B seçildi.** Simülasyon: 9 model, 4 profil, profil başına 200 sahte öğrenci, kayma 0,1; bütün kurallar aynı öğrencilerle (`python -m tutor_eval.metrics.inference --rules`, `eval/inference/rules.json`). Dört profilin ortalaması:
+
+  | Kural | Gereksiz atlama | Gereksiz anlatım | Çıkarımla 0 yanılgısı | AUROC | Gereksiz ayrıntı* | Bilinmeyene ayrıntı* |
+  |---|---|---|---|---|---|---|
+  | eski | 0,181 | 0,409 | 0,377 | 0,743 | 0,109 | 0,437 |
+  | A | 0,181 | 0,409 | — | 0,738 | 0,093 | 0,376 |
+  | B | 0,181 | 0,409 | — | 0,738 | 0,093 | 0,376 |
+  | C | 0,181 | 0,409 | 0,357 | 0,741 | 0,096 | 0,399 |
+  | D | 0,181 | 0,409 | 0,373 | 0,733 | 0,033 | 0,196 |
+
+  \* Ölçütte yok, sonradan eklendi: bilinen birime 0 (`detailed`) verilme oranı; bilinmeyen birime 0 verilme oranı.
+    - Gereksiz atlama hiçbir kuralda değişmiyor (adaylar yalnızca "bilinmiyor" yönünü değiştiriyor). Gereksiz anlatım da değişmiyor: ölçüt 0 ile `standard`'ı ayırmıyor, ikisi de "anlatılır". Çıkarımla 0 yanılgısını yalnızca A ve B kaldırıyor; AUROC farkları 0,01'in altında. A ile B planlayıcıda aynı kararları verir; B, zayıflık kanıtını ana kavram puanında tuttuğu için seçildi.
+    - **Keşif bulgusu (ölçüt dışı, sonradan bakıldı):** Gereksiz `detailed`'ın asıl kaynağı çıkarım değil, birden çok kavramı ölçen tek yanlış sorunun doğrudan ölçümde hepsine 0 vermesi. D bunu 0,109'dan 0,033'e indiriyor ama bilinmeyen birimlerin `detailed` alma oranı 0,437'den 0,196'ya düşüyor; B+D birlikte 0,026 ve 0,163. D benimsenmedi; karar kullanıcı denemesindeki geri bildirimle (bildiği yerde uzadı mı, bilmediği yerde yetersiz mi) yeniden ele alınır.
 
 ### D5. Kişiselleştirme — öncelik 5
 

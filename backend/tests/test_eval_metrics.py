@@ -264,3 +264,34 @@ def test_judge_checks():
         SolverOut(answers=[SolverAnswer(question_id="q1", option_index=3)]),
         {"n_options": {"q1": 4}},
     )
+
+
+def test_p44_rules_on_example(example):
+    import random
+
+    from tutor_eval.metrics.inference import Map, answer, sample_state, simulate
+    from tutor_eval.metrics.p44_rules import RULES, infer
+
+    cmap = ConceptMap.model_validate(example("concept_map"))
+    pre = Assessment.model_validate(example("assessment_pre"))
+    m = Map(cmap)
+    rng = random.Random(3)
+    for _ in range(30):
+        answers = answer(m, pre, sample_state(m, "kısmi", rng), rng)
+        cur, cur_inf = infer("old", cmap, pre, answers)
+        a, a_inf = infer("A", cmap, pre, answers)
+        b, _ = infer("B", cmap, pre, answers)
+        c, _ = infer("C", cmap, pre, answers)
+        # A, B ve C bugünkü kuraldan yalnızca çıkarımla verilen 0'larda ayrılır
+        zeros = {k for k in cur_inf if cur.get(k) == 0}
+        for k in m.units:
+            if k not in zeros:
+                assert a.get(k) == cur.get(k) == b.get(k) == c.get(k)
+            else:
+                assert k not in a and b[k] == 0.5 and c.get(k) in (None, 0.0)
+        assert not {k for k in a_inf if a[k] == 0}
+    res = simulate(cmap, pre, learners=10, seed="t", rules=RULES)
+    assert set(res) == set(RULES)
+    assert res["B"] == simulate(cmap, pre, learners=10, seed="t")  # sistemin kuralı B
+    for r in RULES:
+        assert 0 <= res[r]["ileri"]["false_detailed_rate"] <= res[r]["ileri"]["false_teach_rate"]
