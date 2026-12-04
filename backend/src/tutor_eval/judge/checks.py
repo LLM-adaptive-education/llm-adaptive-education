@@ -4,6 +4,9 @@ Bağlam (`ctx`) iş maddesini hazırlayan kodun bildikleridir: hangi maddelerde 
 verilebileceği, şık sayısı, yeniden kontrol edilecek ifadelerin sırası. Dönen liste boşsa cevap
 geçerlidir; değilse her eleman bir sorunun Türkçe açıklamasıdır."""
 
+import re
+import unicodedata
+
 from pydantic import BaseModel
 
 from .models import (
@@ -60,3 +63,19 @@ def problems(out: BaseModel, ctx: dict) -> list[str]:
                     f"{a.question_id}: şık 0–{n - 1} arasında olmalı, gelen {a.option_index}"
                 )
     return errs
+
+
+def _norm(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text).casefold()
+    text = re.sub(r"[–—−]", "-", text)
+    text = re.sub(r"[\"'“”‘’`*_$\\]", "", text)
+    return re.sub(r"\s+", " ", text).strip(" .,;:…")
+
+
+def evidence_in_source(evidence: str, source: str) -> bool:
+    """Kanıt alıntısı kaynakta birebir geçiyor mu (büyük/küçük harf, boşluk, tırnak ve LaTeX
+    işaretleri yok sayılır; "..." ile atlanan parçalar ayrı ayrı aranır). Geçmemesi cevabı
+    geçersiz kılmaz; puanlarda kalite işareti olarak sayılır."""
+    src = _norm(source)
+    parts = [p for p in re.split(r"\s*(?:\.\.\.|…)\s*", _norm(evidence)) if p]
+    return bool(parts) and all(p in src for p in parts)

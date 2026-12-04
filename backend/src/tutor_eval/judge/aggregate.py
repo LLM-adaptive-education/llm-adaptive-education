@@ -1,7 +1,8 @@
 """Hakem cevaplarından puanlar (docs/hakem_rubrigi.md). LLM gerekmez.
 
 - Kontrol listeleri: model başına her maddenin "evet" oranı (uygulanamazlar hariç) ve ortalaması.
-- Sadakat: ifade sayıları ve oranları; "çelişiyor" son etiketi aşama 2'den (Sonnet).
+- Sadakat: ifade sayıları ve oranları; "çelişiyor" son etiketi aşama 2'den (Sonnet); kanıt
+  alıntısı konu bilgisinde birebir geçmeyen ifade sayısı (aşama 1).
 - İkili karşılaştırma: Bradley–Terry puanı (beraberlik yarım galibiyet), bootstrap güven aralığı,
   sıra tutarlılığı, uzun olanın kazanma oranı.
 - Ton: doğru tahmin oranı ve karışıklık matrisi. Çözücü: kaynakla / kaynaksız doğru oranı.
@@ -16,6 +17,7 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
+from .checks import evidence_in_source
 from .models import Check
 from .store import load_answer, records
 
@@ -80,6 +82,10 @@ def checklist_scores(root: Path, task: str, judge: str) -> dict:
 # --- Sadakat ---
 
 
+def _variables(root: Path, task: str, item_id: str) -> dict:
+    return json.loads((root / task / "variables" / f"{item_id}.json").read_text(encoding="utf-8"))
+
+
 def faithfulness_scores(root: Path, judge1: str = "haiku", judge2: str = "sonnet") -> dict:
     verify = {
         r["ctx"]["stage1"]: (r, load_answer(root, "judge_faithfulness_verify", judge2, r))
@@ -94,6 +100,7 @@ def faithfulness_scores(root: Path, judge1: str = "haiku", judge2: str = "sonnet
             "contradicted_stage1": 0,
             "contradicted": 0,
             "verify_pending": 0,
+            "evidence_not_verbatim": 0,
         }
     )
     for rec in records(root, "judge_faithfulness"):
@@ -110,6 +117,11 @@ def faithfulness_scores(root: Path, judge1: str = "haiku", judge2: str = "sonnet
             row["verify_pending"] += 1
         row["claims"] += len(labels)
         row["contradicted_stage1"] += sum(c.label == "contradicted" for c in out.claims)
+        knowledge = _variables(root, "judge_faithfulness", rec["id"])["knowledge"]
+        row["evidence_not_verbatim"] += sum(
+            c.label != "not_in_source" and not evidence_in_source(c.evidence, knowledge)
+            for c in out.claims
+        )
         for lab in labels:
             row[lab] += 1
     result = {}
@@ -193,7 +205,7 @@ def pairwise_scores(root: Path, task: str, judge: str = "sonnet") -> dict:
         games.append((a, b, s))
         aspects[out.deciding_aspect] += 1
         if s != 0.5:
-            v = json.loads((root / task / "variables" / f"{i}.json").read_text(encoding="utf-8"))
+            v = _variables(root, task, i)
             la, lb = len(v["text_a"]), len(v["text_b"])
             if la != lb:
                 decisive_longer.append((s == 1.0) == (la > lb))

@@ -7,10 +7,12 @@ from collections import Counter
 from tutor_eval.judge.aggregate import (
     bradley_terry,
     checklist_scores,
+    faithfulness_scores,
     krippendorff_alpha,
     pairwise_scores,
     tone_scores,
 )
+from tutor_eval.judge.checks import evidence_in_source
 from tutor_eval.judge.items import Item, pair_schedule, verify_items, write_items
 from tutor_eval.judge.models import Claim, FaithfulnessOut
 from tutor_eval.judge.store import (
@@ -183,3 +185,29 @@ def test_verify_items_only_contradicted():
     )
     assert len(items) == 1 and items[0].ctx["claim_indices"] == [1]
     assert "1) b" in items[0].variables["claims"]
+
+
+def test_evidence_in_source():
+    src = "Etki-tepki: $F_{etki} = –F_{tepki}$.\nBu kuvvetler   her zaman çiftler hâlinde oluşur."
+    assert evidence_in_source("F_{etki} = -F_{tepki}", src)
+    assert evidence_in_source('"Bu kuvvetler her zaman" ... hâlinde oluşur.', src)
+    assert not evidence_in_source("kuvvetler daima çift olur", src)
+    assert not evidence_in_source("", src)
+
+
+def test_faithfulness_counts_non_verbatim_evidence(tmp_path):
+    task = "judge_faithfulness"
+    item = Item(
+        task,
+        {"model": "m"},
+        {"knowledge": "Su 100 derecede kaynar.", "segment_title": "t", "segment_text": "s"},
+    )
+    write_items(tmp_path, task, [item])
+    claims = [
+        {"claim": "a", "label": "supported", "evidence": "100 derecede kaynar"},
+        {"claim": "b", "label": "supported", "evidence": "su sıcakta kaynar"},
+        {"claim": "c", "label": "not_in_source", "evidence": ""},
+    ]
+    write_answer(tmp_path, task, "haiku", item.id, json.dumps({"claims": claims}))
+    row = faithfulness_scores(tmp_path)["m"]
+    assert row["claims"] == 3 and row["evidence_not_verbatim"] == 1

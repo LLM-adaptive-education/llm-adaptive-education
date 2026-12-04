@@ -17,9 +17,10 @@ Bu dosya, hakem değerlendirmesini yürüten Claude Code oturumunun (orkestratö
    ```
    Çıktı `{"item": …, "answer": …}` listesidir. Liste boşsa o küme bitmiştir.
 2. Subagent başlat (Agent aracı; `subagent_type: general-purpose`; `model`: `haiku` ya da `sonnet`, hakemle aynı). Prompt:
-   > Sen bir değerlendirme hakemisin. Aşağıdaki her madde için: madde dosyasını Read ile oku, içindeki talimatı uygula ve cevabını yalnızca dosyadaki "Cevap biçimi"ne uyan tek bir JSON nesnesi olarak, verilen cevap yoluna Write ile yaz (kod çiti ya da açıklama ekleme). Başka hiçbir dosyayı okuma ya da yazma. Maddeleri birbirinden bağımsız değerlendir. Bitince yalnızca yazdığın dosyaların yollarını listele.
+   > Sen bir değerlendirme hakemisin. Aşağıdaki her madde için: madde dosyasını Read ile oku, içindeki talimatı uygula ve cevabını yalnızca dosyadaki "Cevap biçimi"ne uyan tek bir JSON nesnesi olarak, verilen cevap yoluna Write ile yaz (kod çiti ya da açıklama ekleme). Yalnızca Read ve Write araçlarını kullan: Bash, arama ya da başka hiçbir araç (MCP araçları dahil) kullanma; başka hiçbir dosyayı okuma ya da yazma. Kanıt alıntılarını madde dosyasındaki metinden birebir kopyala. Maddeleri birbirinden bağımsız değerlendir. Bitince yalnızca yazdığın dosyaların yollarını listele.
    > 1. madde: `<item>` → cevap: `<answer>`
    > 2. …
+   Subagent'ın döngüsünde Read ve Write dışında bir araç çağrısı görürsen grubun `log` notuna yaz.
 3. Grubu kaydet:
    ```
    uv run python -m tutor_eval.judge log GÖREV HAKEM ID1 ID2 … [--note "…"]
