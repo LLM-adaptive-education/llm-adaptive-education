@@ -99,6 +99,8 @@ def main() -> None:
     elif args.cmd == "prepare-verify":
         stage1 = []
         for rec in records(root, "judge_faithfulness"):
+            if "unsampled" in rec["sets"]:  # kapsam dışı (store.SAMPLE_HALF)
+                continue
             out = load_answer(root, "judge_faithfulness", args.judge, rec)
             if out is not None:
                 v = json.loads(

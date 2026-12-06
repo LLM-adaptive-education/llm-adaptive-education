@@ -434,10 +434,27 @@ def test_scope_samples_segments_and_halves_repeats():
     assert "seg_00" in kept and "calib" in out[0]["sets"]  # kalibrasyon maddesi hep kalır
     assert all("repeat" not in r["sets"] for r in out if "unsampled" in r["sets"])
 
-    pairs = [{"id": f"pseg_{i:03d}", "key": {}, "ctx": {}, "sets": ["repeat"]} for i in range(200)]
-    out = apply_scope("judge_pairwise_segment", pairs)
+    pairs = [{"id": f"pst_{i:03d}", "key": {}, "ctx": {}, "sets": ["repeat"]} for i in range(200)]
+    out = apply_scope("judge_pairwise_storyboard", pairs)
     n = sum("repeat" in r["sets"] for r in out)
     assert n == 100 and n + sum("repeat_dropped" in r["sets"] for r in out) == 200
+
+    mirrors = [
+        {"id": f"pst_m{i:03d}", "key": {}, "ctx": {"mirror_of": f"pst_{i:03d}"}, "sets": []}
+        for i in range(30)
+    ]
+    out = apply_scope("judge_pairwise_storyboard", mirrors)
+    assert sum("unsampled" not in r["sets"] for r in out) == 10
+
+    # sadakat ve ikili karşılaştırma, kontrol listesiyle aynı segmentleri seçer
+    def kept(task, prefix):
+        rs = [
+            {"id": f"{prefix}{r['id']}", "key": dict(r["key"]), "ctx": {}, "sets": []} for r in recs
+        ]
+        return {r["key"]["segment"] for r in apply_scope(task, rs) if "unsampled" not in r["sets"]}
+
+    assert kept("judge_faithfulness", "f") == kept("judge_segment_checklist", "s")
+    assert kept("judge_pairwise_segment", "p") == kept("judge_segment_checklist", "s")
     same = apply_scope("judge_tone", [{"id": "x", "key": {}, "ctx": {}, "sets": ["repeat"]}])
     assert same[0]["sets"] == ["repeat"]
 

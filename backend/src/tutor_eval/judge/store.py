@@ -30,16 +30,18 @@ from .checks import problems
 ROOT = REPO_ROOT / "runs" / "eval_judge"
 JUDGES = ("haiku", "sonnet")
 MODEL_IDS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
-# Kapsam daraltma (karar, 6 Aralık; kota): Sonnet'li görevlerde maddelerin bir kısmı puanlatılmaz.
-# - Segment kontrol listesi: her dersin segmentlerinin yarısı (yukarı yuvarlanır). Seçim
-#   (konu, profil, segment) üzerinden yapılır; aynı dersin bütün modelleri aynı segmentlerle
-#   karşılaştırılır. Kalibrasyon maddeleri her zaman kalır.
-# - İkili karşılaştırmalar: tekrar kümesinin yarısı (segment kontrol listesinde tekrar kümesi
-#   zaten örneklemle yarıya iner).
+# Kapsam daraltma (karar, 6 Aralık; kota): maddelerin bir kısmı puanlatılmaz.
+# - Segment düzeyindeki görevler (kontrol listesi, sadakat, ikili karşılaştırma): her dersin
+#   segmentlerinin yarısı (yukarı yuvarlanır). Seçim (konu, profil, segment) üzerinden yapılır;
+#   bütün modeller aynı plana göre aynı segmentleri ürettiğinden üç görevde de aynı segmentler
+#   seçilir. Kalibrasyon ve hata ekleme maddeleri her zaman kalır; tekrar kümesi örneklemle küçülür.
+# - Senaryo karşılaştırmasında tekrar kümesinin yarısı.
+# - Ayna maddeleri (aynı çift, ters sıra; konum yanlılığı) örneklemden sonra en fazla MIRROR_KEEP.
 # Seçim madde kimliğinin özetiyle yapılır; aynı girdiyle hep aynı sonuç. items.jsonl değişmez:
 # kapsam `records` okunurken kümelere yansıtılır (`unsampled`, `repeat_dropped`).
-SAMPLE_HALF = {"judge_segment_checklist"}
-REPEAT_HALF = {"judge_pairwise_segment", "judge_pairwise_storyboard"}
+SAMPLE_HALF = {"judge_segment_checklist", "judge_faithfulness", "judge_pairwise_segment"}
+REPEAT_HALF = {"judge_pairwise_storyboard"}
+MIRROR_KEEP = {"judge_pairwise_segment": 20, "judge_pairwise_storyboard": 10}
 FENCE = re.compile(r"^\s*```(?:json)?\s*\n(.*)\n\s*```\s*$", re.S)
 
 
@@ -61,7 +63,7 @@ def _sampled_segments(recs: list[dict]) -> set[tuple]:
 
 
 def apply_scope(task: str, recs: list[dict]) -> list[dict]:
-    """Kapsam daraltmasını kümelere yansıtır (bkz. SAMPLE_HALF, REPEAT_HALF)."""
+    """Kapsam daraltmasını kümelere yansıtır (bkz. SAMPLE_HALF, REPEAT_HALF, MIRROR_KEEP)."""
     if task in SAMPLE_HALF:
         keep = _sampled_segments([r for r in recs if "perturb" not in r["sets"]])
         for r in recs:
@@ -74,6 +76,13 @@ def apply_scope(task: str, recs: list[dict]) -> list[dict]:
         reps = sorted((r for r in recs if "repeat" in r["sets"]), key=lambda r: _rank(r["id"]))
         for r in reps[(len(reps) + 1) // 2 :]:
             r["sets"] = [s for s in r["sets"] if s != "repeat"] + ["repeat_dropped"]
+    if task in MIRROR_KEEP:
+        mirrors = sorted(
+            (r for r in recs if "mirror_of" in r["ctx"] and "unsampled" not in r["sets"]),
+            key=lambda r: _rank(r["id"]),
+        )
+        for r in mirrors[MIRROR_KEEP[task] :]:
+            r["sets"] = [s for s in r["sets"] if s != "repeat"] + ["unsampled"]
     return recs
 
 
