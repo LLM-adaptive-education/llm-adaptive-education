@@ -6,7 +6,7 @@ Kullanım (backend klasöründen):
     uv run python -m tutor_eval.judge prepare-perturb         # bilinen hata ekleme maddeleri
     uv run python -m tutor_eval.judge human-form              # insan etiketleme formu (HTML)
     uv run python -m tutor_eval.judge next TASK JUDGE [--set all|calib|pilot|repeat] [--n 5]
-    uv run python -m tutor_eval.judge run TASK JUDGE [--set …] [--max-groups G]  # orkestratörsüz
+    uv run python -m tutor_eval.judge run TASK JUDGE [--set …] [--effort low]  # orkestratörsüz
     uv run python -m tutor_eval.judge log TASK JUDGE ID...     # orkestratörün grup kaydı
     uv run python -m tutor_eval.judge validate TASK JUDGE [--repeat]
     uv run python -m tutor_eval.judge retire TASK JUDGE [--repeat]   # düzeltilemeyeni kenara al
@@ -53,6 +53,12 @@ def main() -> None:
     p.add_argument("--max-groups", type=int, default=None)
     p.add_argument("--claude-cmd", default="claude", help="test için sahte komut verilebilir")
     p.add_argument("--dry-run", action="store_true", help="çalıştırma, komutu göster")
+    p.add_argument(
+        "--effort",
+        default="",
+        choices=["", "default", "low", "medium", "high"],
+        help="düşünme seviyesi (varsayılan: Sonnet low, Haiku CLI varsayılanı; default: CLI'ninki)",
+    )
     p = sub.add_parser("log")
     p.add_argument("task", choices=list(TASKS))
     p.add_argument("judge")
@@ -127,6 +133,7 @@ def main() -> None:
             args.max_groups,
             shlex.split(args.claude_cmd),
             args.dry_run,
+            effort=None if args.effort == "default" else args.effort,
         )
         print(json.dumps(result, ensure_ascii=False), flush=True)
         if result.get("stopped"):

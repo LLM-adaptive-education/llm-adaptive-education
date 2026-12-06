@@ -13,6 +13,7 @@ Düzen (`runs/eval_judge/<görev>/`):
 Cevap durumu: `ok` (ham cevap geçerli), `fixed` (düzeltilmiş hâli geçerli), `invalid` (geçersiz,
 düzeltme bekliyor), `missing` (cevap yok)."""
 
+import hashlib
 import json
 import re
 import subprocess
@@ -29,14 +30,59 @@ from .checks import problems
 ROOT = REPO_ROOT / "runs" / "eval_judge"
 JUDGES = ("haiku", "sonnet")
 MODEL_IDS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
+# Kapsam daraltma (karar, 6 Aralık; kota): Sonnet'li görevlerde maddelerin bir kısmı puanlatılmaz.
+# - Segment kontrol listesi: her dersin segmentlerinin yarısı (yukarı yuvarlanır). Seçim
+#   (konu, profil, segment) üzerinden yapılır; aynı dersin bütün modelleri aynı segmentlerle
+#   karşılaştırılır. Kalibrasyon maddeleri her zaman kalır.
+# - İkili karşılaştırmalar: tekrar kümesinin yarısı (segment kontrol listesinde tekrar kümesi
+#   zaten örneklemle yarıya iner).
+# Seçim madde kimliğinin özetiyle yapılır; aynı girdiyle hep aynı sonuç. items.jsonl değişmez:
+# kapsam `records` okunurken kümelere yansıtılır (`unsampled`, `repeat_dropped`).
+SAMPLE_HALF = {"judge_segment_checklist"}
+REPEAT_HALF = {"judge_pairwise_segment", "judge_pairwise_storyboard"}
 FENCE = re.compile(r"^\s*```(?:json)?\s*\n(.*)\n\s*```\s*$", re.S)
+
+
+def _rank(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _sampled_segments(recs: list[dict]) -> set[tuple]:
+    """Her dersten (konu, profil) segmentlerin yarısı, yukarı yuvarlanarak."""
+    by_lesson: dict[tuple, set[str]] = {}
+    for r in recs:
+        k = r["key"]
+        by_lesson.setdefault((k.get("topic"), k.get("profile")), set()).add(k.get("segment"))
+    keep = set()
+    for (topic, profile), segs in by_lesson.items():
+        order = sorted(segs, key=lambda s: _rank(f"{topic}|{profile}|{s}"))  # noqa: B023
+        keep |= {(topic, profile, s) for s in order[: (len(order) + 1) // 2]}
+    return keep
+
+
+def apply_scope(task: str, recs: list[dict]) -> list[dict]:
+    """Kapsam daraltmasını kümelere yansıtır (bkz. SAMPLE_HALF, REPEAT_HALF)."""
+    if task in SAMPLE_HALF:
+        keep = _sampled_segments([r for r in recs if "perturb" not in r["sets"]])
+        for r in recs:
+            k = r["key"]
+            if "perturb" in r["sets"] or "calib" in r["sets"]:
+                continue
+            if (k.get("topic"), k.get("profile"), k.get("segment")) not in keep:
+                r["sets"] = [s for s in r["sets"] if s != "repeat"] + ["unsampled"]
+    if task in REPEAT_HALF:
+        reps = sorted((r for r in recs if "repeat" in r["sets"]), key=lambda r: _rank(r["id"]))
+        for r in reps[(len(reps) + 1) // 2 :]:
+            r["sets"] = [s for s in r["sets"] if s != "repeat"] + ["repeat_dropped"]
+    return recs
 
 
 def records(root: Path, task: str) -> list[dict]:
     index = root / task / "items.jsonl"
     if not index.exists():
         return []
-    return [json.loads(line) for line in index.read_text(encoding="utf-8").splitlines() if line]
+    recs = [json.loads(line) for line in index.read_text(encoding="utf-8").splitlines() if line]
+    return apply_scope(task, recs)
 
 
 def answer_dir(root: Path, task: str, judge: str, repeat: bool = False) -> Path:
@@ -129,6 +175,8 @@ def pending(root: Path, task: str, judge: str, subset: str, n: int) -> list[dict
             continue
         if subset == "all" and "perturb" in rec["sets"]:  # hata ekleme yalnızca kendi kümesinde
             continue
+        if "unsampled" in rec["sets"]:  # kapsam dışı (SAMPLE_HALF)
+            continue
         if (adir / f"{rec['id']}.json").exists():
             continue
         todo.append(
@@ -186,7 +234,7 @@ def summary(root: Path) -> dict[str, dict]:
     """Görev × hakem başına madde ve cevap sayıları (son doğrulamaya göre değil, diskten)."""
     out = {}
     for task in TASKS:
-        recs = records(root, task)
+        recs = [r for r in records(root, task) if "unsampled" not in r["sets"]]
         if not recs:
             continue
         row = {"items": len(recs)}

@@ -46,6 +46,10 @@ GROUP_N = {
     "judge_tone": 10,
     "solver": 4,
 }
+# Düşünme seviyesi (`--effort`; karar, 6 Aralık; kota): Sonnet'te maliyetin çoğu düşünme
+# token'ı. Tam çalıştırmada Sonnet `low`; Haiku varsayılanda kalır (kalibrasyondaki ayar).
+# Sonnet'in kalibrasyon cevapları varsayılan seviyeyle yazılmıştı (sınırlılık).
+EFFORT = {"sonnet": "low"}
 # Claude Code'un 4 Aralık'taki kota mesajı: "You've hit your session limit · resets 9:50pm"
 LIMIT = re.compile(
     r"session limit|usage limit|weekly limit|rate limit|limit reached|hit your .{0,20}limit"
@@ -61,7 +65,10 @@ def prompt_for(group: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def command(claude: list[str], judge: str, prompt: str, root: Path) -> list[str]:
+def command(
+    claude: list[str], judge: str, prompt: str, root: Path, effort: str | None = None
+) -> list[str]:
+    extra = ["--effort", effort] if effort else []
     return [
         *claude,
         "-p",
@@ -81,6 +88,7 @@ def command(claude: list[str], judge: str, prompt: str, root: Path) -> list[str]
         "--no-session-persistence",
         "--output-format",
         "json",
+        *extra,
     ]
 
 
@@ -138,6 +146,7 @@ def run(
     claude: list[str] | None = None,
     dry_run: bool = False,
     say: Callable[[str], None] = _say,
+    effort: str | None = "",
 ) -> dict:
     """Bekleyen maddeleri gruplar hâlinde puanlatır. Kota mesajı, yanlış model ya da art arda 3
     hatalı grup görülünce yeni grup başlatmaz ve sürmekte olan süreçleri sonlandırır (limitte asılı
@@ -145,6 +154,8 @@ def run(
     Döner: özet (grup, yazılan cevap, maliyet, doğrulama, `stopped`)."""
     claude = claude or ["claude"]
     n = n or GROUP_N[task]
+    if effort == "":  # verilmediyse hakemin tablodaki seviyesi; None: CLI varsayılanı
+        effort = EFFORT.get(judge)
     repeat = subset == "repeat"
     log_judge = f"{judge}_r2" if repeat else judge
     todo = pending(root, task, judge, subset, 10**9)
@@ -153,8 +164,13 @@ def run(
         groups = groups[:max_groups]
     if dry_run:
         for g in groups[:2]:
-            say(shlex.join(command(claude, judge, prompt_for(g), root)))
-        return {"groups": len(groups), "items": sum(map(len, groups)), "dry_run": True}
+            say(shlex.join(command(claude, judge, prompt_for(g), root, effort)))
+        return {
+            "groups": len(groups),
+            "items": sum(map(len, groups)),
+            "effort": effort or "varsayılan",
+            "dry_run": True,
+        }
 
     stop = threading.Event()
     lock = threading.Lock()
@@ -179,7 +195,7 @@ def run(
                 if stop.is_set():
                     return
                 popen = subprocess.Popen(
-                    command(claude, judge, prompt_for(group), root),
+                    command(claude, judge, prompt_for(group), root, effort),
                     cwd=workdir,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
@@ -212,6 +228,7 @@ def run(
         written = [_item_id(x) for x in group if Path(x["answer"]).exists()]
         missing = [_item_id(x) for x in group if not Path(x["answer"]).exists()]
         note = f"cli; maliyet karşılığı {info.get('cost_usd')} $; tur {info.get('turns')}"
+        note += f"; effort {effort or 'varsayılan'}"
         if missing:
             note += f"; cevapsız: {' '.join(missing)}"
         if info["is_error"]:
@@ -225,6 +242,7 @@ def run(
                     "judge": log_judge,
                     "items": [_item_id(x) for x in group],
                     "written": len(written),
+                    "effort": effort or "varsayılan",
                     **info,
                 }
                 f.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -263,6 +281,7 @@ def run(
         "answers_written": state["written"],
         "error_groups": state["errors"],
         "cost_usd": round(state["cost"], 3),
+        "effort": effort or "varsayılan",
         "stopped": state["stopped"],
         "validate": counts,
         "left": len(pending(root, task, judge, subset, 10**9)),

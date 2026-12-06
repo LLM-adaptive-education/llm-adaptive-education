@@ -408,3 +408,45 @@ def test_runner_with_fake_claude(tmp_path, monkeypatch):
     assert out["left"] == 2 and list(
         (root / "judge_tone" / "answers" / "haiku").glob("*.wrong_model.json")
     )
+
+
+def test_scope_samples_segments_and_halves_repeats():
+    from tutor_eval.judge.store import apply_scope
+
+    recs = []
+    for model in ("m1", "m2"):
+        for seg in ("seg_00", "seg_01", "seg_02", "seg_03", "seg_04"):
+            key = {"model": model, "topic": "t", "profile": "a", "segment": seg}
+            recs.append({"id": f"segm_{model}_{seg}", "key": key, "ctx": {}, "sets": ["repeat"]})
+    recs[0]["sets"] = ["calib"]
+    out = apply_scope("judge_segment_checklist", [dict(r) for r in recs])
+    kept = {r["key"]["segment"] for r in out if "unsampled" not in r["sets"]}
+    by_model = {
+        m: {
+            r["key"]["segment"]
+            for r in out
+            if r["key"]["model"] == m and "unsampled" not in r["sets"]
+        }
+        for m in ("m1", "m2")
+    }
+    assert len(by_model["m2"]) == 3  # 5 segmentin yarısı, yukarı yuvarlanır
+    assert by_model["m2"] <= by_model["m1"]  # bütün modellerde aynı segmentler (+ kalibrasyon)
+    assert "seg_00" in kept and "calib" in out[0]["sets"]  # kalibrasyon maddesi hep kalır
+    assert all("repeat" not in r["sets"] for r in out if "unsampled" in r["sets"])
+
+    pairs = [{"id": f"pseg_{i:03d}", "key": {}, "ctx": {}, "sets": ["repeat"]} for i in range(200)]
+    out = apply_scope("judge_pairwise_segment", pairs)
+    n = sum("repeat" in r["sets"] for r in out)
+    assert n == 100 and n + sum("repeat_dropped" in r["sets"] for r in out) == 200
+    same = apply_scope("judge_tone", [{"id": "x", "key": {}, "ctx": {}, "sets": ["repeat"]}])
+    assert same[0]["sets"] == ["repeat"]
+
+
+def test_runner_effort_flag():
+    from pathlib import Path
+
+    from tutor_eval.judge.runner import EFFORT, command
+
+    cmd = command(["claude"], "sonnet", "p", Path("/x"), EFFORT.get("sonnet"))
+    assert cmd[-2:] == ["--effort", "low"]
+    assert "--effort" not in command(["claude"], "haiku", "p", Path("/x"), EFFORT.get("haiku"))

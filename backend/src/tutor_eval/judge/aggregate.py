@@ -29,8 +29,13 @@ DETECT_MIN, FALSE_ALARM_MAX = 0.8, 0.1  # hata ekleme eşikleri (degerlendirme_p
 
 
 def records(root: Path, task: str) -> list[dict]:
-    """Model puanlarına giren maddeler: bilinen hata ekleme maddeleri (`perturb`) hariç."""
-    return [r for r in all_records(root, task) if "perturb" not in r["sets"]]
+    """Model puanlarına giren maddeler: bilinen hata ekleme (`perturb`) ve kapsam dışı
+    (`unsampled`) maddeler hariç."""
+    return [
+        r
+        for r in all_records(root, task)
+        if "perturb" not in r["sets"] and "unsampled" not in r["sets"]
+    ]
 
 
 def krippendorff_alpha(units: list[list], level: str = "nominal") -> float | None:
