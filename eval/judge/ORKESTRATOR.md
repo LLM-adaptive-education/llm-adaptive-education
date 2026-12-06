@@ -1,5 +1,7 @@
 # Hakem orkestratörü talimatı
 
+> **4 Aralık'tan beri tam çalıştırma orkestratörsüz yapılır:** `uv run python -m tutor_eval.judge run GÖREV HAKEM [--set all|repeat|…] [--max-groups G] [--parallel 4]` (`judge/runner.py`). Betik aşağıdaki döngünün aynısını kodla yürütür (her grup temiz bağlamlı ayrı bir `claude -p`, aynı prompt, yalnızca Read/Write, tam model kimliği) ve sonda `validate` çalıştırır. Geçersiz cevaplar için karar (düzeltme ya da `retire`) yine bu dosyadaki kurallarla elle verilir. Neden: Opus orkestratör kalibrasyonda kotanın yarısından fazlasını harcadı (docs/degerlendirme_plani.md, "Orkestratörsüz çalıştırma"). Bu talimat kalibrasyonun nasıl yapıldığının kaydıdır.
+
 Bu dosya, hakem değerlendirmesini yürüten Claude Code oturumunun (orkestratör) izlediği adımlardır. Yöntem ve kararlar: [docs/degerlendirme_plani.md](../../docs/degerlendirme_plani.md) ("Hakem çalıştırma yöntemi"), ölçütler: [docs/hakem_rubrigi.md](../../docs/hakem_rubrigi.md). Komutlar `backend/` klasöründen çalışır.
 
 ## Kurallar
@@ -40,7 +42,7 @@ Aynı anda en fazla 4 subagent çalıştır.
 | --- | --- | --- |
 | `judge_faithfulness` | haiku | 4 |
 | `judge_faithfulness_verify` | sonnet | 4 |
-| `judge_segment_checklist` | haiku | 5 |
+| `judge_segment_checklist` | sonnet (4 Aralık kalibrasyonundan sonra) | 5 |
 | `judge_lesson_checklist` | haiku | 3 |
 | `judge_storyboard_checklist` | haiku | 3 |
 | `judge_pairwise_segment` | sonnet | 5 |

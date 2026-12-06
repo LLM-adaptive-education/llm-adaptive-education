@@ -337,3 +337,74 @@ def test_human_form_and_agreement(tmp_path):
     row = human_agreement(tmp_path)["ben"][task]
     assert row["sonnet"]["hepsi"]["agree"] == 1.0 and row["sonnet"]["hepsi"]["n"] == 4
     assert row["haiku"]["hepsi"]["n"] == 0
+
+
+FAKE_CLAUDE = """
+import json, os, re, sys
+argv = sys.argv[1:]
+paths = re.findall(r"→ cevap: `([^`]+)`", argv[argv.index("-p") + 1])
+LIMIT_MSG = "You've hit your session limit · resets 9:50pm (Europe/Istanbul)"
+if os.environ.get("FAKE_MODE") == "limit":
+    print(json.dumps({"is_error": True, "result": LIMIT_MSG}))
+    sys.exit(1)
+if os.environ.get("FAKE_MODE") == "limit_hang":  # ilki kota mesajı verir, diğerleri asılı kalır
+    try:
+        os.close(os.open(os.environ["FAKE_MARKER"], os.O_CREAT | os.O_EXCL))
+        print(json.dumps({"is_error": True, "result": LIMIT_MSG}))
+        sys.exit(1)
+    except FileExistsError:
+        import time
+        time.sleep(60)
+for p in paths[: len(paths) - (os.environ.get("FAKE_MODE") == "skip_last")]:
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w").write(os.environ["FAKE_ANSWER"])
+model = os.environ.get("FAKE_MODEL") or argv[argv.index("--model") + 1]
+print(json.dumps({"is_error": False, "total_cost_usd": 0.01, "num_turns": 2, "usage": {},
+                  "modelUsage": {model: {}}}))
+"""
+
+
+def test_runner_with_fake_claude(tmp_path, monkeypatch):
+    import sys
+
+    from tutor_eval.judge.runner import run
+
+    root = tmp_path / "root"
+    write_items(root, "judge_tone", [tone_item(i) for i in range(7)])
+    fake = tmp_path / "fake_claude.py"
+    fake.write_text(FAKE_CLAUDE, encoding="utf-8")
+    monkeypatch.setenv("FAKE_ANSWER", json.dumps(TONE))
+    cmd = [sys.executable, str(fake)]
+    quiet = lambda _: None  # noqa: E731
+
+    out = run(root, "judge_tone", "haiku", n=2, max_groups=2, claude=cmd, say=quiet)
+    assert out["answers_written"] == 4 and out["validate"]["ok"] == 4 and out["left"] == 3
+    batches = (root / "judge_tone" / "batches.jsonl").read_text().splitlines()
+    assert len(batches) == 2 and "cli;" in json.loads(batches[0])["note"]
+
+    monkeypatch.setenv("FAKE_MODE", "skip_last")
+    out = run(root, "judge_tone", "haiku", n=2, max_groups=1, claude=cmd, say=quiet)
+    assert out["answers_written"] == 1 and out["error_groups"] == 1 and out["left"] == 2
+
+    monkeypatch.setenv("FAKE_MODE", "limit")
+    out = run(root, "judge_tone", "haiku", n=1, parallel=1, claude=cmd, say=quiet)
+    assert out["stopped"].startswith("kota") and out["groups_run"] == 1 and out["left"] == 2
+
+    # kota mesajı gelince asılı kalan diğer süreçler sonlandırılır, beklenmez
+    import time
+
+    monkeypatch.setenv("FAKE_MODE", "limit_hang")
+    monkeypatch.setenv("FAKE_MARKER", str(tmp_path / "marker"))
+    t0 = time.monotonic()
+    out = run(root, "judge_tone", "haiku", n=1, parallel=2, claude=cmd, say=quiet)
+    assert time.monotonic() - t0 < 20
+    assert out["stopped"].startswith("kota") and out["answers_written"] == 0 and out["left"] == 2
+
+    # yanlış model: cevap kullanılmaz, kenara alınır, çalıştırma durur
+    monkeypatch.delenv("FAKE_MODE")
+    monkeypatch.setenv("FAKE_MODEL", "claude-haiku-4-5")
+    out = run(root, "judge_tone", "haiku", n=1, parallel=1, claude=cmd, say=quiet)
+    assert out["stopped"].startswith("model uyuşmuyor") and out["answers_written"] == 0
+    assert out["left"] == 2 and list(
+        (root / "judge_tone" / "answers" / "haiku").glob("*.wrong_model.json")
+    )

@@ -6,6 +6,7 @@ Kullanım (backend klasöründen):
     uv run python -m tutor_eval.judge prepare-perturb         # bilinen hata ekleme maddeleri
     uv run python -m tutor_eval.judge human-form              # insan etiketleme formu (HTML)
     uv run python -m tutor_eval.judge next TASK JUDGE [--set all|calib|pilot|repeat] [--n 5]
+    uv run python -m tutor_eval.judge run TASK JUDGE [--set …] [--max-groups G]  # orkestratörsüz
     uv run python -m tutor_eval.judge log TASK JUDGE ID...     # orkestratörün grup kaydı
     uv run python -m tutor_eval.judge validate TASK JUDGE [--repeat]
     uv run python -m tutor_eval.judge retire TASK JUDGE [--repeat]   # düzeltilemeyeni kenara al
@@ -43,6 +44,15 @@ def main() -> None:
     p.add_argument("judge", choices=["haiku", "sonnet"])
     p.add_argument("--set", default="all", choices=["all", "calib", "pilot", "repeat", "perturb"])
     p.add_argument("--n", type=int, default=5)
+    p = sub.add_parser("run", help="orkestratörsüz: her grup için ayrı bir `claude -p`")
+    p.add_argument("task", choices=list(TASKS))
+    p.add_argument("judge", choices=["haiku", "sonnet"])
+    p.add_argument("--set", default="all", choices=["all", "calib", "pilot", "repeat", "perturb"])
+    p.add_argument("--n", type=int, default=None, help="grup büyüklüğü (varsayılan: görev tablosu)")
+    p.add_argument("--parallel", type=int, default=4)
+    p.add_argument("--max-groups", type=int, default=None)
+    p.add_argument("--claude-cmd", default="claude", help="test için sahte komut verilebilir")
+    p.add_argument("--dry-run", action="store_true", help="çalıştırma, komutu göster")
     p = sub.add_parser("log")
     p.add_argument("task", choices=list(TASKS))
     p.add_argument("judge")
@@ -102,6 +112,25 @@ def main() -> None:
                 pending(root, args.task, args.judge, args.set, args.n), ensure_ascii=False, indent=1
             )
         )
+    elif args.cmd == "run":
+        import shlex
+
+        from .runner import run
+
+        result = run(
+            root,
+            args.task,
+            args.judge,
+            args.set,
+            args.n,
+            args.parallel,
+            args.max_groups,
+            shlex.split(args.claude_cmd),
+            args.dry_run,
+        )
+        print(json.dumps(result, ensure_ascii=False), flush=True)
+        if result.get("stopped"):
+            raise SystemExit(3)  # kabuk döngüsü sonraki göreve geçmesin (`|| break`)
     elif args.cmd == "log":
         print(
             json.dumps(

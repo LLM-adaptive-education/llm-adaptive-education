@@ -139,8 +139,8 @@ Toplam para: üretim ~$13–15 (EVREN hariç), değerlendirme ~$25–30 (26 Kas�
 
 | Model | Rol | Neden |
 | --- | --- | --- |
-| Claude Sonnet 5.5 (`claude-sonnet-5-5`) | **Hakem:** ikili karşılaştırma, sadakatin ikinci aşaması ("çelişiyor" denen ifadelerin yeniden kontrolü) | Claude üretici listesinde yok; bütün üretici modelleri aynı ölçekle puanlayabilir (kendi ailesini kayırma sorunu yok) |
-| Claude Haiku 5.5 (`claude-haiku-5-5`) | **Hakem:** kontrol listeleri, sadakatin ilk aşaması (ifade çıkarma ve etiketleme), ton tahmini | Basit, kısa kararlar; kotayı az harcar. Kalibrasyonda bir görevde yetersiz çıkarsa o görev Sonnet'e geçer |
+| Claude Sonnet 5.5 (`claude-sonnet-5-5`) | **Hakem:** ikili karşılaştırma, segment kontrol listesi (4 Aralık kalibrasyonundan sonra), sadakatin ikinci aşaması ("çelişiyor" denen ifadelerin yeniden kontrolü) | Claude üretici listesinde yok; bütün üretici modelleri aynı ölçekle puanlayabilir (kendi ailesini kayırma sorunu yok) |
+| Claude Haiku 5.5 (`claude-haiku-5-5`) | **Hakem:** ders ve senaryo kontrol listeleri, sadakatin ilk aşaması (ifade çıkarma ve etiketleme), ton tahmini | Basit, kısa kararlar; kotayı az harcar. Kalibrasyonda bir görevde yetersiz çıkarsa o görev Sonnet'e geçer |
 | Claude Haiku 5.5 (`claude-haiku-5-5`) | Çözücü (cevaplanabilirlik, D2), kaynakla ve kaynaksız | 3 Aralık kararı; hakemle aynı yöntemle (abonelik, subagent). Önceki plan: `gpt-4o-mini`, Qwen2.5-7B ve Kumru-2B (farklı güç seviyeleri) |
 
 `gpt-4.1` ikinci hakem olarak çıkarıldı (3 Aralık): OpenAI modelleri (`gpt-6-luna`, `gpt-6.1-terra`) artık üretici listesinde ve API bütçesi kullanılmıyor. Çözücü olarak yalnızca Haiku kullanılır (3 Aralık). Kaynakla koşul cevap anahtarı hatalarını ve kaynakla cevaplanamayan soruları bulur; asıl kazanç buradadır. Kaynaksız koşulda Haiku güçlü bir model olduğundan yüksek doğru oranı "soru ipucu veriyor" değil "soru genel bilgiyle çözülebiliyor" diye yorumlanır; ipucu sızıntısı ayrıca kod metrikleriyle ölçülür (en uzun şık, kökle örtüşen şık; `tutor_eval.metrics.agent1`). Raporda sınırlama olarak yazılır. Zayıf çözücü (Qwen2.5-7B, Kumru-2B) ve `gpt-4o-mini` çıkarıldı.
@@ -154,6 +154,7 @@ Hakemler arası uyum Sonnet ile Haiku arasında ölçülür; aynı aileden olduk
 Hakem çağrıları API'den değil, Claude aboneliğinden (Claude Code) yapılır; para maliyeti yoktur, sınır abonelik kotasıdır. 26 Kasım'daki "üyelik yalnızca küçük işlerde kullanılır" kararının yerini alır.
 
 - **Orkestratör ve subagent'lar:** Bir Claude Code oturumu orkestratördür. İş maddelerini subagent'lara dağıtır; her subagent'a birkaç madde ve hakem modeli (Sonnet ya da Haiku) verilir. Subagent maddeyi okur, prompt'u uygular ve cevabı JSON dosyası olarak verilen yere yazar. Orkestratörün izlediği adımlar bir talimat dosyasında yazılıdır; iş yarıda kalırsa bir sonraki oturum kaldığı yerden sürdürür.
+- **Orkestratörsüz çalıştırma (karar, 4 Aralık):** Kalibrasyonda orkestratör oturumu (Opus) kotanın ~%53'ünü harcadı (oturum kayıtlarındaki token sayımından, API fiyatı karşılığı: orkestratör 42 $, hakemler 37 $); her adımda büyüyen bağlamını yeniden okuyor. Tam çalıştırma bu yüzden bir betikle yapılır (`python -m tutor_eval.judge run GÖREV HAKEM`, `judge/runner.py`): her grup için temiz bağlamlı ayrı bir `claude -p` süreci, prompt subagent prompt'unun aynısı, yalnızca Read ve Write araçları, tam model kimliği (`claude-haiku-5-5`, `claude-sonnet-5-5`). Hakem tarafı (model, madde, talimat, temiz bağlam) kalibrasyondakiyle aynıdır; fark, projenin CLAUDE.md'sinin, MCP sunucularının ve skill'lerin yüklenmemesidir. Grup başına maliyet, tur ve token `<görev>/cli_runs.jsonl`'a yazılır; cevabı veren model kimliği her grupta denetlenir. Kota hatasında yeni grup başlatılmaz, sonraki çalıştırma kaldığı yerden sürer. Not: `--model haiku` kısaltması Haiku 4.5'e gidiyor (4 Aralık denemesi; o 20 cevap `runs/eval_arsiv/judge_cli_deneme_haiku45/`'e taşındı).
 - **İş maddeleri kodla hazırlanır:** Bir betik `runs/eval/` çıktılarından her görev için madde dosyaları üretir (prompt metni ve girdiler, `judge_*.md` dosyalarından aynen). Model adı ve çıktının yolu maddede yer almaz; madde kimlikleri modeli belli etmez. Subagent `runs/eval/`'i doğrudan okumaz, yalnızca kendi maddelerini okur. Hangi maddenin hangi modele ait olduğu ayrı bir eşleme dosyasındadır.
 - **Kayıt yeri:** Madde dosyaları ve ham hakem cevapları `runs/eval_judge/<görev>/` altında (git'e girmez); her cevapta hakem modeli, tarih ve Claude Code sürümü yazılır. Doğrulanmış puanların özeti `eval/judge/scores.json` ve `eval/judge/README.md` (git'e girer).
 - **Şema doğrulaması kodda:** Abonelikte JSON şeması modele zorlanamaz. Bir betik her cevabı `judge/models.py`'deki Pydantic şemasıyla doğrular. Şemaya uymayan cevap **silinmez**: ham hâli olduğu gibi kalır ve "hatalı" diye işaretlenir. Hata yalnızca biçimdeyse (JSON sözdizimi, alan adı, etiketin yazımı) elle düzeltilir; düzeltilmiş hâl ayrı bir dosyaya yazılır ve ne değiştiği not edilir. Düzeltme hakemin kararını (etiket, puan) asla değiştirmez. Elle düzeltilemeyen madde yeniden puanlatılır; eski cevap yine silinmez. Hata ve düzeltme sayıları raporlanır.
@@ -172,6 +173,26 @@ Hakem çağrıları API'den değil, Claude aboneliğinden (Claude Code) yapılı
 - **İnsan etiketi ve hata ekleme olmayan görevler:** Ders ve senaryo kontrol listeleri ile senaryo karşılaştırmasında yalnızca Haiku–Sonnet uyumu (kalibrasyon kümesi) raporlanır; aynı aileden iki hakemin uyumu zayıf kanıttır, raporda sınırlılık olarak yazılır.
 - Ton tahmini ve çözücü için insan etiketi gerekmez: doğru cevap (seçilen ton, cevap anahtarı) bilinir.
 - Kalibrasyon sonucuna göre her görev için hakem seçilir: Haiku bir görevde Sonnet kadar başarılıysa (hata yakalama ve insanla uyum) o görevde Haiku kullanılır.
+
+**Kalibrasyon sonucu (4 Aralık):** `python -m tutor_eval.judge aggregate` (`perturb`, `human`, `agreement` bölümleri); etiketleyen: proje sahibi (`runs/eval_judge/insan/etiket_yunus.json`, 30 + 30 madde).
+
+| Görev | Ölçüt | Haiku | Sonnet | Karar |
+| --- | --- | --- | --- | --- |
+| Sadakat | bozuk sayıyı yakalama / yanlış alarm | 30/30 / 0 | 30/30 / 0 | Haiku (aşama 2 Sonnet, 30/30 doğruladı) |
+| İkili karşılaştırma (segment) | bozuk segmenti eleme (bozuk hâl uzunken) | %90 (%90) | %100 (%100) | Sonnet; eşik notu aşağıda |
+| | insanla α (beraberlik hariç) | 0,60 (0,70) | 0,65 (0,77); %95 GA 0,36–0,87 | |
+| Segment kontrol listesi | insanla α, bütün maddeler | 0,74 | 0,84 | **Sonnet'e geçti** |
+| | α ≥ 0,667 olan madde | 7/14 | 10/14 | |
+| | K13'te bozulmamış hâle yanlış alarm | %40 | %10 | |
+| Ders kontrol listesi | Haiku–Sonnet α | 0,62–0,83 | | Haiku |
+| Senaryo kontrol listesi | Haiku–Sonnet α (uyum %85–100) | –0,05–1,0 | | Haiku |
+| Senaryo karşılaştırması | Haiku–Sonnet α | 0,69 | | Sonnet |
+| Ton | Haiku–Sonnet α | 0,85 | | Haiku |
+
+- **Segment kontrol listesi Sonnet'e geçti** (kullanıcı kararı): Haiku ile K8 (derinlik uygun mu, kişiselleştirmenin doğrudan ölçüsü; insanla α 0,23) ve K4 (somut örnek, 0,59) raporlanamıyordu; Sonnet'te 0,74 ve 0,71. Haiku hata yönü maddeye göre değişiyor: K1 ve K13'te insandan sert, K3, K4 ve K8'de yumuşak. Bedel: kalan hakem işinin kotası ~%20 artar.
+- **Hakemle raporlanmayan segment maddeleri (Sonnet):** K1 (α 0,39), K3 (0,61), K13 (0,59) insanla uyumda; K12 hata eklemede (iki hakem de %60; kaçan 4 maddenin 2'sinde eklenen sahne kısa bir hatırlatma ya da başlık sahnesiydi, bozma zayıftı; çıkarılınca da %75). Raporda "hakemle ölçülemedi" diye yer alır. K2, K7 ve K14'te cevapların neredeyse hepsi "evet" olduğundan α anlamsızlaşıyor (uyum %97–100); bunlar uyum yüzdesiyle raporlanır.
+- **İkili karşılaştırma eşiğin altında, Sonnet'le raporlanır (karar, sonuçlar görüldükten sonra; raporda yazılır):** Önceden konan eşik α ≥ 0,667 idi; Sonnet beraberlik dahil 0,65 aldı. Gerekçe: anlaşmazlığın çoğu insanın "berabere" dediği 4 maddeden geliyor (Sonnet beraberliği nadiren veriyor), beraberlik hariç 23/26 uyum (α 0,77); 30 maddede güven aralığı eşiği içine alıyor; hata eklemede 20/20 ve uzunluk yanlılığı görülmedi. Raporda: eşik, gerçekleşen α, beraberlik hariç α ve güven aralığı; Sonnet'in az beraberlik vermesi yakın modeller arasındaki farkı büyütebileceği için Bradley–Terry puanları güven aralığıyla verilir ve aralıkları çakışan modeller "ayırt edilemedi" diye yazılır; tek etiketleyen olduğu için insanlar arası uyum ölçülemedi.
+- Ders ve senaryo kontrol listeleri, senaryo karşılaştırması ve ton için insan etiketi ya da hata ekleme yok; karar yalnızca Haiku–Sonnet uyumuna dayanır (sınırlılık).
 
 ### Seçilmeyenler
 
@@ -213,7 +234,7 @@ Numaralar [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md)'deki öncel
 - Agent 2 karşılaştırmasında Agent 3 yoktur, senaryo tek başına puanlanır; Agent 3 karşılaştırmasında senaryo Gemini'ninkidir. Her fark hangi role ait olduğu bilinerek ölçülür.
 - **Kalite ölçümü (karar, 3 Aralık):** 1–5 puanlı rubrik (R1–R7) yerine iki yöntem. Neden: LLM hakemlerin mutlak 1–5 puanları kararsızdır ve orta değerlere yığılır; yedi ayrı sıralı ölçütte insanlar arası α ≥ 0,667 de zordur; elle etiketleme ağırdır. Ayrıntı: [hakem_rubrigi.md](hakem_rubrigi.md).
     - **İkili karşılaştırma (Sonnet):** Aynı yuvadaki (aynı konu, profil ve segment; Agent 2'de aynı konu ve profil) iki modelin çıktısı yan yana verilir; hakem hangisinin bu öğrenciye daha iyi öğrettiğini seçer (berabere olabilir). Bütün modeller aynı girdiyle ürettiği için karşılaştırma adildir. Sonuçlardan Bradley–Terry yöntemiyle her rol için model sıralaması ve puanı (bootstrap güven aralığıyla) çıkar; karar matrisinin (D9) kalite sütunu budur. Çiftler her modelin eşit sayıda karşılaştırılacağı biçimde örneklenir. Agent 3: 60 yuva × ~6 çift ≈ 360 karşılaştırma; Agent 2 (yalnızca r1): 12 yuva × ~12 çift ≈ 144. Sıra etkisi için çiftlerin ~%20'si ters sırayla yeniden sorulur.
-    - **Evet/hayır kontrol listesi (Haiku):** Rubrik ölçütleri tek tek evet/hayır sorularına çevrildi (segment, ders ve senaryo düzeyi); her soru bir P kuralına bağlıdır. Metrik: model başına her maddenin "evet" oranı (uygulanamaz olanlar hariç).
+    - **Evet/hayır kontrol listesi (segment: Sonnet, 4 Aralık kalibrasyonundan sonra; ders ve senaryo: Haiku):** Rubrik ölçütleri tek tek evet/hayır sorularına çevrildi (segment, ders ve senaryo düzeyi); her soru bir P kuralına bağlıdır. Metrik: model başına her maddenin "evet" oranı (uygulanamaz olanlar hariç).
 - Agent 2: senaryonun planla uyumu (segment sırası, bütün ana kavramlar var mı) ve P-kural uyarıları (kod); senaryo kontrol listesi ve ikili karşılaştırma (hakem, yalnızca r1 tekrarları: 108 senaryo).
 - Agent 3:
     - Kural uyarı oranı (`llm_warnings/`): P28 kelime sayısı, P42 bölge vb.

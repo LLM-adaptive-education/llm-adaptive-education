@@ -197,7 +197,13 @@ def summary(root: Path) -> dict[str, dict]:
                 done = sum(load_answer(root, task, judge, r, repeat) is not None for r in pool)
                 raw = answer_dir(root, task, judge, repeat)
                 n_raw = (
-                    len([p for p in raw.glob("*.json") if ".invalid_" not in p.name])
+                    len(
+                        [
+                            p
+                            for p in raw.glob("*.json")
+                            if ".invalid_" not in p.name and ".wrong_model" not in p.name
+                        ]
+                    )
                     if raw.exists()
                     else 0
                 )

@@ -33,7 +33,7 @@ Bu dosya bir kayıt defteridir: kararlar burada alınmaz. Bir bulgu kural ya da 
 | Değerlendirme üretimi | Yerel Qwen modelleri Agent 1'de ön testi son teste kopyalıyor (42–44 soru) ve ana kavramların çoğunu ölçmüyor | P2 | 3 Aralık |
 | Değerlendirme (kod metrikleri) | P28 (kelime sayısı) uyarısı bütün modellerde sık; 9 modelin 8'inde 60 çağrıda 17–54 uyarı | P28 | 3 Aralık |
 | Değerlendirme (kod metrikleri) | Simüle öğrencide çıkarımla 0 verilen birimlerin gerçekte bilinen oranı ileri profilde ~%80 | P44 | 3 Aralık |
-| Hakem pilotu | İkili karşılaştırmada olası sıra yanlılığı; sadakatte "contradicted" etiketi yok; Haiku alıntıları bazen özet | — | 3 Aralık |
+| Hakem | İkili karşılaştırmanın insanla α'sı eşiğin hemen altında (Sonnet 0,65; beraberliklerden); segment maddeleri K1, K3, K12, K13 hakemle ölçülemiyor | — | 4 Aralık |
 
 ---
 
@@ -121,3 +121,18 @@ Kaynak: oturum notu; ham cevaplar `runs/eval_judge/` altında (burada yeniden sa
 - Segment kontrol listesi: 140 kararın 129'unda aynı cevap (%92).
 - Sadakat: hiçbir maddede "contradicted" etiketi yok; ikinci aşama (Sonnet ile yeniden kontrol) tam çalıştırmada neredeyse hiç devreye girmeyecek. Kanıt alıntılarının çoğu konu bilgisinde birebir geçiyor (Haiku 87/94, Sonnet 90/96); kalanlar özet ya da formül yazımı farkı. Alınan önlem: alıntı kodla denetleniyor (`judge/checks.py`, `evidence_in_source`); geçmeyen alıntı cevabı geçersiz kılmaz, puanlarda model başına `evidence_not_verbatim` olarak sayılır. "contradicted" yokluğu kalibrasyonda insan etiketiyle sınanacak: **açık**.
 - Süreç: bir subagent dosyayı `Write` yerine `Bash` ile yazdı; bir başkası ilgisiz bir araç (Docs) çağırdı. Alınan önlem: subagent prompt'u yalnızca Read ve Write'a izin veriyor, kanıtın birebir kopyalanmasını istiyor; orkestratör başka araç çağrısını grup notuna yazıyor (`eval/judge/ORKESTRATOR.md`). Durum: **çözüldü** (3 Aralık).
+
+## 4 Aralık — Hakem kalibrasyonu, hata ekleme ve orkestratörsüz çalıştırma
+
+Kaynak: `python -m tutor_eval.judge aggregate` (`perturb`, `human`, `agreement`); oturum kayıtlarındaki token sayımları (Claude Code `~/.claude/projects/…`); `runs/eval_judge/*/cli_runs.jsonl`. Kararlar: [degerlendirme_plani.md](degerlendirme_plani.md), "Kalibrasyon sonucu".
+
+- Kalibrasyon kümesi (iki hakem) ve 80 hata ekleme maddesi bitti; bütün cevaplar şemaya uydu, düzeltme ve kenara alma yok. Kalibrasyon sadakatinde yine hiç "contradicted" yok; hata eklemede iki hakem de 30 sayı değişikliğinin hepsini yakaladı (aşama 2 Sonnet 30/30 doğruladı). **Kabul:** sadakat hakemi bozuk sayıyı yakalıyor; gerçek çıktılarda çelişki azlığı hakemin körlüğü değil.
+- Pilotta görülen olası sıra yanlılığı (Haiku "A" 13/20): hata eklemede asıl hâlin yeri dengeli; Haiku 18/20, Sonnet 20/20 doğru seçti. **Kabul.**
+- K12 (önceki segmenti tekrar etmeme) iki hakemde de %60 yakalama (aynı 6/10). Kaçanların 2'sinde ödünç alınan sahne kısa bir hatırlatma ya da başlık sahnesiydi (`perturb.py` bozması zayıf). **Kabul:** K12 hakemle raporlanmaz.
+- Haiku'nun segment kontrol listesindeki hatası tek yönlü değil: K1 ve K13'te insandan sert (K13'te 4'e karşı 13 "hayır"), K3, K4 ve K8'de yumuşak. **Çözüldü (4 Aralık):** segment kontrol listesi Sonnet'e geçti.
+- İnsan etiketlemesinde 30 karşılaştırmanın 4'ü "berabere"; hakemler beraberliği nadiren veriyor (Sonnet 1, Haiku 1). İkili karşılaştırmanın insanla α'sı bu yüzden eşiğin altında (Sonnet 0,65). **Kabul:** raporda yazılır.
+- Orkestratör maliyeti: pilot ve kalibrasyonun üç orkestratör oturumunda Opus 42 $, hakem subagent'ları 37 $ (API fiyatı karşılığı); orkestratör her adımda ~170 bin token bağlamı yeniden okuyor (oturum başına ~180 çağrı, ~30M önbellek okuması). **Çözüldü (4 Aralık):** tam çalıştırma `judge run` betiğiyle, orkestratörsüz.
+- `claude -p --model haiku` kısaltması Haiku 4.5'e (`claude-haiku-4-5-20251001`) gitti; kalibrasyon `claude-haiku-5-5` ile yapılmıştı. İlk denemenin 20 ton cevabı `runs/eval_arsiv/judge_cli_deneme_haiku45/`'e taşındı. **Çözüldü:** betik tam model kimliğini veriyor ve cevabı veren modeli her grupta denetliyor (yanlışsa cevabı `.wrong_model.json` olarak kenara alır ve durur). Claude Code'un kendi yan işleri için Haiku 4.5 de kayıtta görünüyor; hakem cevabını 5.5 veriyor.
+- `claude -p` grup başına sabit yükü subagent'ınkinden büyük değil: 10 ton maddesi için ~36–41 bin önbellek yazımı (subagent: 45–52 bin).
+- İnsan etiket dosyası formdan `answers.json` adıyla geldi (form `etiket_<ad>.json` indiriyor; tarayıcı adı değiştirmiş olabilir); `etiket_yunus.json` olarak kopyalandı.
+- İlk tam çalıştırmada (4 Aralık akşamı; ton ve ders kontrol listesi bitti, senaryo kontrol listesinin 8. grubunda kota doldu) betik kota mesajını ("You've hit your session limit · resets …") tanımadı: aradığı ifadeler arasında "session limit" yoktu. Art arda 3 hata kuralıyla yeni grup başlatmadı ama sürmekte olan gruplar limitte asılı kaldı ve kabuk döngüsü sonraki göreve geçti; elle durduruldu. Veri kaybı yok: 9 yeni senaryo cevabı geçerli, yarım dosya yok; cevapsız maddeler yeniden sırada. Çıktı tamponlandığı için log dosyası eksikti (`cli_runs.jsonl` tamdı). **Çözüldü (6 Aralık):** mesaj tanınıyor; kota, yanlış model ya da art arda 3 hatada sürmekte olan süreçler sonlandırılıyor; komut 3 koduyla çıkıyor (kabuk döngüsü `|| break` ile duruyor); çıktı anında yazılıyor. Aynı çalıştırmada bir Haiku ders cevabının sonunda `}` eksikti; `fixed/` altında düzeltildi (not yazıldı).
