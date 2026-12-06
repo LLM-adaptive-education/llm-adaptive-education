@@ -35,12 +35,14 @@ MODEL_IDS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
 #   segmentlerinin yarısı (yukarı yuvarlanır). Seçim (konu, profil, segment) üzerinden yapılır;
 #   bütün modeller aynı plana göre aynı segmentleri ürettiğinden üç görevde de aynı segmentler
 #   seçilir. Kalibrasyon ve hata ekleme maddeleri her zaman kalır; tekrar kümesi örneklemle küçülür.
-# - Senaryo karşılaştırmasında tekrar kümesinin yarısı.
+# - Senaryo karşılaştırmasında tekrar kümesinin yarısı; segment kontrol listesinde (Sonnet)
+#   tekrar kümesi yok (Sonnet'in kendi kendisiyle uyumu yalnızca segment karşılaştırmasında).
 # - Ayna maddeleri (aynı çift, ters sıra; konum yanlılığı) örneklemden sonra en fazla MIRROR_KEEP.
 # Seçim madde kimliğinin özetiyle yapılır; aynı girdiyle hep aynı sonuç. items.jsonl değişmez:
 # kapsam `records` okunurken kümelere yansıtılır (`unsampled`, `repeat_dropped`).
 SAMPLE_HALF = {"judge_segment_checklist", "judge_faithfulness", "judge_pairwise_segment"}
 REPEAT_HALF = {"judge_pairwise_storyboard"}
+NO_REPEAT = {"judge_segment_checklist"}
 MIRROR_KEEP = {"judge_pairwise_segment": 20, "judge_pairwise_storyboard": 10}
 FENCE = re.compile(r"^\s*```(?:json)?\s*\n(.*)\n\s*```\s*$", re.S)
 
@@ -63,7 +65,7 @@ def _sampled_segments(recs: list[dict]) -> set[tuple]:
 
 
 def apply_scope(task: str, recs: list[dict]) -> list[dict]:
-    """Kapsam daraltmasını kümelere yansıtır (bkz. SAMPLE_HALF, REPEAT_HALF, MIRROR_KEEP)."""
+    """Kapsam daraltmasını kümelere yansıtır (bkz. yukarıdaki kapsam tabloları)."""
     if task in SAMPLE_HALF:
         keep = _sampled_segments([r for r in recs if "perturb" not in r["sets"]])
         for r in recs:
@@ -72,6 +74,10 @@ def apply_scope(task: str, recs: list[dict]) -> list[dict]:
                 continue
             if (k.get("topic"), k.get("profile"), k.get("segment")) not in keep:
                 r["sets"] = [s for s in r["sets"] if s != "repeat"] + ["unsampled"]
+    if task in NO_REPEAT:
+        for r in recs:
+            if "repeat" in r["sets"]:
+                r["sets"] = [s for s in r["sets"] if s != "repeat"] + ["repeat_dropped"]
     if task in REPEAT_HALF:
         reps = sorted((r for r in recs if "repeat" in r["sets"]), key=lambda r: _rank(r["id"]))
         for r in reps[(len(reps) + 1) // 2 :]:

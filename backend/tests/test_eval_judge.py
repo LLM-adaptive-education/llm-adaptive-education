@@ -432,7 +432,7 @@ def test_scope_samples_segments_and_halves_repeats():
     assert len(by_model["m2"]) == 3  # 5 segmentin yarısı, yukarı yuvarlanır
     assert by_model["m2"] <= by_model["m1"]  # bütün modellerde aynı segmentler (+ kalibrasyon)
     assert "seg_00" in kept and "calib" in out[0]["sets"]  # kalibrasyon maddesi hep kalır
-    assert all("repeat" not in r["sets"] for r in out if "unsampled" in r["sets"])
+    assert all("repeat" not in r["sets"] for r in out)  # Sonnet kontrol listesinde tekrar yok
 
     pairs = [{"id": f"pst_{i:03d}", "key": {}, "ctx": {}, "sets": ["repeat"]} for i in range(200)]
     out = apply_scope("judge_pairwise_storyboard", pairs)

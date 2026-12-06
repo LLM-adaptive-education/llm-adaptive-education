@@ -46,7 +46,7 @@ Aynı anda en fazla 4 subagent çalıştır.
 | `judge_lesson_checklist` | haiku | 3 |
 | `judge_storyboard_checklist` | haiku | 3 |
 | `judge_pairwise_segment` | sonnet | 5 |
-| `judge_pairwise_storyboard` | sonnet | 3 |
+| `judge_pairwise_storyboard` | haiku (6 Aralık; kalibrasyonda sonnet de) | 3 |
 | `judge_tone` | haiku | 10 |
 | `solver` | haiku | 4 |
 

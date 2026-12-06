@@ -158,9 +158,9 @@ Hakem çağrıları API'den değil, Claude aboneliğinden (Claude Code) yapılı
 - **Kota için kapsam daraltma (karar, 6 Aralık):** Kalan işin ~%90'ı Sonnet'ti ve Haiku kayıtlarında çıktı token'ının neredeyse tamamı düşünmeydi (cevap ~100 token, madde başına ~8.800 çıktı token'ı). Üç değişiklik, ayrıca sınanmadan:
     - Sonnet tam çalıştırmada `--effort low` ile çalışır (`runner.EFFORT`); Haiku varsayılan seviyede kalır. Sonnet'in kalibrasyon cevapları (segment kontrol listesi 80, ikili karşılaştırmalar 70 ve 20) varsayılan seviyeyle yazılmıştı; kalibrasyonun tam çalıştırmadaki ayarı doğrudan ölçmediği raporda sınırlılık olarak yazılır. Her grubun seviyesi `cli_runs.jsonl`'da.
     - Segment düzeyindeki üç görev (kontrol listesi, sadakat, ikili karşılaştırma) her dersin segmentlerinin yarısında (yukarı yuvarlanır) puanlanır: 60 segment yuvasının 33'ü. Bütün modeller aynı plana göre aynı segmentleri ürettiği için seçim (konu, profil, segment) üzerinden yapılır; üç görevde de aynı segmentler seçilir. Kalibrasyon ve hata ekleme maddeleri her zaman kalır. Model başına: kontrol listesi ve sadakat ~60 yerine ~36 segment, ikili karşılaştırma 80 yerine ~44 karşılaştırma. Sadakat aşama 2 yalnızca seçilen segmentlerden hazırlanır.
-    - Tekrar kümeleri örneklemle küçülür (segment kontrol listesi 37, sadakat 22, ikili karşılaştırma 23); senaryo karşılaştırmasında yarıya iner (12→6).
+    - Tekrar kümeleri örneklemle küçülür (sadakat 22, ikili karşılaştırma 23); senaryo karşılaştırmasında yarıya iner (12→6). Segment kontrol listesinde (Sonnet) tekrar kümesi yok; Sonnet'in kendi kendisiyle uyumu yalnızca segment karşılaştırmasında ölçülür.
     - Ayna maddeleri (aynı çift ters sırada; konum yanlılığı) segment karşılaştırmasında 72→20, senaryo karşılaştırmasında 30→10.
-    - Senaryo karşılaştırması daraltılmadı: model başına 32 karşılaştırma; yarıya inerse 9 modelin güven aralıkları büyük ölçüde çakışır.
+    - Senaryo karşılaştırması daraltılmadı (model başına 32 karşılaştırma; yarıya inerse 9 modelin güven aralıkları büyük ölçüde çakışır) ama **Haiku'yla puanlanır**: bu görevde insan etiketi ve hata ekleme yok, tek kanıt Haiku–Sonnet uyumu (α 0,69, eşiğin üstünde); Sonnet madde başına ~10 kat pahalı. Sonnet'in 20 kalibrasyon cevabı kalır.
     - Seçim madde kimliğinin özetiyle yapılır, `items.jsonl` değişmez; kapsam okunurken kümelere `unsampled` ve `repeat_dropped` olarak yansır (`store.apply_scope`). Seçim dışı maddeler (daraltmadan önce puanlanmış birkaç sadakat maddesi dahil) puanlara girmez.
 - **İş maddeleri kodla hazırlanır:** Bir betik `runs/eval/` çıktılarından her görev için madde dosyaları üretir (prompt metni ve girdiler, `judge_*.md` dosyalarından aynen). Model adı ve çıktının yolu maddede yer almaz; madde kimlikleri modeli belli etmez. Subagent `runs/eval/`'i doğrudan okumaz, yalnızca kendi maddelerini okur. Hangi maddenin hangi modele ait olduğu ayrı bir eşleme dosyasındadır.
 - **Kayıt yeri:** Madde dosyaları ve ham hakem cevapları `runs/eval_judge/<görev>/` altında (git'e girmez); her cevapta hakem modeli, tarih ve Claude Code sürümü yazılır. Doğrulanmış puanların özeti `eval/judge/scores.json` ve `eval/judge/README.md` (git'e girer).
@@ -193,7 +193,7 @@ Hakem çağrıları API'den değil, Claude aboneliğinden (Claude Code) yapılı
 | | K13'te bozulmamış hâle yanlış alarm | %40 | %10 | |
 | Ders kontrol listesi | Haiku–Sonnet α | 0,62–0,83 | | Haiku |
 | Senaryo kontrol listesi | Haiku–Sonnet α (uyum %85–100) | –0,05–1,0 | | Haiku |
-| Senaryo karşılaştırması | Haiku–Sonnet α | 0,69 | | Sonnet |
+| Senaryo karşılaştırması | Haiku–Sonnet α | 0,69 | | Sonnet; 6 Aralık'ta Haiku'ya geçti (kota) |
 | Ton | Haiku–Sonnet α | 0,85 | | Haiku |
 
 - **Segment kontrol listesi Sonnet'e geçti** (kullanıcı kararı): Haiku ile K8 (derinlik uygun mu, kişiselleştirmenin doğrudan ölçüsü; insanla α 0,23) ve K4 (somut örnek, 0,59) raporlanamıyordu; Sonnet'te 0,74 ve 0,71. Haiku hata yönü maddeye göre değişiyor: K1 ve K13'te insandan sert, K3, K4 ve K8'de yumuşak. Bedel: kalan hakem işinin kotası ~%20 artar.

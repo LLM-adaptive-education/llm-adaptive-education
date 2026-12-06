@@ -451,11 +451,21 @@ def all_scores(root: Path) -> dict:
     scores = {
         "judges": DEFAULT_JUDGE,
         "faithfulness": faithfulness_scores(root),
-        "segment_checklist": checklist_scores(root, "judge_segment_checklist", "haiku"),
-        "lesson_checklist": checklist_scores(root, "judge_lesson_checklist", "haiku"),
-        "storyboard_checklist": checklist_scores(root, "judge_storyboard_checklist", "haiku"),
-        "pairwise_agent3": pairwise_scores(root, "judge_pairwise_segment"),
-        "pairwise_agent2": pairwise_scores(root, "judge_pairwise_storyboard"),
+        "segment_checklist": checklist_scores(
+            root, "judge_segment_checklist", DEFAULT_JUDGE["judge_segment_checklist"]
+        ),
+        "lesson_checklist": checklist_scores(
+            root, "judge_lesson_checklist", DEFAULT_JUDGE["judge_lesson_checklist"]
+        ),
+        "storyboard_checklist": checklist_scores(
+            root, "judge_storyboard_checklist", DEFAULT_JUDGE["judge_storyboard_checklist"]
+        ),
+        "pairwise_agent3": pairwise_scores(
+            root, "judge_pairwise_segment", DEFAULT_JUDGE["judge_pairwise_segment"]
+        ),
+        "pairwise_agent2": pairwise_scores(
+            root, "judge_pairwise_storyboard", DEFAULT_JUDGE["judge_pairwise_storyboard"]
+        ),
         "tone": tone_scores(root),
         "solver": solver_scores(root),
         "agreement": {},

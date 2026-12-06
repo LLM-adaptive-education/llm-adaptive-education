@@ -39,14 +39,16 @@ from . import (
 
 SEED = 20261203
 # Görev → varsayılan hakem (degerlendirme_plani.md, Değerlendirme modelleri)
+# Raporlanan hakem (kalibrasyon sonucu, 4 Aralık; senaryo karşılaştırması 6 Aralık'ta Haiku'ya
+# geçti: kota; Haiku–Sonnet α 0,69)
 DEFAULT_JUDGE = {
     "judge_faithfulness": "haiku",
     "judge_faithfulness_verify": "sonnet",
-    "judge_segment_checklist": "haiku",
+    "judge_segment_checklist": "sonnet",
     "judge_lesson_checklist": "haiku",
     "judge_storyboard_checklist": "haiku",
     "judge_pairwise_segment": "sonnet",
-    "judge_pairwise_storyboard": "sonnet",
+    "judge_pairwise_storyboard": "haiku",
     "judge_tone": "haiku",
     "solver": "haiku",
 }
