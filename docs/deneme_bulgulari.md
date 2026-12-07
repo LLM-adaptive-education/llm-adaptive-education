@@ -34,6 +34,8 @@ Bu dosya bir kayıt defteridir: kararlar burada alınmaz. Bir bulgu kural ya da 
 | Değerlendirme (kod metrikleri) | P28 (kelime sayısı) uyarısı bütün modellerde sık; 9 modelin 8'inde 60 çağrıda 17–54 uyarı | P28 | 3 Aralık |
 | Değerlendirme (kod metrikleri) | Simüle öğrencide çıkarımla 0 verilen birimlerin gerçekte bilinen oranı ileri profilde ~%80 | P44 | 3 Aralık |
 | Hakem | İkili karşılaştırmanın insanla α'sı eşiğin hemen altında (Sonnet 0,65; beraberliklerden); segment maddeleri K1, K3, K12, K13 hakemle ölçülemiyor | — | 4 Aralık |
+| LLM sağlayıcı | `gemini-2.5-flash` isteğine `gemini-3.5-flash-lite` cevap veriyor (API'nin bildirdiği model sürümü); uygulamanın varsayılan modeli de bu ad | — | 7 Aralık |
+| Mod B | Konu hazırlığı kapsamı daraltıyor: alt kavram sayısı referansın ve Mod A'nın yaklaşık yarısı (Newton 3 ana / 5 alt) | P43, P2 | 7 Aralık |
 
 ---
 
@@ -136,3 +138,14 @@ Kaynak: `python -m tutor_eval.judge aggregate` (`perturb`, `human`, `agreement`)
 - `claude -p` grup başına sabit yükü subagent'ınkinden büyük değil: 10 ton maddesi için ~36–41 bin önbellek yazımı (subagent: 45–52 bin).
 - İnsan etiket dosyası formdan `answers.json` adıyla geldi (form `etiket_<ad>.json` indiriyor; tarayıcı adı değiştirmiş olabilir); `etiket_yunus.json` olarak kopyalandı.
 - İlk tam çalıştırmada (4 Aralık akşamı; ton ve ders kontrol listesi bitti, senaryo kontrol listesinin 8. grubunda kota doldu) betik kota mesajını ("You've hit your session limit · resets …") tanımadı: aradığı ifadeler arasında "session limit" yoktu. Art arda 3 hata kuralıyla yeni grup başlatmadı ama sürmekte olan gruplar limitte asılı kaldı ve kabuk döngüsü sonraki göreve geçti; elle durduruldu. Veri kaybı yok: 9 yeni senaryo cevabı geçerli, yarım dosya yok; cevapsız maddeler yeniden sırada. Çıktı tamponlandığı için log dosyası eksikti (`cli_runs.jsonl` tamdı). **Çözüldü (6 Aralık):** mesaj tanınıyor; kota, yanlış model ya da art arda 3 hatada sürmekte olan süreçler sonlandırılıyor; komut 3 koduyla çıkıyor (kabuk döngüsü `|| break` ile duruyor); çıktı anında yazılıyor. Aynı çalıştırmada bir Haiku ders cevabının sonunda `}` eksikti; `fixed/` altında düzeltildi (not yazıldı).
+
+## 7 Aralık — Mod B, değerlendirme üretimi (D6)
+
+`python -m tutor_eval.generate run --steps modb`: 6 konu, `gemini:gemini-2.5-flash` istendi, yalnızca araştırma ve konu hazırlığı. Çıktılar `runs/eval/modb/<konu>/gemini__gemini-2.5-flash/r1/`, metrikler `eval/modb/scores.json` (`python -m tutor_eval.metrics.modb`). 6/6 başarılı; konu başına ortalama ~20 sn; maliyet ~0,1 $.
+
+- **Açık (sağlayıcı):** Bütün çağrılarda API'nin bildirdiği model sürümü `gemini-3.5-flash-lite` (`llm_calls.jsonl`, `usage.model_version`); düşünme token'ı 0. 26–27 Kasım'daki Agent 1–3 üretiminde aynı ada `gemini-2.5-flash` cevap vermişti. Ad artık başka (daha küçük) bir modele yönlendiriliyor görünüyor. Sonuç: Mod B ile Mod A'nın Gemini sonuçları aynı modelden değil; uygulamanın varsayılan modeli (`gemini-2.5-flash`) de büyük olasılıkla flash-lite ile çalışıyor (pilottan önce bakılmalı).
+- Kullanılabilir kaynak: denenen 35 sayfanın 26'sı (%74). Atlananlar: 6 kısa metin (JavaScript ile yüklenen sayfalar), 2 çok büyük sayfa, 1 HTTP 403; 4 sayfa kaynak sınırı (5) dolduğu için denenmedi.
+- Kaynak çeşitliliği: konu başına 3–5 alan adı; tek kaynağın parça payı ortalama %46 (fotosentez %65, türev %62). "Uzun sayfa baskın" bulgusu sürüyor.
+- Dış bilgi işaretli kavram yok.
+- **Açık (kapsam):** Haritalar dar: alt kavram sayısı referansın ve Mod A'nın yaklaşık yarısı (ör. ipek_yolu 5/13, referans 7/29, Mod A 6/25). Newton'da yalnızca üç yasa (3 ana / 5 alt; serbest cisim diyagramı, sürtünme, ivmeli ortamlar yok), bir ana kavram alt kavram sınırının altında (P43), ön testte 3 soru. Kurtuluş Savaşı'nda 2, Türev'de 1 ana kavram testte ölçülmüyor (P2). Daralmanın nedeni (daha az kaynak mı, daha küçük model mi) bu veriyle ayrılamaz.
+- 26 Kasım'daki kapsam taşması (Türev → çok değişkenli türev, Jacobi matrisi) bu çalıştırmada görülmedi.

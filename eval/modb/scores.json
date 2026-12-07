@@ -1,0 +1,701 @@
+{
+ "summary": {
+  "topics": 6,
+  "ok": 6,
+  "model_versions": [
+   "gemini-3.5-flash-lite"
+  ],
+  "found": 39,
+  "tried": 35,
+  "used": 26,
+  "usable_rate": 0.743,
+  "skipped": {
+   "metin çok kısa": 6,
+   "kaynak sınırına ulaşıldı": 4,
+   "indirilemedi: sayfa çok büyük": 2,
+   "indirilemedi: 403": 1
+  },
+  "top_source_share_mean": 0.456,
+  "external_concepts": 0,
+  "seconds_median": 20.1
+ },
+ "topics": [
+  {
+   "topic": "fotosentez",
+   "model": "gemini:gemini-2.5-flash",
+   "model_versions": [
+    "gemini-3.5-flash-lite"
+   ],
+   "status": "ok",
+   "error": null,
+   "seconds": 16.8,
+   "timings": {
+    "research": 4.169,
+    "topic": 12.636
+   },
+   "research": {
+    "found": 8,
+    "tried": 6,
+    "used": 5,
+    "usable_rate": 0.833,
+    "skipped": {
+     "metin çok kısa": 1,
+     "kaynak sınırına ulaşıldı": 2
+    },
+    "sources": 5,
+    "domains": [
+     "bilimteknik.tubitak.gov.tr",
+     "biyolojiportali.com",
+     "ogmmateryal.eba.gov.tr"
+    ],
+    "chunks": 49,
+    "top_source_share": 0.653
+   },
+   "external_concepts": 0,
+   "map": {
+    "main": 4,
+    "sub": 9,
+    "main_names": [
+     "Kloroplastın Yapısı",
+     "Yaprak Anatomisi ve Fotosentez Bölgeleri",
+     "Işık ve Fotosentetik Pigmentler",
+     "Fotosentez Evreleri"
+    ]
+   },
+   "agent1": {
+    "map": {
+     "main_concepts": 4,
+     "subconcepts": 9,
+     "subs_min": 2,
+     "subs_max": 3,
+     "main_out_of_range": false,
+     "mains_sub_out_of_range": 0,
+     "overview_mains": [],
+     "prerequisites": 5,
+     "links": 3,
+     "cycle": false,
+     "unsourced_concepts": 0
+    },
+    "pre": {
+     "questions": 5,
+     "chance": 0.25,
+     "longest_is_correct": 2,
+     "stem_overlap_is_correct": 0,
+     "correct_length_ratio": 1.11,
+     "all_none_option": 0,
+     "negative_stem": 1,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": []
+    },
+    "post": {
+     "questions": 5,
+     "chance": 0.25,
+     "longest_is_correct": 1,
+     "stem_overlap_is_correct": 1,
+     "correct_length_ratio": 1.03,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": []
+    }
+   },
+   "reference": {
+    "main": 5,
+    "sub": 17,
+    "main_names": [
+     "Fotosentez ve canlılar için önemi",
+     "Kloroplast",
+     "Fotosentez denklemi ve maddelerin kaynağı",
+     "Işık ve elektromanyetik spektrum",
+     "Fotosentez pigmentleri"
+    ]
+   },
+   "main_minus_reference": -1,
+   "mode_a": {
+    "runs": 3,
+    "main_mean": 5,
+    "sub_mean": 21.33,
+    "main_names_r1": [
+     "Fotosentezin Tanımı ve Önemi",
+     "Kloroplastın Yapısı ve Görevleri",
+     "Fotosentezin Genel Tepkimesi ve Mekanizması",
+     "Işık ve Fotosentetik Pigmentler"
+    ]
+   }
+  },
+  {
+   "topic": "ipek_yolu",
+   "model": "gemini:gemini-2.5-flash",
+   "model_versions": [
+    "gemini-3.5-flash-lite"
+   ],
+   "status": "ok",
+   "error": null,
+   "seconds": 22.5,
+   "timings": {
+    "research": 5.263,
+    "topic": 17.135
+   },
+   "research": {
+    "found": 6,
+    "tried": 5,
+    "used": 5,
+    "usable_rate": 1.0,
+    "skipped": {
+     "kaynak sınırına ulaşıldı": 1
+    },
+    "sources": 5,
+    "domains": [
+     "afe.easia.columbia.edu",
+     "ansiklopedi.tubitak.gov.tr",
+     "thenational.academy",
+     "unesco.org",
+     "yigm.ktb.gov.tr"
+    ],
+    "chunks": 41,
+    "top_source_share": 0.512
+   },
+   "external_concepts": 0,
+   "map": {
+    "main": 5,
+    "sub": 13,
+    "main_names": [
+     "İpek Yolu'nun Tanımı ve Coğrafi Yapısı",
+     "İpek ve Ticareti",
+     "Kervan ve Ticari Faaliyetler",
+     "Kervansaraylar ve Güvenlik",
+     "Kültürel ve Dini Etkileşim"
+    ]
+   },
+   "agent1": {
+    "map": {
+     "main_concepts": 5,
+     "subconcepts": 13,
+     "subs_min": 2,
+     "subs_max": 3,
+     "main_out_of_range": false,
+     "mains_sub_out_of_range": 0,
+     "overview_mains": [],
+     "prerequisites": 6,
+     "links": 4,
+     "cycle": false,
+     "unsourced_concepts": 0
+    },
+    "pre": {
+     "questions": 6,
+     "chance": 0.25,
+     "longest_is_correct": 4,
+     "stem_overlap_is_correct": 1,
+     "correct_length_ratio": 1.12,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": []
+    },
+    "post": {
+     "questions": 6,
+     "chance": 0.25,
+     "longest_is_correct": 4,
+     "stem_overlap_is_correct": 0,
+     "correct_length_ratio": 1.5,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": []
+    }
+   },
+   "reference": {
+    "main": 7,
+    "sub": 29,
+    "main_names": [
+     "İpek Yolu'nun güzergâhı ve coğrafyası",
+     "İpek Yolu'nda ticaret",
+     "Kültür, bilgi ve dinlerin yayılması",
+     "Hastalıkların yayılması",
+     "İpek Yolu'nun yükseldiği dönemler",
+     "İpek Yolu'nun önemini yitirmesi",
+     "İpek Yolu günümüzde"
+    ]
+   },
+   "main_minus_reference": -2,
+   "mode_a": {
+    "runs": 3,
+    "main_mean": 6,
+    "sub_mean": 25,
+    "main_names_r1": [
+     "İpek Yolu Tanımı ve Genel Özellikleri",
+     "İpek Yolu'nun Tarihsel Gelişimi",
+     "İpek Yolu'nun Güzergahları ve Coğrafi Yapısı",
+     "Ticari Faaliyetler ve Taşınan Ürünler",
+     "Kültürel Aktarımlar ve Etkileşimler",
+     "İpek Yolu'nun Günümüzdeki Önemi ve Yeniden Canlandırma"
+    ]
+   }
+  },
+  {
+   "topic": "isg_korunma",
+   "model": "gemini:gemini-2.5-flash",
+   "model_versions": [
+    "gemini-3.5-flash-lite"
+   ],
+   "status": "ok",
+   "error": null,
+   "seconds": 40.1,
+   "timings": {
+    "research": 21.516,
+    "topic": 18.034
+   },
+   "research": {
+    "found": 6,
+    "tried": 6,
+    "used": 3,
+    "usable_rate": 0.5,
+    "skipped": {
+     "indirilemedi: sayfa çok büyük": 1,
+     "indirilemedi: 403": 1,
+     "metin çok kısa": 1
+    },
+    "sources": 3,
+    "domains": [
+     "acikders.ankara.edu.tr",
+     "hisam.hacettepe.edu.tr",
+     "isguvenligi.net"
+    ],
+    "chunks": 119,
+    "top_source_share": 0.395
+   },
+   "external_concepts": 0,
+   "map": {
+    "main": 6,
+    "sub": 12,
+    "main_names": [
+     "Korunma Yöntemleri ve Hiyerarşisi",
+     "Kişisel Koruyucu Donanım (KKD) Tanımı ve Kapsamı",
+     "KKD Standartları ve Kategorizasyonu",
+     "İşveren ve İşçi Yükümlülükleri",
+     "KKD Türleri ve Kullanım Alanları",
+     "Davranışsal Güvenlik, Risk Algısı ve Eğitim"
+    ]
+   },
+   "agent1": {
+    "map": {
+     "main_concepts": 6,
+     "subconcepts": 12,
+     "subs_min": 2,
+     "subs_max": 2,
+     "main_out_of_range": false,
+     "mains_sub_out_of_range": 0,
+     "overview_mains": [],
+     "prerequisites": 6,
+     "links": 3,
+     "cycle": false,
+     "unsourced_concepts": 0
+    },
+    "pre": {
+     "questions": 6,
+     "chance": 0.25,
+     "longest_is_correct": 4,
+     "stem_overlap_is_correct": 1,
+     "correct_length_ratio": 1.47,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": []
+    },
+    "post": {
+     "questions": 6,
+     "chance": 0.25,
+     "longest_is_correct": 6,
+     "stem_overlap_is_correct": 2,
+     "correct_length_ratio": 1.69,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": []
+    }
+   },
+   "reference": {
+    "main": 8,
+    "sub": 31,
+    "main_names": [
+     "Toplu korunma",
+     "Kontrol hiyerarşisi",
+     "Kimyasal ve tozlu ortamlarda toplu korunma",
+     "Patlayıcı ortamlarda toplu korunma",
+     "Yangından korunma",
+     "Gürültülü ve titreşimli ortamlarda toplu korunma",
+     "Yüksekte çalışma, makine ve elektrik tehlikelerine karşı toplu korunma",
+     "Kişisel koruyucu donanımlar (KKD)"
+    ]
+   },
+   "main_minus_reference": -2,
+   "mode_a": {
+    "runs": 3,
+    "main_mean": 5.33,
+    "sub_mean": 14.67,
+    "main_names_r1": [
+     "İSG'de Korunma Önlemlerinin Önemi",
+     "Kontrol Hiyerarşisi",
+     "Toplu Korunma Yöntemleri",
+     "Kişisel Koruyucu Donanımlar (KKD)",
+     "Korunma Yöntemlerinin Bütüncül Yaklaşımı"
+    ]
+   }
+  },
+  {
+   "topic": "kurtulus_savasi",
+   "model": "gemini:gemini-2.5-flash",
+   "model_versions": [
+    "gemini-3.5-flash-lite"
+   ],
+   "status": "ok",
+   "error": null,
+   "seconds": 24.7,
+   "timings": {
+    "research": 6.324,
+    "topic": 17.397
+   },
+   "research": {
+    "found": 7,
+    "tried": 6,
+    "used": 5,
+    "usable_rate": 0.833,
+    "skipped": {
+     "metin çok kısa": 1,
+     "kaynak sınırına ulaşıldı": 1
+    },
+    "sources": 5,
+    "domains": [
+     "hangikpss.com",
+     "ogmmateryal.eba.gov.tr",
+     "tarihdersi.net"
+    ],
+    "chunks": 159,
+    "top_source_share": 0.302
+   },
+   "external_concepts": 0,
+   "map": {
+    "main": 5,
+    "sub": 12,
+    "main_names": [
+     "Hazırlık Dönemi ve Cemiyetler",
+     "Genelgeler ve Kongreler Dönemi",
+     "Son Osmanlı Mebusan Meclisi ve I. TBMM'nin Açılışı",
+     "TBMM'ye Karşı İsyanlar ve Sevr Antlaşması",
+     "Doğu, Güney ve Batı Cepheleri"
+    ]
+   },
+   "agent1": {
+    "map": {
+     "main_concepts": 5,
+     "subconcepts": 12,
+     "subs_min": 2,
+     "subs_max": 3,
+     "main_out_of_range": false,
+     "mains_sub_out_of_range": 0,
+     "overview_mains": [],
+     "prerequisites": 10,
+     "links": 3,
+     "cycle": false,
+     "unsourced_concepts": 0
+    },
+    "pre": {
+     "questions": 5,
+     "chance": 0.25,
+     "longest_is_correct": 5,
+     "stem_overlap_is_correct": 0,
+     "correct_length_ratio": 1.77,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": [
+      "Hazırlık Dönemi ve Cemiyetler",
+      "Doğu, Güney ve Batı Cepheleri"
+     ]
+    },
+    "post": {
+     "questions": 5,
+     "chance": 0.25,
+     "longest_is_correct": 2,
+     "stem_overlap_is_correct": 1,
+     "correct_length_ratio": 1.12,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": [
+      "Hazırlık Dönemi ve Cemiyetler",
+      "Doğu, Güney ve Batı Cepheleri"
+     ]
+    }
+   },
+   "reference": {
+    "main": 7,
+    "sub": 22,
+    "main_names": [
+     "Mondros Ateşkesi ve işgallerin başlaması",
+     "Millî Mücadele'nin temel kavramları",
+     "Cemiyetler ve yerel direniş",
+     "Samsun'dan Amasya'ya: örgütlenmenin başlaması",
+     "Erzurum ve Sivas kongreleri",
+     "Ankara'ya geçiş ve Misak-ı Millî",
+     "TBMM, düzenli ordu ve Sevr"
+    ]
+   },
+   "main_minus_reference": -2,
+   "mode_a": {
+    "runs": 3,
+    "main_mean": 6.33,
+    "sub_mean": 24.33,
+    "main_names_r1": [
+     "Osmanlı'nın Sonu ve İşgaller",
+     "Millî Mücadele'nin Temel Kavramları",
+     "Örgütlenme Sürecinin Başlangıcı",
+     "Ulusal Kongreler ve Temsil Heyeti",
+     "Yeni Yönetim Merkezinin Oluşumu",
+     "TBMM ve Düzenli Orduya Geçiş"
+    ]
+   }
+  },
+  {
+   "topic": "newton",
+   "model": "gemini:gemini-2.5-flash",
+   "model_versions": [
+    "gemini-3.5-flash-lite"
+   ],
+   "status": "ok",
+   "error": null,
+   "seconds": 13.9,
+   "timings": {
+    "research": 4.047,
+    "topic": 9.853
+   },
+   "research": {
+    "found": 7,
+    "tried": 7,
+    "used": 5,
+    "usable_rate": 0.714,
+    "skipped": {
+     "indirilemedi: sayfa çok büyük": 1,
+     "metin çok kısa": 1
+    },
+    "sources": 5,
+    "domains": [
+     "bilimgenc.tubitak.gov.tr",
+     "derscalisiyorum.com.tr",
+     "eokultv.com",
+     "fizikdersi.gen.tr",
+     "kunduz.com"
+    ],
+    "chunks": 35,
+    "top_source_share": 0.257
+   },
+   "external_concepts": 0,
+   "map": {
+    "main": 3,
+    "sub": 5,
+    "main_names": [
+     "Newton'un Birinci Yasası (Eylemsizlik Prensibi)",
+     "Newton'un İkinci Yasası (Dinamiğin Temel Prensibi)",
+     "Newton'un Üçüncü Yasası (Etki-Tepki Prensibi)"
+    ]
+   },
+   "agent1": {
+    "map": {
+     "main_concepts": 3,
+     "subconcepts": 5,
+     "subs_min": 1,
+     "subs_max": 2,
+     "main_out_of_range": false,
+     "mains_sub_out_of_range": 1,
+     "overview_mains": [],
+     "prerequisites": 4,
+     "links": 2,
+     "cycle": false,
+     "unsourced_concepts": 0
+    },
+    "pre": {
+     "questions": 3,
+     "chance": 0.25,
+     "longest_is_correct": 0,
+     "stem_overlap_is_correct": 0,
+     "correct_length_ratio": 0.83,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": []
+    },
+    "post": {
+     "questions": 3,
+     "chance": 0.25,
+     "longest_is_correct": 2,
+     "stem_overlap_is_correct": 1,
+     "correct_length_ratio": 1.49,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": []
+    }
+   },
+   "reference": {
+    "main": 6,
+    "sub": 20,
+    "main_names": [
+     "Eylemsizlik yasası (1. yasa)",
+     "Temel yasa (2. yasa)",
+     "Etki-tepki yasası (3. yasa)",
+     "Serbest cisim diyagramı ve sistemlere temel yasa",
+     "Sürtünme kuvveti",
+     "İvmeli ortamlardaki cisimler"
+    ]
+   },
+   "main_minus_reference": -3,
+   "mode_a": {
+    "runs": 3,
+    "main_mean": 6,
+    "sub_mean": 21.67,
+    "main_names_r1": [
+     "Newton'ın Eylemsizlik Yasası (Birinci Yasa)",
+     "Newton'ın Temel Yasası (İkinci Yasa)",
+     "Newton'ın Etki-Tepki Yasası (Üçüncü Yasa)",
+     "Kuvvet Diyagramları ve Sistem Uygulamaları",
+     "Sürtünme Kuvveti",
+     "Newton Yasalarının Özel Durum Uygulamaları"
+    ]
+   }
+  },
+  {
+   "topic": "turev",
+   "model": "gemini:gemini-2.5-flash",
+   "model_versions": [
+    "gemini-3.5-flash-lite"
+   ],
+   "status": "ok",
+   "error": null,
+   "seconds": 17.7,
+   "timings": {
+    "research": 4.374,
+    "topic": 13.292
+   },
+   "research": {
+    "found": 5,
+    "tried": 5,
+    "used": 3,
+    "usable_rate": 0.6,
+    "skipped": {
+     "metin çok kısa": 2
+    },
+    "sources": 3,
+    "domains": [
+     "derscalisiyorum.com.tr",
+     "derspresso.com.tr",
+     "superprof.com.tr"
+    ],
+    "chunks": 21,
+    "top_source_share": 0.619
+   },
+   "external_concepts": 0,
+   "map": {
+    "main": 5,
+    "sub": 12,
+    "main_names": [
+     "Türevin Tanımı ve Süreklilik",
+     "Temel Türev Alma Kuralları",
+     "Özel Fonksiyonların Türevi",
+     "Gelişmiş Türev Teknikleri",
+     "Türev Uygulamaları"
+    ]
+   },
+   "agent1": {
+    "map": {
+     "main_concepts": 5,
+     "subconcepts": 12,
+     "subs_min": 2,
+     "subs_max": 3,
+     "main_out_of_range": false,
+     "mains_sub_out_of_range": 0,
+     "overview_mains": [],
+     "prerequisites": 11,
+     "links": 2,
+     "cycle": false,
+     "unsourced_concepts": 0
+    },
+    "pre": {
+     "questions": 6,
+     "chance": 0.25,
+     "longest_is_correct": 1,
+     "stem_overlap_is_correct": 0,
+     "correct_length_ratio": 1.16,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": [
+      "Gelişmiş Türev Teknikleri"
+     ]
+    },
+    "post": {
+     "questions": 6,
+     "chance": 0.25,
+     "longest_is_correct": 1,
+     "stem_overlap_is_correct": 1,
+     "correct_length_ratio": 1.04,
+     "all_none_option": 0,
+     "negative_stem": 0,
+     "not_one_correct": 0,
+     "duplicate_options": 0,
+     "unknown_concept_refs": 0,
+     "unmeasured_mains": [
+      "Gelişmiş Türev Teknikleri"
+     ]
+    }
+   },
+   "reference": {
+    "main": 7,
+    "sub": 23,
+    "main_names": [
+     "Türevin anlamı",
+     "Türevin limit ile tanımı",
+     "Süreklilik ve türevlenebilme",
+     "Türev gösterimleri",
+     "Temel fonksiyonların türevleri",
+     "Türev alma kuralları",
+     "Yüksek mertebeden türevler"
+    ]
+   },
+   "main_minus_reference": -2,
+   "mode_a": {
+    "runs": 3,
+    "main_mean": 5,
+    "sub_mean": 19.67,
+    "main_names_r1": [
+     "Türev Tanımı",
+     "Türev Gösterimleri",
+     "Süreklilik ve Türevlenebilme İlişkisi",
+     "Türev Alma Kuralları",
+     "Yüksek Mertebeden Türevler"
+    ]
+   }
+  }
+ ]
+}
