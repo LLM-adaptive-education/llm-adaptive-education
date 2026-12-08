@@ -34,8 +34,9 @@ Bu dosya bir kayıt defteridir: kararlar burada alınmaz. Bir bulgu kural ya da 
 | Değerlendirme (kod metrikleri) | P28 (kelime sayısı) uyarısı bütün modellerde sık; 9 modelin 8'inde 60 çağrıda 17–54 uyarı | P28 | 3 Aralık |
 | Değerlendirme (kod metrikleri) | Simüle öğrencide çıkarımla 0 verilen birimlerin gerçekte bilinen oranı ileri profilde ~%80 | P44 | 3 Aralık |
 | Hakem | İkili karşılaştırmanın insanla α'sı eşiğin hemen altında (Sonnet 0,65; beraberliklerden); segment maddeleri K1, K3, K12, K13 hakemle ölçülemiyor | — | 4 Aralık |
-| LLM sağlayıcı | `gemini-2.5-flash` isteğine `gemini-3.5-flash-lite` cevap veriyor (API'nin bildirdiği model sürümü); uygulamanın varsayılan modeli de bu ad | — | 7 Aralık |
+| LLM sağlayıcı | `gemini-2.5-flash` isteğine `gemini-3.5-flash-lite` cevap veriyor (API'nin bildirdiği model sürümü); Google'ın kullanımdan kaldırma sayfası bunu doğruluyor: model kaldırıldı, 1 Aralık 2026'dan beri istekler otomatik olarak 3.5-flash-lite'a gidiyor. Uygulamanın varsayılan modeli de bu ad | — | 7 Aralık |
 | Mod B | Konu hazırlığı kapsamı daraltıyor: alt kavram sayısı referansın ve Mod A'nın yaklaşık yarısı (Newton 3 ana / 5 alt) | P43, P2 | 7 Aralık |
+| Segment içeriği | `detailed` segmentler hedef sürenin altında kalıyor (medyan oran 0,48–0,84; Gemini, gpt-6-luna ve gpt-6.1-terra ~1), `recap` ve `standard` segmentler üstüne çıkıyor | P28 | 7 Aralık |
 
 ---
 
@@ -149,3 +150,16 @@ Kaynak: `python -m tutor_eval.judge aggregate` (`perturb`, `human`, `agreement`)
 - Dış bilgi işaretli kavram yok.
 - **Açık (kapsam):** Haritalar dar: alt kavram sayısı referansın ve Mod A'nın yaklaşık yarısı (ör. ipek_yolu 5/13, referans 7/29, Mod A 6/25). Newton'da yalnızca üç yasa (3 ana / 5 alt; serbest cisim diyagramı, sürtünme, ivmeli ortamlar yok), bir ana kavram alt kavram sınırının altında (P43), ön testte 3 soru. Kurtuluş Savaşı'nda 2, Türev'de 1 ana kavram testte ölçülmüyor (P2). Daralmanın nedeni (daha az kaynak mı, daha küçük model mi) bu veriyle ayrılamaz.
 - 26 Kasım'daki kapsam taşması (Türev → çok değişkenli türev, Jacobi matrisi) bu çalıştırmada görülmedi.
+
+## 7 Aralık — Kod metrikleri ve karar matrisi (D3, D5, D7, D9)
+
+LLM yok. `tutor_eval.metrics.content` (`eval/content/scores.json`), `tutor_eval.metrics.decision` (`eval/decision/`: `matrix.md`, `scores.json`, SVG grafikler), `system` yeniden (`eval/system/scores.json`).
+
+- Segment kontrol listesi ortalaması artık K1, K3, K12, K13'ü içermiyor (hakem_rubrigi.md); bütün modellerin ortalaması yükseldi (ör. Qwen2.5-14B 0,60 → 0,68), sıralama değişmedi.
+- Okunabilirlik (Ateşman, seslendirme): modeller 56–70 arası ("orta güçlükte"); en okunur qwen4-max (70), en zor Qwen2.5-14B (56). Ekran yazıları 55–78.
+- Derinlik–süre (D5): `detailed` segmentlerin seslendirmesi hedef sürenin medyan 0,48–0,84'ü (Gemini, gpt-6-luna, gpt-6.1-terra ~1); `recap` ve `standard` hedefi aşıyor (1,0–2,2). Bütün derslerde `detailed` segmentler `standard`'dan uzun, yani sıra doğru ama fark planın istediğinden az. **Açık** (P28 bulgusuyla aynı kaynak).
+- Agent 2 plan uyumu (ham çıktı): API modellerinde P15 %100, P16 %89–100, P17 %90–100; Qwen2.5-7B'de P16 %33, 14B'de P17 %72.
+- Sistem: Mod B çağrıları (`runs/eval/modb`, yönlendirilmiş model) `eval_modb` olarak ayrıldı; önceki çalıştırmada Gemini Agent 1 süresine karışıyordu (medyan 87,5 → 67,3 sn görünmüştü).
+- Karar matrisi, plandaki kurallarla (tek modelli yapılandırma; aday, karar değil, uygulamanın varsayılan modeli henüz seçilmedi): varsayılan qwen4-max (Agent 3 q 0,895; toplam bekleme 166 sn); hızlı: qwen4-max (kalite eşiği 0,805'i yalnızca qwen4-max ve gpt-6.1-terra geçiyor; terra'nın süresi yok); ucuz: eşiği geçen iki model içinde gpt-6.1-terra (0,15 $/ders; qwen4-max 0,21 $); yurt içi: gemma-4-31b; yerel: Qwen2.5-14B.
+- Sınırlar: Batch API ile üretilen çağrıların süresi yok (gpt-6.1-terra; gpt-6-luna Agent 1/2'de tek çağrı; Gemini Agent 2/3 süresi 1 Aralık öncesi uygulama kayıtlarından). EVREN için fiyat yok (kurum içi kredi). Agent 1'de tek bir kalite sayısı yok: çözücü tavanda, kavram haritası F1'i bu modellerle ölçülmedi (eşleştirme gerekir).
+- Fiyatlar (8 Aralık, sağlayıcı sayfalarından; 1M token, girdi/çıktı, liste): gpt-6-luna 0,10 / 0,50; gpt-6.1-terra 1,00 / 5,00; Alibaba International: qwen4-max 1,50 / 4,50, qwen3.8-flash 0,15 / 0,47, deepseek-v4.1-flash (ve -1017) gündüz 0,30 / 1,20, gece 0,15 / 0,60 (üretim çağrıları gece tarifesindeydi; matriste gündüz); gemini-2.5-flash fiyat sayfasından kalktı, yerine geçen 3.5-flash-lite 0,30 / 2,50 (eski tabloyla aynı). Ders başına (liste): luna 0,016 $, qwen3.8-flash 0,018 $, deepseek 0,057 $, terra 0,154 $, Gemini 0,188 $, qwen4-max 0,214 $.

@@ -26,6 +26,20 @@ from .store import records as all_records
 BOOTSTRAP = 500
 TARGET = {"k5": "k5_worked_example", "k12": "k12_no_repetition", "k13": "k13_screen_not_verbatim"}
 DETECT_MIN, FALSE_ALARM_MAX = 0.8, 0.1  # hata ekleme eşikleri (degerlendirme_plani.md)
+# Kalibrasyonda eşiği geçemeyen maddeler (4 Aralık, hakem_rubrigi.md): oranları yazılır ama
+# model ortalamasına girmez. AGREE_ONLY: cevapların neredeyse hepsi "evet", α anlamsız; uyum
+# yüzdesiyle raporlanır (ortalamaya girer).
+NOT_REPORTED = {
+    "judge_segment_checklist": {
+        "k1_terms_explained",
+        "k3_intuition_first",
+        "k12_no_repetition",
+        "k13_screen_not_verbatim",
+    }
+}
+AGREE_ONLY = {
+    "judge_segment_checklist": {"k2_sentences_clear", "k7_language_level", "k14_screen_relevant"}
+}
 
 
 def records(root: Path, task: str) -> list[dict]:
@@ -82,11 +96,13 @@ def checklist_scores(root: Path, task: str, judge: str) -> dict:
         for key, ans in _checks(out).items():
             if ans != "na":
                 tally[rec["key"]["model"]][key].append(ans == "yes")
+    skip = NOT_REPORTED.get(task, set())
     result = {}
     for model, by_key in sorted(tally.items()):
         rates = {k: round(sum(v) / len(v), 3) for k, v in sorted(by_key.items())}
         result[model] = {
-            "mean": round(statistics.mean(rates.values()), 3),
+            "mean": round(statistics.mean(v for k, v in rates.items() if k not in skip), 3),
+            "not_reported": sorted(skip & rates.keys()),
             "items": rates,
             "n": max(len(v) for v in by_key.values()),
         }
@@ -190,8 +206,13 @@ def _outcome(out, rec) -> float:
     return {"A": 1.0, "B": 0.0, "tie": 0.5}[out.winner]
 
 
-def pairwise_scores(root: Path, task: str, judge: str = "sonnet") -> dict:
-    recs = {r["id"]: r for r in records(root, task)}
+def pairwise_scores(
+    root: Path, task: str, judge: str = "sonnet", topics: set[str] | None = None
+) -> dict:
+    """topics: yalnızca bu konuların karşılaştırmaları (konu türü kırılımı, D9)."""
+    recs = {
+        r["id"]: r for r in records(root, task) if topics is None or r["key"].get("topic") in topics
+    }
     answers = {i: load_answer(root, task, judge, r) for i, r in recs.items()}
     games, decisive_longer, aspects = [], [], defaultdict(int)
     consistent = inconsistent = 0
@@ -440,6 +461,7 @@ def agreement(
             "alpha": krippendorff_alpha(u, level),
             "n": len(u),
             "agree": round(sum(a == b for a, b in u) / len(u), 3),
+            "report": "agree" if k in AGREE_ONLY.get(task, ()) else "alpha",
         }
         for k, u in sorted(units.items())
     }

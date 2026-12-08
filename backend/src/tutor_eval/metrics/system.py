@@ -2,14 +2,19 @@
 token, maliyet, hata oranı; aşama süreleri; kural uyarıları. LLM gerekmez.
 
 Kaynaklar:
-- `llm_calls.jsonl`: `runs/` kökündeki (uygulama) ve `runs/eval/**` altındaki (üretim) bütün
-  kayıtlar. Model × prompt başına: çağrı, hata oranı, medyan ve 90. yüzdelik süre, ortalama
-  token, saniye başına çıktı token'ı, çağrı başına tahmini maliyet.
+- `llm_calls.jsonl`: `runs/` kökündeki (uygulama) ve `runs/eval/**` altındaki (üretim; Mod B
+  `eval_modb` olarak ayrı) bütün kayıtlar. Model × prompt başına: çağrı, hata oranı, medyan ve
+  90. yüzdelik süre, ortalama token, saniye başına çıktı token'ı, çağrı başına tahmini maliyet.
 - `timings.json`: uygulama çalıştırmalarının aşama süreleri (`runs/topic_*`, `runs/lesson_*`).
   Segmentler paralel yazıldığı için segment aşamasının süresi en geç biten segmenttir.
 - `llm_warnings/`: kural kimliği (P28, P43…) başına uyarı sayısı.
 
-Maliyet, aşağıdaki fiyat tablosuyla tahmindir (1M token başına, girdi/çıktı; 26 Kasım).
+Maliyet, aşağıdaki fiyat tablosuyla tahmindir (1M token başına, girdi/çıktı, liste; 8 Aralık'ta
+sağlayıcı sayfalarından doğrulandı). Alibaba: International (Singapur) bölgesi, `alibaba_base_url`;
+ücretsiz kota (Singapur'da model başına 1M token, 90 gün) düşülmez; deepseek'te gündüz (peak,
+08–22 UTC+8) fiyatı. Gemini 2.5 Flash fiyat sayfasından kalktı (1 Aralık'tan beri istekler
+gemini-3.5-flash-lite'a yönleniyor, fiyatı aynı: 0,30 / 2,50, çıktıya düşünme dahil). EVREN (kurum
+içi, kredi) ve Claude (abonelik) için fiyat yok.
 26 Kasım'dan önceki Gemini kayıtlarında düşünme token'ları yoktur; maliyet düşük görünür.
 
 Kullanım (backend klasöründen):
@@ -34,6 +39,10 @@ PRICES = {  # model → (girdi, çıktı) $/1M token
     "gpt-4o-mini": (0.15, 0.60),
     "gpt-6-luna": (0.10, 0.50),
     "gpt-6.1-terra": (1.00, 5.00),
+    "qwen4-max": (1.50, 4.50),
+    "qwen3.8-flash": (0.15, 0.47),
+    "deepseek-v4.1-flash": (0.30, 1.20),  # gece (off-peak) 0,15 / 0,60
+    "deepseek-v4.1-flash-1017": (0.30, 1.20),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
 }
@@ -51,7 +60,13 @@ def read_calls(runs: Path) -> list[dict]:
     out = []
     for f in files:
         if f.exists():
-            source = "eval" if "eval" in f.relative_to(runs).parts[:1] else "uygulama"
+            parts = f.relative_to(runs).parts
+            # Mod B (D6) çağrıları ayrı: 7 Aralık'ta istenen modele başka model cevap verdi
+            source = (
+                ("eval_modb" if parts[1:2] == ("modb",) else "eval")
+                if parts[:1] == ("eval",)
+                else "uygulama"
+            )
             for line in f.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     out.append({**json.loads(line), "source": source})
@@ -101,6 +116,7 @@ def call_table(calls: list[dict]) -> list[dict]:
                 "prompt": name,
                 "calls": len(cs),
                 "error_rate": round(1 - len(ok) / len(cs), 3),
+                "timed": len(lat),
                 "median_s": round(statistics.median(lat), 1) if lat else None,
                 "p90_s": round(p90(lat), 1) if lat else None,
                 "mean_in": None if mean_in is None else round(mean_in),

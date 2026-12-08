@@ -116,6 +116,31 @@ def test_checklist_scores_skip_na(tmp_path):
     del na
 
 
+def test_segment_checklist_mean_skips_unreported(tmp_path):
+    """K1, K3, K12, K13 oranları yazılır ama ortalamaya girmez (kalibrasyon, 4 Aralık)."""
+    from tutor_eval.judge.aggregate import NOT_REPORTED
+
+    task = "judge_segment_checklist"
+    item = Item(
+        task,
+        {"model": "m", "topic": "t", "profile": "p", "segment": "seg_00"},
+        {**PV, "previous": "", "segment_text": "x"},
+        sets=["calib"],
+    )
+    write_items(tmp_path, task, [item])
+    skip = NOT_REPORTED[task]
+    from tutor_eval.judge.models import SegmentChecklistOut
+
+    answer = {
+        k: {"answer": "no" if k in skip else "yes", "reason": "r"}
+        for k in SegmentChecklistOut.model_fields
+    }
+    write_answer(tmp_path, task, "haiku", item.id, json.dumps(answer))
+    s = checklist_scores(tmp_path, task, "haiku")["m"]
+    assert s["mean"] == 1.0 and s["items"]["k1_terms_explained"] == 0
+    assert s["not_reported"] == sorted(skip)
+
+
 def test_pairwise_scores_and_mirror(tmp_path):
     task = "judge_pairwise_segment"
     base = Item(

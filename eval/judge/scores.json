@@ -140,7 +140,13 @@
  },
  "segment_checklist": {
   "alibaba:deepseek-v4.1-flash": {
-   "mean": 0.855,
+   "mean": 0.917,
+   "not_reported": [
+    "k12_no_repetition",
+    "k13_screen_not_verbatim",
+    "k1_terms_explained",
+    "k3_intuition_first"
+   ],
    "items": {
     "k10_misconception_explained": 0.857,
     "k11_plan_scope": 1.0,
@@ -160,7 +166,13 @@
    "n": 38
   },
   "alibaba:qwen3.8-flash": {
-   "mean": 0.871,
+   "mean": 0.881,
+   "not_reported": [
+    "k12_no_repetition",
+    "k13_screen_not_verbatim",
+    "k1_terms_explained",
+    "k3_intuition_first"
+   ],
    "items": {
     "k10_misconception_explained": 0.72,
     "k11_plan_scope": 1.0,
@@ -180,7 +192,13 @@
    "n": 36
   },
   "alibaba:qwen4-max": {
-   "mean": 0.911,
+   "mean": 0.944,
+   "not_reported": [
+    "k12_no_repetition",
+    "k13_screen_not_verbatim",
+    "k1_terms_explained",
+    "k3_intuition_first"
+   ],
    "items": {
     "k10_misconception_explained": 0.958,
     "k11_plan_scope": 1.0,
@@ -200,7 +218,13 @@
    "n": 35
   },
   "evren:gemma-4-31b": {
-   "mean": 0.878,
+   "mean": 0.894,
+   "not_reported": [
+    "k12_no_repetition",
+    "k13_screen_not_verbatim",
+    "k1_terms_explained",
+    "k3_intuition_first"
+   ],
    "items": {
     "k10_misconception_explained": 0.72,
     "k11_plan_scope": 1.0,
@@ -220,7 +244,13 @@
    "n": 36
   },
   "gemini:gemini-2.5-flash": {
-   "mean": 0.856,
+   "mean": 0.874,
+   "not_reported": [
+    "k12_no_repetition",
+    "k13_screen_not_verbatim",
+    "k1_terms_explained",
+    "k3_intuition_first"
+   ],
    "items": {
     "k10_misconception_explained": 0.692,
     "k11_plan_scope": 1.0,
@@ -240,7 +270,13 @@
    "n": 37
   },
   "local:Qwen/Qwen2.5-14B-Instruct": {
-   "mean": 0.601,
+   "mean": 0.681,
+   "not_reported": [
+    "k12_no_repetition",
+    "k13_screen_not_verbatim",
+    "k1_terms_explained",
+    "k3_intuition_first"
+   ],
    "items": {
     "k10_misconception_explained": 0.25,
     "k11_plan_scope": 1.0,
@@ -260,7 +296,13 @@
    "n": 35
   },
   "local:Qwen/Qwen2.5-7B-Instruct": {
-   "mean": 0.522,
+   "mean": 0.548,
+   "not_reported": [
+    "k12_no_repetition",
+    "k13_screen_not_verbatim",
+    "k1_terms_explained",
+    "k3_intuition_first"
+   ],
    "items": {
     "k10_misconception_explained": 0.04,
     "k11_plan_scope": 1.0,
@@ -280,7 +322,13 @@
    "n": 36
   },
   "openai:gpt-6-luna": {
-   "mean": 0.941,
+   "mean": 0.954,
+   "not_reported": [
+    "k12_no_repetition",
+    "k13_screen_not_verbatim",
+    "k1_terms_explained",
+    "k3_intuition_first"
+   ],
    "items": {
     "k10_misconception_explained": 0.957,
     "k11_plan_scope": 1.0,
@@ -300,7 +348,13 @@
    "n": 33
   },
   "openai:gpt-6.1-terra": {
-   "mean": 0.918,
+   "mean": 0.941,
+   "not_reported": [
+    "k12_no_repetition",
+    "k13_screen_not_verbatim",
+    "k1_terms_explained",
+    "k3_intuition_first"
+   ],
    "items": {
     "k10_misconception_explained": 0.957,
     "k11_plan_scope": 1.0,
@@ -323,6 +377,7 @@
  "lesson_checklist": {
   "alibaba:deepseek-v4.1-flash": {
    "mean": 0.771,
+   "not_reported": [],
    "items": {
     "d1_transitions": 0.833,
     "d2_greeting_once": 0.75,
@@ -333,6 +388,7 @@
   },
   "alibaba:qwen3.8-flash": {
    "mean": 0.958,
+   "not_reported": [],
    "items": {
     "d1_transitions": 1.0,
     "d2_greeting_once": 0.833,
@@ -343,6 +399,7 @@
   },
   "alibaba:qwen4-max": {
    "mean": 0.958,
+   "not_reported": [],
    "items": {
     "d1_transitions": 1.0,
     "d2_greeting_once": 1.0,
@@ -353,6 +410,7 @@
   },
   "evren:gemma-4-31b": {
    "mean": 0.854,
+   "not_reported": [],
    "items": {
     "d1_transitions": 1.0,
     "d2_greeting_once": 1.0,
@@ -363,6 +421,7 @@
   },
   "gemini:gemini-2.5-flash": {
    "mean": 0.854,
+   "not_reported": [],
    "items": {
     "d1_transitions": 1.0,
     "d2_greeting_once": 0.917,
@@ -373,6 +432,7 @@
   },
   "local:Qwen/Qwen2.5-14B-Instruct": {
    "mean": 0.458,
+   "not_reported": [],
    "items": {
     "d1_transitions": 0.0,
     "d2_greeting_once": 0.5,
@@ -383,6 +443,7 @@
   },
   "local:Qwen/Qwen2.5-7B-Instruct": {
    "mean": 0.416,
+   "not_reported": [],
    "items": {
     "d1_transitions": 0.083,
     "d2_greeting_once": 0.333,
@@ -393,6 +454,7 @@
   },
   "openai:gpt-6-luna": {
    "mean": 0.938,
+   "not_reported": [],
    "items": {
     "d1_transitions": 1.0,
     "d2_greeting_once": 1.0,
@@ -403,6 +465,7 @@
   },
   "openai:gpt-6.1-terra": {
    "mean": 0.875,
+   "not_reported": [],
    "items": {
     "d1_transitions": 1.0,
     "d2_greeting_once": 1.0,
@@ -415,6 +478,7 @@
  "storyboard_checklist": {
   "alibaba:deepseek-v4.1-flash": {
    "mean": 0.929,
+   "not_reported": [],
    "items": {
     "s1_slide_order": 0.917,
     "s2_missed_targeted": 1.0,
@@ -428,6 +492,7 @@
   },
   "alibaba:qwen3.8-flash": {
    "mean": 0.952,
+   "not_reported": [],
    "items": {
     "s1_slide_order": 0.833,
     "s2_missed_targeted": 0.917,
@@ -441,6 +506,7 @@
   },
   "alibaba:qwen4-max": {
    "mean": 0.94,
+   "not_reported": [],
    "items": {
     "s1_slide_order": 0.833,
     "s2_missed_targeted": 1.0,
@@ -454,6 +520,7 @@
   },
   "evren:gemma-4-31b": {
    "mean": 0.964,
+   "not_reported": [],
    "items": {
     "s1_slide_order": 0.917,
     "s2_missed_targeted": 1.0,
@@ -467,6 +534,7 @@
   },
   "gemini:gemini-2.5-flash": {
    "mean": 0.905,
+   "not_reported": [],
    "items": {
     "s1_slide_order": 1.0,
     "s2_missed_targeted": 1.0,
@@ -480,6 +548,7 @@
   },
   "local:Qwen/Qwen2.5-14B-Instruct": {
    "mean": 0.621,
+   "not_reported": [],
    "items": {
     "s1_slide_order": 0.917,
     "s2_missed_targeted": 0.667,
@@ -493,6 +562,7 @@
   },
   "local:Qwen/Qwen2.5-7B-Instruct": {
    "mean": 0.619,
+   "not_reported": [],
    "items": {
     "s1_slide_order": 1.0,
     "s2_missed_targeted": 0.833,
@@ -506,6 +576,7 @@
   },
   "openai:gpt-6-luna": {
    "mean": 0.964,
+   "not_reported": [],
    "items": {
     "s1_slide_order": 0.917,
     "s2_missed_targeted": 1.0,
@@ -519,6 +590,7 @@
   },
   "openai:gpt-6.1-terra": {
    "mean": 0.976,
+   "not_reported": [],
    "items": {
     "s1_slide_order": 0.917,
     "s2_missed_targeted": 1.0,
@@ -1033,14 +1105,16 @@
     "n_contradicted": {
      "alpha": 1.0,
      "n": 15,
-     "agree": 1.0
+     "agree": 1.0,
+     "report": "alpha"
     }
    },
    "self": {
     "n_contradicted": {
      "alpha": 0.796,
      "n": 22,
-     "agree": 0.955
+     "agree": 0.955,
+     "report": "alpha"
     }
    }
   },
@@ -1049,72 +1123,86 @@
     "k10_misconception_explained": {
      "alpha": 0.779,
      "n": 50,
-     "agree": 0.86
+     "agree": 0.86,
+     "report": "alpha"
     },
     "k11_plan_scope": {
      "alpha": 1.0,
      "n": 50,
-     "agree": 1.0
+     "agree": 1.0,
+     "report": "alpha"
     },
     "k12_no_repetition": {
      "alpha": 1.0,
      "n": 50,
-     "agree": 1.0
+     "agree": 1.0,
+     "report": "alpha"
     },
     "k13_screen_not_verbatim": {
      "alpha": 0.583,
      "n": 50,
-     "agree": 0.82
+     "agree": 0.82,
+     "report": "alpha"
     },
     "k14_screen_relevant": {
      "alpha": 0.0,
      "n": 50,
-     "agree": 0.98
+     "agree": 0.98,
+     "report": "agree"
     },
     "k1_terms_explained": {
      "alpha": 0.279,
      "n": 50,
-     "agree": 0.7
+     "agree": 0.7,
+     "report": "alpha"
     },
     "k2_sentences_clear": {
      "alpha": 0.24,
      "n": 50,
-     "agree": 0.9
+     "agree": 0.9,
+     "report": "agree"
     },
     "k3_intuition_first": {
      "alpha": 0.683,
      "n": 50,
-     "agree": 0.84
+     "agree": 0.84,
+     "report": "alpha"
     },
     "k4_concrete_example": {
      "alpha": 0.821,
      "n": 50,
-     "agree": 0.94
+     "agree": 0.94,
+     "report": "alpha"
     },
     "k5_worked_example": {
      "alpha": 0.966,
      "n": 50,
-     "agree": 0.98
+     "agree": 0.98,
+     "report": "alpha"
     },
     "k6_interest_fit": {
      "alpha": 0.951,
      "n": 50,
-     "agree": 0.98
+     "agree": 0.98,
+     "report": "alpha"
     },
     "k7_language_level": {
      "alpha": -0.01,
      "n": 50,
-     "agree": 0.96
+     "agree": 0.96,
+     "report": "agree"
     },
     "k8_depth_fit": {
      "alpha": 0.457,
      "n": 50,
-     "agree": 0.8
+     "agree": 0.8,
+     "report": "alpha"
     },
     "k9_missed_addressed": {
      "alpha": 0.957,
      "n": 50,
-     "agree": 0.98
+     "agree": 0.98,
+     "report": "alpha"
     }
    },
    "self": {}
@@ -1124,44 +1212,52 @@
     "d1_transitions": {
      "alpha": 0.74,
      "n": 20,
-     "agree": 0.9
+     "agree": 0.9,
+     "report": "alpha"
     },
     "d2_greeting_once": {
      "alpha": 0.831,
      "n": 20,
-     "agree": 0.95
+     "agree": 0.95,
+     "report": "alpha"
     },
     "d3_tone_consistent": {
      "alpha": 0.618,
      "n": 20,
-     "agree": 0.9
+     "agree": 0.9,
+     "report": "alpha"
     },
     "d4_tone_matches": {
      "alpha": 0.701,
      "n": 20,
-     "agree": 0.85
+     "agree": 0.85,
+     "report": "alpha"
     }
    },
    "self": {
     "d1_transitions": {
      "alpha": 1.0,
      "n": 13,
-     "agree": 1.0
+     "agree": 1.0,
+     "report": "alpha"
     },
     "d2_greeting_once": {
      "alpha": 0.638,
      "n": 13,
-     "agree": 0.923
+     "agree": 0.923,
+     "report": "alpha"
     },
     "d3_tone_consistent": {
      "alpha": 0.432,
      "n": 13,
-     "agree": 0.846
+     "agree": 0.846,
+     "report": "alpha"
     },
     "d4_tone_matches": {
      "alpha": 0.702,
      "n": 13,
-     "agree": 0.846
+     "agree": 0.846,
+     "report": "alpha"
     }
    }
   },
@@ -1170,74 +1266,88 @@
     "s1_slide_order": {
      "alpha": -0.054,
      "n": 20,
-     "agree": 0.85
+     "agree": 0.85,
+     "report": "alpha"
     },
     "s2_missed_targeted": {
      "alpha": 1.0,
      "n": 20,
-     "agree": 1.0
+     "agree": 1.0,
+     "report": "alpha"
     },
     "s3_plan_scope": {
      "alpha": 0.494,
      "n": 20,
-     "agree": 0.85
+     "agree": 0.85,
+     "report": "alpha"
     },
     "s4_depth_fit": {
      "alpha": 0.618,
      "n": 20,
-     "agree": 0.9
+     "agree": 0.9,
+     "report": "alpha"
     },
     "s5_preference_fit": {
      "alpha": 0.331,
      "n": 20,
-     "agree": 0.85
+     "agree": 0.85,
+     "report": "alpha"
     },
     "s6_interest_fit": {
      "alpha": 0.64,
      "n": 20,
-     "agree": 0.85
+     "agree": 0.85,
+     "report": "alpha"
     },
     "s7_no_content": {
      "alpha": 0.331,
      "n": 20,
-     "agree": 0.85
+     "agree": 0.85,
+     "report": "alpha"
     }
    },
    "self": {
     "s1_slide_order": {
      "alpha": 0.442,
      "n": 15,
-     "agree": 0.867
+     "agree": 0.867,
+     "report": "alpha"
     },
     "s2_missed_targeted": {
      "alpha": 1.0,
      "n": 15,
-     "agree": 1.0
+     "agree": 1.0,
+     "report": "alpha"
     },
     "s3_plan_scope": {
      "alpha": 0.442,
      "n": 15,
-     "agree": 0.867
+     "agree": 0.867,
+     "report": "alpha"
     },
     "s4_depth_fit": {
      "alpha": 0.82,
      "n": 15,
-     "agree": 0.933
+     "agree": 0.933,
+     "report": "alpha"
     },
     "s5_preference_fit": {
      "alpha": 0.304,
      "n": 15,
-     "agree": 0.8
+     "agree": 0.8,
+     "report": "alpha"
     },
     "s6_interest_fit": {
      "alpha": 0.618,
      "n": 15,
-     "agree": 0.867
+     "agree": 0.867,
+     "report": "alpha"
     },
     "s7_no_content": {
      "alpha": 0.82,
      "n": 15,
-     "agree": 0.933
+     "agree": 0.933,
+     "report": "alpha"
     }
    }
   },
@@ -1246,14 +1356,16 @@
     "winner": {
      "alpha": 0.619,
      "n": 50,
-     "agree": 0.8
+     "agree": 0.8,
+     "report": "alpha"
     }
    },
    "self": {
     "winner": {
      "alpha": 0.673,
      "n": 23,
-     "agree": 0.826
+     "agree": 0.826,
+     "report": "alpha"
     }
    }
   },
@@ -1262,14 +1374,16 @@
     "winner": {
      "alpha": 0.688,
      "n": 20,
-     "agree": 0.85
+     "agree": 0.85,
+     "report": "alpha"
     }
    },
    "self": {
     "winner": {
      "alpha": 0.686,
      "n": 6,
-     "agree": 0.833
+     "agree": 0.833,
+     "report": "alpha"
     }
    }
   },
@@ -1278,14 +1392,16 @@
     "tone": {
      "alpha": 0.848,
      "n": 30,
-     "agree": 0.9
+     "agree": 0.9,
+     "report": "alpha"
     }
    },
    "self": {
     "tone": {
      "alpha": 1.0,
      "n": 7,
-     "agree": 1.0
+     "agree": 1.0,
+     "report": "alpha"
     }
    }
   }

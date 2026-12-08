@@ -133,6 +133,19 @@ Model başına üretim (6 konu): ~270 istek, ~1,2M girdi ve ~0,85M çıktı toke
 
 Toplam para: üretim ~$13–15 (EVREN hariç), değerlendirme ~$25–30 (26 Kasım tahmini). 3 Aralık: hakem ve çözücü abonelikten yapılır; değerlendirmenin para maliyeti yoktur.
 
+**Doğrulanmış fiyatlar ve ölçülen ders maliyeti (8 Aralık).** Fiyatlar sağlayıcı sayfalarından (liste fiyatı, Batch indirimi ve ücretsiz kota hariç); ders maliyeti üretimdeki ortalama token sayılarından: Agent 1 + Agent 2 + 5 × Agent 3 (`eval/decision/`). Karar matrisi (D9) bu fiyatları kullanır (`tutor_eval.metrics.system.PRICES`).
+
+| Model | Girdi / çıktı ($/1M) | Ders başına | Not |
+| --- | --- | --- | --- |
+| `openai:gpt-6-luna` | 0,10 / 0,50 | 0,016 $ | Batch yarı fiyat |
+| `alibaba:qwen3.8-flash` | 0,15 / 0,47 | 0,018 $ | International (Singapur); 1M token ücretsiz kota (90 gün) |
+| `alibaba:deepseek-v4.1-flash` | 0,30 / 1,20 (gece 0,15 / 0,60) | 0,057 $ | Gündüz 08–22 UTC+8; üretim çağrıları gece tarifesindeydi |
+| `openai:gpt-6.1-terra` | 1,00 / 5,00 | 0,154 $ | Batch yarı fiyat |
+| `gemini:gemini-2.5-flash` | 0,30 / 2,50 | 0,188 $ | Fiyat sayfasından kalktı; 1 Aralık'tan beri istekler `gemini-3.5-flash-lite`'a gidiyor (aynı fiyat, çıktıya düşünme dahil). Ders maliyetinin çoğu düşünme token'ı |
+| `alibaba:qwen4-max` | 1,50 / 4,50 | 0,214 $ | International; 1M token ücretsiz kota (90 gün) |
+| `evren:gemma-4-31b` | — | — | Kurum içi kredi; kamuya açık fiyat yok |
+| `local:` Qwen2.5 | 0 | 0 | Donanım maliyeti |
+
 **Kaggle (yerel modeller):** 2×T4 (2×16 GB, fp16; bf16 ve FP8 yok), haftada 30 saat, oturum başına 12 saat (bazı kaynaklar 9). Üretim Kaggle not defterinin içinde çalışır: vLLM `localhost`'ta, `tutor_eval.generate` aynı makinede (`LOCAL_BASE_URL=http://localhost:8001/v1`); repo özel olduğu için GitHub erişim anahtarı Kaggle Secret olarak verilir; Agent 2/3'ün temel girdisi (`runs/eval/agent1` ve `agent2`'deki Gemini çıktıları) veri seti olarak yüklenir; çıktılar `/kaggle/working`'den indirilir. Sığanlar: Qwen2.5-7B (fp16, TP=2), 14B (AWQ), 32B (AWQ, TP=2, bağlam ~16–24K), Qwen3.5-9B (fp16, TP=2). 72B (AWQ ~41 GB) sığmaz; çıkarıldı. Ölçüm (26 Kasım, vLLM 0.34, Kaggle 2×T4): Qwen2.5-7B fp16 TP=2 tek istekte ~20 token/sn; Qwen2.5-14B AWQ TP=2 aynı anda 1 / 8 / 20 istekte toplam 35 / 223 / 333 token/sn. Kurulum her oturumda ~9 dk (vLLM ~4 dk, model yükleme ~4–5 dk). Üretimde aynı anda ~20 istek gidecek şekilde çalıştırılır (`--concurrency 7–8`; Agent 3 iş başına 3 segment). Qwen modelinin tam üretimi ~0,5M çıktı token'ı: 14B için ~45–60 dk; 7B ve 9B benzer ya da daha kısa, 32B ~1,5–2 sa (tahmin). Dört yerel model toplam ~4–5 sa; 30 saatlik haftalık hakkın küçük bir kısmı. Uçtan uca test (Qwen2.5-7B, fotosentez, Agent 1/2/3): 6/6 çalıştırma başarılı, geçersiz JSON yok.
 
 ### Değerlendirme modelleri (üretimden sonra)
@@ -288,6 +301,7 @@ LLM gerekmez; üretimi beklemez. Konu paketleri için sahte öğrenciler üretil
 
 - Yalnızca Gemini (arama + kaynak listesi yalnızca orada uygulanmış).
 - Kullanılabilir kaynak oranı, alan çeşitliliği (tek sayfanın parça payı), kapsam taşması (referans haritası olan 3 konuda haritaya göre fazla ana kavram).
+- **Kısa raporlanır (karar, 7 Aralık):** Mod B üretiminde `gemini-2.5-flash` isteğine `gemini-3.5-flash-lite` cevap verdi (sağlayıcı yönlendirmesi, 1 Aralık'tan beri; deneme_bulgulari.md); Mod A çıktıları başka modelle üretildiği için harita kapsamı Mod A ile karşılaştırılmaz. Raporlanan: kaynak metrikleri (kullanılabilir kaynak oranı, atlanma nedenleri, tek kaynağın parça payı) ve yönlendirme bulgusu (`eval/modb/scores.json`).
 
 ### D7. Sistem metrikleri — öncelik 8
 
@@ -320,6 +334,7 @@ D1–D3 ve D7'nin sonuçları tek tabloda birleşir: her model × rol için kali
 | Sayısal konu, uzun kaynak | Konu türü | Kırılımda ayrışan model varsa |
 
 - Eşikler (%10, 3 dk) sonuçlar görülmeden önce sabitlenir; sonradan değiştirilirse raporda yazılır.
+- **Uygulama (7 Aralık):** `python -m tutor_eval.metrics.decision --write` → `eval/decision/` (`matrix.md`, grafikler). Kalite: Agent 2/3'te Bradley–Terry puanı ortalama modele karşı kazanma olasılığına çevrilir (q); %10 eşiği bu ölçekte uygulanır. Kurallar tek modelli yapılandırmaya uygulandı; toplam bekleme = Agent 1 medyanı + Agent 2 medyanı + Agent 3 90. yüzdeliği. Agent 1'de tek kalite sayısı olmadığı için (çözücü tavanda, harita F1'i ölçülmedi) varsayılan kuralında kalite Agent 3'ünkidir; Agent 1 kural metrikleri yan yana verilir. Sonuçlar ve sınırlar: deneme_bulgulari.md, 7 Aralık.
 - Matristen çıkan 2–3 birleşim (ör. güçlü model Agent 1'de + hızlı model Agent 2/3'te) uçtan uca çalıştırılır; toplam bekleme ve ders başına maliyet bu birleşimlerle raporlanır.
 
 ### D10. Ton seçiminin katkısı

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 376" font-family="system-ui, sans-serif" font-size="12">
+<rect width="720" height="376" fill="#ffffff"/>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#1f2328">Agent 2 (senaryo): ikili karşılaştırma sıralaması</text>
+<line x1="190.0" x2="190.0" y1="48" y2="336" stroke="#e4e7eb"/><text x="190.0" y="352" text-anchor="middle" fill="#59636e">-5</text>
+<line x1="244.4" x2="244.4" y1="48" y2="336" stroke="#e4e7eb"/><text x="244.4" y="352" text-anchor="middle" fill="#59636e">-4</text>
+<line x1="298.9" x2="298.9" y1="48" y2="336" stroke="#e4e7eb"/><text x="298.9" y="352" text-anchor="middle" fill="#59636e">-3</text>
+<line x1="353.3" x2="353.3" y1="48" y2="336" stroke="#e4e7eb"/><text x="353.3" y="352" text-anchor="middle" fill="#59636e">-2</text>
+<line x1="407.8" x2="407.8" y1="48" y2="336" stroke="#e4e7eb"/><text x="407.8" y="352" text-anchor="middle" fill="#59636e">-1</text>
+<line x1="462.2" x2="462.2" y1="48" y2="336" stroke="#59636e"/><text x="462.2" y="352" text-anchor="middle" fill="#59636e">0</text>
+<line x1="516.7" x2="516.7" y1="48" y2="336" stroke="#e4e7eb"/><text x="516.7" y="352" text-anchor="middle" fill="#59636e">1</text>
+<line x1="571.1" x2="571.1" y1="48" y2="336" stroke="#e4e7eb"/><text x="571.1" y="352" text-anchor="middle" fill="#59636e">2</text>
+<line x1="625.6" x2="625.6" y1="48" y2="336" stroke="#e4e7eb"/><text x="625.6" y="352" text-anchor="middle" fill="#59636e">3</text>
+<line x1="680.0" x2="680.0" y1="48" y2="336" stroke="#e4e7eb"/><text x="680.0" y="352" text-anchor="middle" fill="#59636e">4</text>
+<text x="435.0" y="370" text-anchor="middle" fill="#1f2328">Bradley–Terry puanı (0 = ortalama model), %95 bootstrap aralığı</text>
+<g><title>alibaba:deepseek-v4.1-flash: 2.394 [1.616, 3.965]</title><text x="178" y="75.0" text-anchor="end" fill="#1f2328">deepseek-v4.1-flash</text><line x1="550.2" x2="678.1" y1="71.0" y2="71.0" stroke="#2a62c9" stroke-width="2" stroke-linecap="round"/><circle cx="592.6" cy="71.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/></g>
+<g><title>alibaba:qwen4-max: 0.984 [0.278, 1.829]</title><text x="178" y="105.0" text-anchor="end" fill="#1f2328">qwen4-max</text><line x1="477.4" x2="561.8" y1="101.0" y2="101.0" stroke="#2a62c9" stroke-width="2" stroke-linecap="round"/><circle cx="515.8" cy="101.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/></g>
+<g><title>openai:gpt-6-luna: 0.876 [0.23, 1.631]</title><text x="178" y="135.0" text-anchor="end" fill="#1f2328">gpt-6-luna</text><line x1="474.7" x2="551.0" y1="131.0" y2="131.0" stroke="#2a62c9" stroke-width="2" stroke-linecap="round"/><circle cx="509.9" cy="131.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/></g>
+<g><title>alibaba:qwen3.8-flash: 0.791 [0.151, 1.465]</title><text x="178" y="165.0" text-anchor="end" fill="#1f2328">qwen3.8-flash</text><line x1="470.4" x2="542.0" y1="161.0" y2="161.0" stroke="#2a62c9" stroke-width="2" stroke-linecap="round"/><circle cx="505.3" cy="161.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/></g>
+<g><title>openai:gpt-6.1-terra: 0.771 [0.031, 1.501]</title><text x="178" y="195.0" text-anchor="end" fill="#1f2328">gpt-6.1-terra</text><line x1="463.9" x2="543.9" y1="191.0" y2="191.0" stroke="#2a62c9" stroke-width="2" stroke-linecap="round"/><circle cx="504.2" cy="191.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/></g>
+<g><title>gemini:gemini-2.5-flash: 0.012 [-0.887, 0.848]</title><text x="178" y="225.0" text-anchor="end" fill="#1f2328">gemini-2.5-flash</text><line x1="413.9" x2="508.4" y1="221.0" y2="221.0" stroke="#2a62c9" stroke-width="2" stroke-linecap="round"/><circle cx="462.9" cy="221.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/></g>
+<g><title>evren:gemma-4-31b: -0.386 [-1.335, 0.237]</title><text x="178" y="255.0" text-anchor="end" fill="#1f2328">gemma-4-31b</text><line x1="389.5" x2="475.1" y1="251.0" y2="251.0" stroke="#2a62c9" stroke-width="2" stroke-linecap="round"/><circle cx="441.2" cy="251.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/></g>
+<g><title>local:Qwen/Qwen2.5-14B-Instruct: -2.458 [-3.539, -1.698]</title><text x="178" y="285.0" text-anchor="end" fill="#1f2328">Qwen2.5-14B</text><line x1="269.5" x2="369.8" y1="281.0" y2="281.0" stroke="#2a62c9" stroke-width="2" stroke-linecap="round"/><circle cx="328.4" cy="281.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/></g>
+<g><title>local:Qwen/Qwen2.5-7B-Instruct: -2.985 [-4.052, -2.397]</title><text x="178" y="315.0" text-anchor="end" fill="#1f2328">Qwen2.5-7B</text><line x1="241.6" x2="331.7" y1="311.0" y2="311.0" stroke="#2a62c9" stroke-width="2" stroke-linecap="round"/><circle cx="299.7" cy="311.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/></g>
+</svg>
