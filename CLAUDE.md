@@ -80,7 +80,7 @@ Final teslimi 21 Aralık 2026: final rapor, video, poster, git deposu, sunum. Ar
 
 - **Bitti:**
     - repo iskeleti, şemalar, örnekler, tip üretimi
-    - LLM sağlayıcı katmanı (Gemini, OpenAI, EVREN, Anthropic, mock); varsayılan LLM Gemini `gemini-2.5-flash`
+    - LLM sağlayıcı katmanı (Gemini, OpenAI, EVREN, Anthropic, Alibaba, yerel, mock; Gemini ve OpenAI Batch API); varsayılan LLM Gemini `gemini-2.5-flash` (Google 1 Aralık 2026'dan beri bu isteği `gemini-3.5-flash-lite`'a yönlendiriyor; yeni varsayılan model henüz seçilmedi, adaylar aşağıda)
     - TTS: EVREN `voxcpm2` (`TTS_PROVIDER=evren`), kelime zamanlamaları süreden tahmin
     - süreç içi iş kuyruğu ve SSE
     - pedagoji kuralları; kural ihlalleri uyarıdır (`runs/llm_warnings/`), yeniden deneme yalnızca API hatası ve bozuk şema için
@@ -93,9 +93,16 @@ Final teslimi 21 Aralık 2026: final rapor, video, poster, git deposu, sunum. Ar
     - Mod B (yalnızca konu): Gemini Google Search ile tek arama çağrısı; kaynaklar API'nin kaynak listesinden, sayfalar indirilip Mod A hattından geçer (`pipeline/research`, kayıt `00_research.json`, model `LLM_RESEARCH`); konu hazır ekranında bulunan kaynaklar listelenir. Gerçek Gemini ile dört konuda konu hazırlığına kadar denendi; Mod B kaynaklarıyla ders üretimi gerçek LLM ile denenmedi
     - test şıklarının sırası kodla karıştırılır (P5)
     - değerlendirme metrikleri araştırması ([docs/degerlendirme_metrikleri.md](docs/degerlendirme_metrikleri.md))
+    - çıkarım (P44) 4 Aralık'ta değişti: çıkarımla 0 verilmez (kural B; simülasyon `eval/inference/rules.json`)
+    - değerlendirme (plan [docs/degerlendirme_plani.md](docs/degerlendirme_plani.md), sonuçlar ve sınırlar [docs/deneme_bulgulari.md](docs/deneme_bulgulari.md), 3–8 Aralık):
+        - üretim: 9 model × 6 konu, Agent 1–3 (`runs/eval/`; kod `eval-v1.x`, `eval/generation.json`); Mod B yalnızca Gemini
+        - hakem ve çözücü (Claude aboneliği; kapsam 6 Aralık'ta daraltıldı): kontrol listeleri, sadakat, ikili karşılaştırma (Bradley–Terry), ton tahmini, kalibrasyon (insan etiketi, bilinen hata ekleme) → `eval/judge/scores.json`
+        - kod metrikleri: `eval/agent1`, `inference`, `content` (okunabilirlik, derinlik–süre, plan uyumu), `system` (süre, token, liste fiyatıyla maliyet; fiyatlar 8 Aralık'ta doğrulandı), `modb`
+        - karar matrisi D9 (`eval/decision/`: `matrix.md`, grafikler) ve uçtan uca birleşimler (`backend/scripts/e2e_combos.py`, `runs/eval_e2e/`)
+        - ton deneyi (D10a) atlandı; mevcut ton tahmini manipülasyon kontrolü olarak raporlanır. Mod B kısa raporlanır (D6, 7 Aralık)
 - **Sıradakiler:**
-    - değerlendirme: plan [docs/degerlendirme_plani.md](docs/degerlendirme_plani.md) (önce bütün modellerle üretim `runs/eval/`, sonra ayrı değerlendirme); kod `eval-v1` olarak etiketlendi (6 konu, 11 model); yerel Qwen modelleriyle Agent 1 üretimi Kaggle'da (2×T4, vLLM; not defteri `yunusycesoy/proje-a-uretim-agent1`, kod veri seti `yunusycesoy/proje-a-kod`); API modelleriyle üretim bütçe kararını bekliyor. LLM'siz metrikler hazır: `tutor_eval.metrics.agent1` (test ve harita kuralları), `inference` (P44 simülasyonu), `system` (süre, token, uyarı); hakem rubriği ve prompt'ları taslak (docs/hakem_rubrigi.md); yeni 3 konunun referans haritaları taslak; P28 (kelime sayısı) uyarıları sık
-    - çıkarım (P44): 4 Aralık'ta değişti (çıkarımla 0 yok, B; simülasyon `eval/inference/rules.json`); çok kavramlı tek yanlış sorunun bütün kavramlarını 0 yapması (D) kullanıcı denemesinden sonra yeniden ele alınacak
+    - kullanıcı kararı bekleyenler: uygulamanın yeni varsayılan modeli (uçtan uca denenen birleşimler, Agent 1 / 2 / 3: B gpt-6.1-terra / deepseek-v4.1-flash / gpt-6.1-terra, C gpt-6.1-terra / gpt-6-luna / gpt-6.1-terra, D gpt-6-luna / deepseek-v4.1-flash / gpt-6-luna; seçilince önce tasarım dokümanı); pilot kapsamı; referans harita düzeltmeleri (türev, İpek Yolu, İSG)
+    - çıkarım (P44): çok kavramlı tek yanlış sorunun bütün kavramlarını 0 yapması (D) kullanıcı denemesinden sonra yeniden ele alınacak
     - kullanıcı denemesi (5–10 kişi), demo; final teslimleri (rapor, video, poster, sunum)
     - açık kalite bulguları: [docs/deneme_bulgulari.md](docs/deneme_bulgulari.md) (özet tablosu en üstte)
     - Mod B: kaynaklarıyla gerçek LLM ile ders üretimi; çok adımlı "kaynak yeterli mi" döngüsü; OpenAI ve Anthropic için arama (arama + JSON birlikte destekleniyorsa JSON yalnızca ek bilgi için)
