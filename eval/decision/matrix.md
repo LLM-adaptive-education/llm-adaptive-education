@@ -46,17 +46,17 @@
 
 ## Tek modelli yapılandırma
 
-| model | quality_agent3 | quality_agent2 | topic_wait_s | lesson_wait_s | wait_s | cost_per_lesson |
+| model | quality_agent3 | quality_agent2 | topic_wait_s | lesson_start_s | wait_s | cost_per_lesson |
 |---|---|---|---|---|---|---|
-| alibaba:qwen4-max | 0.895 | 0.728 | 93.2 | 72.3 | 165.5 | 0.2135 |
+| alibaba:qwen4-max | 0.895 | 0.728 | 93.2 | 55.2 | 148.4 | 0.2135 |
 | openai:gpt-6.1-terra | 0.858 | 0.684 | — | — | — | 0.154 |
-| openai:gpt-6-luna | 0.76 | 0.706 | 43.9 | 38.2 | 82.1 | 0.0162 |
-| gemini:gemini-2.5-flash | 0.686 | 0.503 | 87.5 | 83.1 | 170.6 | 0.1877 |
-| alibaba:deepseek-v4.1-flash | 0.665 | 0.916 | 53.1 | 41.2 | 94.3 | 0.0569 |
-| alibaba:qwen3.8-flash | 0.58 | 0.688 | 71.9 | 69.0 | 140.9 | 0.0184 |
-| evren:gemma-4-31b | 0.398 | 0.405 | 256.1 | 391.3 | 647.4 | — |
-| local:Qwen/Qwen2.5-14B-Instruct | 0.105 | 0.079 | 864.1 | 1023.9 | 1888.0 | 0.0 |
-| local:Qwen/Qwen2.5-7B-Instruct | 0.013 | 0.048 | 834.8 | 1157.0 | 1991.8 | 0.0 |
+| openai:gpt-6-luna | 0.76 | 0.706 | 43.9 | 26.7 | 70.6 | 0.0162 |
+| gemini:gemini-2.5-flash | 0.686 | 0.503 | 87.5 | 57.9 | 145.4 | 0.1877 |
+| alibaba:deepseek-v4.1-flash | 0.665 | 0.916 | 53.1 | 32.1 | 85.2 | 0.0569 |
+| alibaba:qwen3.8-flash | 0.58 | 0.688 | 71.9 | 48.4 | 120.3 | 0.0184 |
+| evren:gemma-4-31b | 0.398 | 0.405 | 256.1 | 233.6 | 489.7 | — |
+| local:Qwen/Qwen2.5-14B-Instruct | 0.105 | 0.079 | 864.1 | 785.5 | 1649.6 | 0.0 |
+| local:Qwen/Qwen2.5-7B-Instruct | 0.013 | 0.048 | 834.8 | 553.8 | 1388.6 | 0.0 |
 
 ## Öneriler (plandaki kurallar)
 

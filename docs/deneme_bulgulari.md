@@ -160,6 +160,23 @@ LLM yok. `tutor_eval.metrics.content` (`eval/content/scores.json`), `tutor_eval.
 - Derinlik–süre (D5): `detailed` segmentlerin seslendirmesi hedef sürenin medyan 0,48–0,84'ü (Gemini, gpt-6-luna, gpt-6.1-terra ~1); `recap` ve `standard` hedefi aşıyor (1,0–2,2). Bütün derslerde `detailed` segmentler `standard`'dan uzun, yani sıra doğru ama fark planın istediğinden az. **Açık** (P28 bulgusuyla aynı kaynak).
 - Agent 2 plan uyumu (ham çıktı): API modellerinde P15 %100, P16 %89–100, P17 %90–100; Qwen2.5-7B'de P16 %33, 14B'de P17 %72.
 - Sistem: Mod B çağrıları (`runs/eval/modb`, yönlendirilmiş model) `eval_modb` olarak ayrıldı; önceki çalıştırmada Gemini Agent 1 süresine karışıyordu (medyan 87,5 → 67,3 sn görünmüştü).
-- Karar matrisi, plandaki kurallarla (tek modelli yapılandırma; aday, karar değil, uygulamanın varsayılan modeli henüz seçilmedi): varsayılan qwen4-max (Agent 3 q 0,895; toplam bekleme 166 sn); hızlı: qwen4-max (kalite eşiği 0,805'i yalnızca qwen4-max ve gpt-6.1-terra geçiyor; terra'nın süresi yok); ucuz: eşiği geçen iki model içinde gpt-6.1-terra (0,15 $/ders; qwen4-max 0,21 $); yurt içi: gemma-4-31b; yerel: Qwen2.5-14B.
+- Karar matrisi, plandaki kurallarla (tek modelli yapılandırma; aday, karar değil, uygulamanın varsayılan modeli henüz seçilmedi): varsayılan qwen4-max (Agent 3 q 0,895; toplam bekleme 148 sn, 8 Aralık tanımıyla); hızlı: qwen4-max (kalite eşiği 0,805'i yalnızca qwen4-max ve gpt-6.1-terra geçiyor; terra'nın süresi yok); ucuz: eşiği geçen iki model içinde gpt-6.1-terra (0,15 $/ders; qwen4-max 0,21 $); yurt içi: gemma-4-31b; yerel: Qwen2.5-14B.
 - Sınırlar: Batch API ile üretilen çağrıların süresi yok (gpt-6.1-terra; gpt-6-luna Agent 1/2'de tek çağrı; Gemini Agent 2/3 süresi 1 Aralık öncesi uygulama kayıtlarından). EVREN için fiyat yok (kurum içi kredi). Agent 1'de tek bir kalite sayısı yok: çözücü tavanda, kavram haritası F1'i bu modellerle ölçülmedi (eşleştirme gerekir).
 - Fiyatlar (8 Aralık, sağlayıcı sayfalarından; 1M token, girdi/çıktı, liste): gpt-6-luna 0,10 / 0,50; gpt-6.1-terra 1,00 / 5,00; Alibaba International: qwen4-max 1,50 / 4,50, qwen3.8-flash 0,15 / 0,47, deepseek-v4.1-flash (ve -1017) gündüz 0,30 / 1,20, gece 0,15 / 0,60 (üretim çağrıları gece tarifesindeydi; matriste gündüz); gemini-2.5-flash fiyat sayfasından kalktı, yerine geçen 3.5-flash-lite 0,30 / 2,50 (eski tabloyla aynı). Ders başına (liste): luna 0,016 $, qwen3.8-flash 0,018 $, deepseek 0,057 $, terra 0,154 $, Gemini 0,188 $, qwen4-max 0,214 $.
+
+## 8 Aralık — Uçtan uca model birleşimleri (D9)
+
+`backend/scripts/e2e_combos.py --topic newton`: uygulamanın hattı (konu hazırlığı → planlayıcı → Agent 2 → Agent 3 → medya), değerlendirme profilleri a (7 segment) ve b (6 segment), Batch yok, sahte TTS. Çıktılar ve rapor `runs/eval_e2e/` (`rapor_newton.md`). B ve C aynı terra konu paketini kullanır. 50 çağrı, hata yok; toplam 0,58 $ (liste fiyatı; tahmin 0,44 $ idi, dersler 5 yerine 6–7 segment).
+
+| Birleşim (Agent 1 / 2 / 3) | Konu hazırlığı | Ders başlayana kadar (a / b) | Dersin tamamı (a / b) | Maliyet (konu + 2 ders) |
+| --- | --- | --- | --- | --- |
+| B: gpt-6.1-terra / deepseek-v4.1-flash / gpt-6.1-terra | 109 sn | 72 / 48 sn | 139 / 70 sn | 0,30 $ |
+| C: gpt-6.1-terra / gpt-6-luna / gpt-6.1-terra | 109 sn | 63 / 48 sn | 131 / 76 sn | 0,27 $ |
+| D: gpt-6-luna / deepseek-v4.1-flash / gpt-6-luna | 66 sn | 70 / 27 sn | 117 / 49 sn | 0,06 $ |
+
+- "Ders başlayana kadar" = senaryo + ilk segment: oynatıcı ilk segment hazır olunca başlar, kalanlar oynatılırken yazılır (segmentler en çok 3'er paralel). Karar matrisinin bekleme tanımı buna göre düzeltildi (önceden Agent 3'ün 90. yüzdeliği).
+- gpt-6.1-terra'nın süresi ilk kez ölçüldü (değerlendirme üretimi Batch'teydi): konu paketi 109 sn, segment 14–66 sn (qwen4-max'ın değerlendirmedeki medyanı 21 sn, 90. yüzdeliği 38 sn).
+- Senaryoda deepseek luna'dan hızlı değil (12–43 sn'ye karşı 34–39 sn); B ile C'nin farkı yalnızca senaryo kalitesi (deepseek q 0,92, luna 0,71).
+- Ders başına maliyet (konu dahil, iki dersin ortalaması): B ~0,15 $, C ~0,13 $, D ~0,03 $; Gemini değerlendirmede 0,19 $.
+- Birleşimlerin kalitesi hakemle ölçülmedi (karar); rol başına sonuçlardan alınır. Kabul edilen sınır: Agent 2 ve 3 değerlendirmede Gemini'nin konu paketi ve senaryosuyla çalıştı, rollerin birbirinden bağımsız olduğu varsayılır.
+- Uygulamanın varsayılan modeli henüz seçilmedi.

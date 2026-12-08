@@ -8,9 +8,10 @@
   bir modele karşı kazanma olasılığına çevrilir (q = 1 / (1 + e^−bt)). Agent 1'de tek bir kalite
   sayısı yok (çözücü tavanda, kavram haritası F1'i bu modellerle ölçülmedi); kural metrikleri
   yan yana verilir.
-- Tek modelli yapılandırma: toplam bekleme = Agent 1 medyanı + Agent 2 medyanı + Agent 3 90.
-  yüzdeliği (segmentler paralel yazılır, en yavaşı bekletir); ders başına maliyet = Agent 1 +
-  Agent 2 + ders başına ortalama segment × Agent 3.
+- Tek modelli yapılandırma: toplam bekleme = konu hazırlığı (Agent 1 medyanı) + dersin başlaması
+  (Agent 2 medyanı + Agent 3 medyanı). Oynatıcı ilk segment hazır olunca başlar, kalan segmentler
+  oynatılırken yazılır (8 Aralık, uçtan uca ölçüm; önceki tanım Agent 3'ün 90. yüzdeliğiydi);
+  ders başına maliyet = Agent 1 + Agent 2 + ders başına ortalama segment × Agent 3.
 - Batch API ile üretilen çağrıların süresi kuyruk beklemesidir: Gemini Agent 2/3 süresi uygulama
   kayıtlarından (`runs/` kökü, 1 Aralık'tan önce) alınır; gpt-6-luna Agent 1/2'de yalnızca birkaç
   Batch dışı çağrı vardır (işaretli); gpt-6.1-terra'nın süresi yoktur. Maliyet liste fiyatıyla
@@ -194,7 +195,7 @@ def build() -> dict:
     configs = []
     for m in models:
         r = {role: next(x for x in roles[role] if x["model"] == m) for role in ROLES}
-        waits = [r["agent1"]["median_s"], r["agent2"]["median_s"], r["agent3"]["p90_s"]]
+        waits = [r["agent1"]["median_s"], r["agent2"]["median_s"], r["agent3"]["median_s"]]
         costs = [r["agent1"]["cost_per_call"], r["agent2"]["cost_per_call"]]
         a3_cost = r["agent3"]["cost_per_call"]
         configs.append(
@@ -204,7 +205,7 @@ def build() -> dict:
                 "quality_agent2": r["agent2"]["quality"],
                 "wait_s": None if None in waits else round(sum(waits), 1),
                 "topic_wait_s": waits[0],
-                "lesson_wait_s": None if None in waits[1:] else round(sum(waits[1:]), 1),
+                "lesson_start_s": None if None in waits[1:] else round(sum(waits[1:]), 1),
                 "cost_per_lesson": None
                 if None in costs or a3_cost is None
                 else round(sum(costs) + seg_per_lesson * a3_cost, 4),
@@ -352,7 +353,7 @@ def markdown(result: dict) -> str:
                 "quality_agent3",
                 "quality_agent2",
                 "topic_wait_s",
-                "lesson_wait_s",
+                "lesson_start_s",
                 "wait_s",
                 "cost_per_lesson",
             ],
@@ -534,7 +535,7 @@ def charts(result: dict) -> dict[str, str]:
     ]
     out["config_quality_wait.svg"] = scatter_svg(
         pts,
-        "Toplam bekleme (sn, log): Agent 1 + Agent 2 + Agent 3 (p90)",
+        "Toplam bekleme (sn, log): Agent 1 + Agent 2 + ilk segment (Agent 3)",
         "Agent 3 kalite q",
         "Tek modelli yapılandırma: kalite ve toplam bekleme",
         log_x=True,
