@@ -2,7 +2,8 @@
 
 Çıktıyı sözleşme şemasına çeviren `build` fonksiyonu kodun bildiği alanları (id, sıra,
 süre) kendisi doldurur ve pedagoji kurallarını denetler. Kural ihlalleri çıktıyı reddetmez:
-`warn()` ile bildirilir ve çıktıyla birlikte `runs/llm_warnings/` altına yazılır (karar,
+`warn()` ile bildirilir ve çıktıyla birlikte `runs/llm_warnings/` altına (`log_calls_to` bloğunda
+o klasöre) yazılır (karar,
 26 Ekim). Yeniden deneme (en fazla `settings.llm_max_attempts`) yalnızca API hatasında ya da
 çıktı sözleşme şemasına çevrilemeyecek kadar bozuksa (`ValueError` / `ValidationError`) yapılır;
 böyle her çıktı `runs/llm_rejections/` altına yazılır."""
@@ -18,7 +19,7 @@ from pydantic import BaseModel, ValidationError
 
 from tutor.config import settings
 from tutor.prompts import Prompt
-from tutor.providers.llm import LLMClient, LLMError, MockLLMClient, get_llm_client
+from tutor.providers.llm import LLMClient, LLMError, MockLLMClient, call_log_dir, get_llm_client
 
 Role = Literal["strong", "fast"]
 
@@ -48,9 +49,36 @@ def collect_warnings() -> Iterator[list[str]]:
         _warnings.reset(token)
 
 
+_routes: ContextVar[dict[Role, str] | None] = ContextVar("llm_routes", default=None)
+
+
+@contextmanager
+def use_routes(*, strong: str | None = None, fast: str | None = None) -> Iterator[None]:
+    """Blok içinde rollerin modelini ayarlardan (`LLM_STRONG`, `LLM_FAST`) bağımsız belirler
+    ("sağlayıcı:model"). Verilmeyen rol ayardaki modeli kullanır. Değerlendirmede bir aşamayı
+    farklı modelle çalıştırmak için; blok içinde başlatılan asyncio görevleri de devralır."""
+    override = dict(_routes.get() or {})
+    if strong:
+        override["strong"] = strong
+    if fast:
+        override["fast"] = fast
+    token = _routes.set(override)
+    try:
+        yield
+    finally:
+        _routes.reset(token)
+
+
+def route_for(role: Role) -> str:
+    """Rolün o an kullanılacak modeli ("sağlayıcı:model")."""
+    override = (_routes.get() or {}).get(role)
+    if override:
+        return override
+    return settings.llm_strong if role == "strong" else settings.llm_fast
+
+
 def resolve(role: Role) -> tuple[LLMClient, str]:
-    route = settings.llm_strong if role == "strong" else settings.llm_fast
-    provider, _, model = route.partition(":")
+    provider, _, model = route_for(role).partition(":")
     client = get_llm_client(provider)
     if isinstance(client, MockLLMClient):
         from .mocks import RESPONDERS  # anahtarsız geliştirme için alan bilgili sahte yanıtlar
@@ -68,10 +96,26 @@ async def generate_validated[O: BaseModel, R](
     build: Callable[[O], R],
     client: LLMClient | None = None,
 ) -> R:
+    owned = client is None  # burada oluşturulan istemci iş bitince kapatılır
     if client is None:
         client, model = resolve(role)
     else:
-        model = resolve(role)[1]
+        model = route_for(role).partition(":")[2]
+    try:
+        return await _generate_loop(prompt, variables, output_type, build, client, model)
+    finally:
+        if owned:
+            await client.aclose()
+
+
+async def _generate_loop[O: BaseModel, R](
+    prompt: Prompt,
+    variables: dict[str, object],
+    output_type: type[O],
+    build: Callable[[O], R],
+    client: LLMClient,
+    model: str,
+) -> R:
     user = prompt.render_user(**variables)
     feedback = ""
     for attempt in range(1, settings.llm_max_attempts + 1):
@@ -121,7 +165,7 @@ def _save(
     key: str,
     value: object,
 ) -> None:
-    folder = settings.runs_dir / folder_name
+    folder = call_log_dir() / folder_name  # log_calls_to bloğunda çalıştırma klasörü
     folder.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
     record = {

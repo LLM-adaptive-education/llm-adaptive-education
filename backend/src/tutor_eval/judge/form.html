@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Hakem kalibrasyonu — insan etiketlemesi</title>
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1b; --muted:#6b6b66; --line:#deded8; --accent:#2f5d8a; --ses:#f1f5fa; --ekran:#fbf6ea; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--fg); background:var(--bg); }
+  header { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px solid var(--line); padding:10px 20px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  header b { font-size:16px; }
+  .bar { flex:1; min-width:160px; height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent); }
+  button { font:inherit; padding:6px 12px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:disabled { opacity:.4; cursor:default; }
+  main { max-width:1400px; margin:0 auto; padding:16px 20px 80px; }
+  details { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:12px; }
+  details pre { white-space:pre-wrap; font:13px/1.45 system-ui,sans-serif; margin:8px 0 0; }
+  .ctx { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px; margin-bottom:12px; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .box h3 { margin:0 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .box pre { white-space:pre-wrap; margin:0; font:13.5px/1.45 system-ui,sans-serif; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .seg { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; max-height:70vh; overflow:auto; }
+  .seg h2 { margin:0 0 8px; font-size:16px; }
+  .scene { font-size:12px; color:var(--muted); margin:10px 0 4px; font-weight:600; }
+  .l { padding:3px 8px; border-radius:4px; margin:2px 0; }
+  .l.ses { background:var(--ses); }
+  .l.ekran { background:var(--ekran); font-family:ui-monospace,Menlo,monospace; font-size:13px; }
+  .l .tag { font-size:11px; color:var(--muted); margin-right:6px; }
+  .answer { background:#fff; border:2px solid var(--accent); border-radius:8px; padding:12px; margin-top:12px; }
+  .q { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); }
+  .q:last-child { border-bottom:0; }
+  .opts { display:flex; gap:6px; }
+  .opts label { border:1px solid var(--line); border-radius:6px; padding:4px 10px; cursor:pointer; user-select:none; }
+  .opts input { display:none; }
+  .opts input:checked + span { font-weight:700; }
+  .opts label:has(input:checked) { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .opts label.disabled { opacity:.35; cursor:not-allowed; }
+  textarea { width:100%; font:inherit; margin-top:8px; min-height:44px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .done { color:#2e7d32; font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <b>Hakem kalibrasyonu</b>
+  <span id="who"></span>
+  <span id="pos"></span>
+  <div class="bar"><i id="prog"></i></div>
+  <button id="prev">← Önceki</button>
+  <button id="next" class="primary">Sonraki →</button>
+  <button id="jump">İlk eksik</button>
+  <button id="export">Dışa aktar</button>
+</header>
+<main id="main"></main>
+<script>
+const DATA = __DATA__;
+const KEY = "etiket_" + DATA.form_id;
+let state = JSON.parse(localStorage.getItem(KEY) || "null") || { labeler: "", pos: 0, labels: {} };
+if (!state.labeler) {
+  state.labeler = (prompt("Adın ya da kısaltman (dosya adında kullanılır):") || "etiketleyen").trim();
+}
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+save();
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function segHtml(text) {
+  return text.split("\n").map(line => {
+    const m = line.match(/^### Sahne (\d+) \((\w+)\)$/);
+    if (m) return `<div class="scene">Sahne ${m[1]} · ${esc(m[2])}</div>`;
+    if (line.startsWith("Ses: ")) return `<div class="l ses"><span class="tag">SES</span>${esc(line.slice(5))}</div>`;
+    if (line.startsWith("Ekran: ")) return `<div class="l ekran"><span class="tag">EKRAN</span>${esc(line.slice(7))}</div>`;
+    return `<div class="l">${esc(line)}</div>`;
+  }).join("");
+}
+function box(title, text) {
+  return `<div class="box"><h3>${title}</h3><pre>${esc(text || "(yok)")}</pre></div>`;
+}
+function complete(item) {
+  const l = state.labels[item.id];
+  if (!l) return false;
+  if (item.kind === "pairwise") return !!l.winner;
+  return item.questions.every(q => l[q.key]);
+}
+function header() {
+  const items = DATA.items, i = state.pos;
+  const done = items.filter(complete).length;
+  document.getElementById("who").textContent = "Etiketleyen: " + state.labeler;
+  document.getElementById("pos").innerHTML = `Madde ${i + 1} / ${items.length} · <span class="done">${done} tamam</span>` + (complete(items[i]) ? " · bu madde tamam" : "");
+  document.getElementById("prog").style.width = (100 * done / items.length) + "%";
+  document.getElementById("prev").disabled = i === 0;
+  document.getElementById("next").disabled = i === items.length - 1;
+}
+function render() {
+  const items = DATA.items, i = state.pos, item = items[i];
+  const v = item.variables, lab = state.labels[item.id] || {};
+  let h = `<details><summary><b>${item.kind === "pairwise" ? "İkili karşılaştırma" : "Segment kontrol listesi"}</b> — talimat (hakemin aldığı talimatın aynısı; JSON ile ilgili kısımları yok say)</summary><pre>${esc(DATA.instructions[item.kind])}</pre></details>`;
+  h += `<div class="ctx">${box("Öğrenci profili", v.profile)}${box("Segmentin planı", v.plan)}${box("Ön testte yanlış yapılan sorular", v.missed)}${item.kind === "checklist" ? box("Önceki segmentler", v.previous) : ""}</div>`;
+  if (item.kind === "pairwise") {
+    h += `<div class="cols"><div class="seg"><h2>A</h2>${segHtml(v.text_a)}</div><div class="seg"><h2>B</h2>${segHtml(v.text_b)}</div></div>`;
+    h += `<div class="answer"><div class="q"><div><b>Hangisi bu öğrenciye konuyu daha iyi öğretir?</b><div class="muted">Berabere yalnızca öğrenmeyi etkileyecek bir fark yoksa.</div></div><div class="opts">`;
+    for (const [val, txt] of [["A", "A"], ["B", "B"], ["tie", "Berabere"]]) {
+      h += `<label><input type="radio" name="winner" value="${val}" ${lab.winner === val ? "checked" : ""}><span>${txt}</span></label>`;
+    }
+    h += `</div></div>`;
+  } else {
+    h += `<div class="seg" style="max-height:none"><h2>Segment</h2>${segHtml(v.segment_text)}</div>`;
+    h += `<div class="answer">`;
+    for (const q of item.questions) {
+      const cur = lab[q.key] || (q.na_required ? "na" : "");
+      h += `<div class="q"><div><b>${esc(q.code)}</b> ${esc(q.text)}</div><div class="opts">`;
+      for (const [val, txt] of [["yes", "Evet"], ["no", "Hayır"], ["na", "Uygulanamaz"]]) {
+        const off = (val === "na" && !q.na_allowed) || (q.na_required && val !== "na");
+        h += `<label class="${off ? "disabled" : ""}"><input type="radio" name="${q.key}" value="${val}" ${cur === val ? "checked" : ""} ${off ? "disabled" : ""}><span>${txt}</span></label>`;
+      }
+      h += `</div></div>`;
+      if (q.na_required && !lab[q.key]) { (state.labels[item.id] ||= {})[q.key] = "na"; }
+    }
+  }
+  h += `<textarea id="note" placeholder="Not (isteğe bağlı)">${esc(lab.note || "")}</textarea></div>`;
+  document.getElementById("main").innerHTML = h;
+  document.querySelectorAll("input[type=radio]").forEach(el => el.addEventListener("change", e => {
+    (state.labels[item.id] ||= {})[e.target.name] = e.target.value; save(); header();
+  }));
+  document.getElementById("note").addEventListener("input", e => {
+    (state.labels[item.id] ||= {}).note = e.target.value; save();
+  });
+  save();
+  header();
+}
+function go(n) { state.pos = Math.max(0, Math.min(DATA.items.length - 1, n)); save(); render(); window.scrollTo(0, 0); }
+document.getElementById("prev").onclick = () => go(state.pos - 1);
+document.getElementById("next").onclick = () => go(state.pos + 1);
+document.getElementById("jump").onclick = () => { const k = DATA.items.findIndex(x => !complete(x)); if (k >= 0) go(k); };
+document.getElementById("export").onclick = () => {
+  const out = { form_id: DATA.form_id, labeler: state.labeler, exported_at: new Date().toISOString(), labels: state.labels };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
+  a.download = `etiket_${state.labeler}.json`;
+  a.click();
+};
+render();
+</script>
+</body>
+</html>

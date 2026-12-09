@@ -17,6 +17,9 @@ class AnthropicClient(LLMClient):
         self._client = AsyncAnthropic(api_key=api_key)
         self._max_tokens = max_tokens
 
+    async def aclose(self) -> None:
+        await self._client.close()
+
     async def _generate[T: BaseModel](
         self, *, system: str, user: str, output_type: type[T], model: str
     ) -> tuple[T, LLMUsage]:
@@ -39,7 +42,9 @@ class AnthropicClient(LLMClient):
         try:
             parsed = output_type.model_validate_json(text)
         except ValidationError as e:
-            raise LLMError(f"Claude çıktısı şemaya uymuyor: {e}") from e
+            raise LLMError(f"Claude çıktısı şemaya uymuyor: {e}", raw=text) from e
         return parsed, LLMUsage(
-            input_tokens=message.usage.input_tokens, output_tokens=message.usage.output_tokens
+            input_tokens=message.usage.input_tokens,
+            output_tokens=message.usage.output_tokens,  # düşünme dahil; ayrı sayı bildirilmiyor
+            model_version=message.model,
         )

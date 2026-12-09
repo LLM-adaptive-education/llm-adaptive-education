@@ -13,25 +13,16 @@ class GeminiClient(LLMClient):
     def __init__(self, api_key: str) -> None:
         self._client = genai.Client(api_key=api_key)
 
+    async def aclose(self) -> None:
+        await self._client.aio.aclose()
+
     async def _generate[T: BaseModel](
         self, *, system: str, user: str, output_type: type[T], model: str
     ) -> tuple[T, LLMUsage]:
         response = await self._client.aio.models.generate_content(
-            model=model,
-            contents=user,
-            config=types.GenerateContentConfig(
-                system_instruction=system,
-                response_mime_type="application/json",
-                response_json_schema=output_type.model_json_schema(),
-            ),
+            model=model, contents=user, config=json_config(system, output_type)
         )
-        if not response.text:
-            raise LLMError("Gemini boş yanıt döndürdü")
-        try:
-            parsed = output_type.model_validate_json(response.text)
-        except ValidationError as e:
-            raise LLMError(f"Gemini çıktısı şemaya uymuyor: {e}") from e
-        return parsed, _usage(response)
+        return parse_response(response, output_type)
 
     async def _search(
         self, *, system: str, user: str, model: str
@@ -60,9 +51,36 @@ class GeminiClient(LLMClient):
         return found, _usage(response)
 
 
+def json_config(system: str, output_type: type[BaseModel]) -> types.GenerateContentConfig:
+    """Yapılandırılmış (JSON Schema) çıktı isteğinin ayarları; toplu istemci de kullanır."""
+    return types.GenerateContentConfig(
+        system_instruction=system,
+        response_mime_type="application/json",
+        response_json_schema=output_type.model_json_schema(),
+    )
+
+
+def parse_response[T: BaseModel](
+    response: types.GenerateContentResponse, output_type: type[T]
+) -> tuple[T, LLMUsage]:
+    """Cevabı şemaya göre doğrular; toplu istemci de kullanır."""
+    if not response.text:
+        raise LLMError("Gemini boş yanıt döndürdü")
+    try:
+        parsed = output_type.model_validate_json(response.text)
+    except ValidationError as e:
+        raise LLMError(f"Gemini çıktısı şemaya uymuyor: {e}", raw=response.text) from e
+    return parsed, _usage(response)
+
+
 def _usage(response: types.GenerateContentResponse) -> LLMUsage:
+    """Gemini düşünme token'larını cevap token'larından ayrı bildirir; ikisi de çıktı olarak
+    ücretlendirilir, bu yüzden `output_tokens` ikisinin toplamıdır."""
     meta = response.usage_metadata
+    thinking = getattr(meta, "thoughts_token_count", 0) or 0
     return LLMUsage(
         input_tokens=getattr(meta, "prompt_token_count", 0) or 0,
-        output_tokens=getattr(meta, "candidates_token_count", 0) or 0,
+        output_tokens=(getattr(meta, "candidates_token_count", 0) or 0) + thinking,
+        thinking_tokens=thinking,
+        model_version=getattr(response, "model_version", None),
     )

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" font-family="system-ui, sans-serif" font-size="12">
+<rect width="720" height="440" fill="#ffffff"/>
+<text x="70" y="26" font-size="15" font-weight="600" fill="#1f2328">Agent 3 (segment): kalite ve süre</text>
+<line x1="70" x2="570" y1="384.0" y2="384.0" stroke="#e4e7eb"/><text x="62" y="388.0" text-anchor="end" fill="#59636e">0.00</text>
+<line x1="70" x2="570" y1="300.5" y2="300.5" stroke="#e4e7eb"/><text x="62" y="304.5" text-anchor="end" fill="#59636e">0.25</text>
+<line x1="70" x2="570" y1="217.0" y2="217.0" stroke="#e4e7eb"/><text x="62" y="221.0" text-anchor="end" fill="#59636e">0.49</text>
+<line x1="70" x2="570" y1="133.5" y2="133.5" stroke="#e4e7eb"/><text x="62" y="137.5" text-anchor="end" fill="#59636e">0.74</text>
+<line x1="70" x2="570" y1="50.0" y2="50.0" stroke="#e4e7eb"/><text x="62" y="54.0" text-anchor="end" fill="#59636e">0.98</text>
+<text x="83.3" y="402" text-anchor="middle" fill="#59636e">10</text>
+<text x="176.8" y="402" text-anchor="middle" fill="#59636e">20</text>
+<text x="300.5" y="402" text-anchor="middle" fill="#59636e">50</text>
+<text x="394.1" y="402" text-anchor="middle" fill="#59636e">100</text>
+<text x="487.6" y="402" text-anchor="middle" fill="#59636e">200</text>
+<line x1="70" x2="570" y1="384" y2="384" stroke="#59636e"/><text x="320.0" y="428" text-anchor="middle" fill="#1f2328">Çağrı başına medyan süre (sn, log)</text><text transform="translate(18 217.0) rotate(-90)" text-anchor="middle" fill="#1f2328">Kalite q</text>
+<g><title>qwen4-max: 20.7, q 0.895</title><circle cx="181.5" cy="80.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/><text x="190.5" y="84.0" fill="#1f2328">qwen4-max</text></g>
+<g><title>gpt-6-luna: 11.7, q 0.76</title><circle cx="104.5" cy="125.8" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/><text x="113.5" y="129.8" fill="#1f2328">gpt-6-luna</text></g>
+<g><title>gemini-2.5-flash: 19.7, q 0.686</title><circle cx="174.8" cy="151.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/><text x="183.8" y="155.0" fill="#1f2328">gemini-2.5-flash</text></g>
+<g><title>deepseek-v4.1-flash: 11.8, q 0.665</title><circle cx="105.6" cy="158.1" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/><text x="114.6" y="176.1" fill="#1f2328">deepseek-v4.1-flash</text></g>
+<g><title>qwen3.8-flash: 20.4, q 0.58</title><circle cx="179.5" cy="187.0" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/><text x="188.5" y="191.0" fill="#1f2328">qwen3.8-flash</text></g>
+<g><title>gemma-4-31b: 102.9, q 0.398</title><circle cx="397.9" cy="248.8" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/><text x="406.9" y="252.8" fill="#1f2328">gemma-4-31b</text></g>
+<g><title>Qwen2.5-14B: 276.4, q 0.105</title><circle cx="531.3" cy="348.3" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/><text x="540.3" y="352.3" fill="#1f2328">Qwen2.5-14B</text></g>
+<g><title>Qwen2.5-7B: 285.2, q 0.013</title><circle cx="535.5" cy="379.6" r="5" fill="#2a62c9" stroke="#fff" stroke-width="2"/><text x="544.5" y="383.6" fill="#1f2328">Qwen2.5-7B</text></g>
+</svg>

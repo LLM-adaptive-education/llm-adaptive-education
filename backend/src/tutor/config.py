@@ -18,10 +18,13 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     evren_api_key: str = ""
     anthropic_api_key: str = ""
+    dashscope_api_key: str = ""  # Alibaba Cloud Model Studio (Qwen API), "alibaba:" sağlayıcısı
 
     # Varsayılan modeller. Hangi prompt'un hangi modeli kullanacağı ileride ayrı bir
     # yapılandırmayla belirlenecek; şimdilik deneme script'leri bunları kullanır.
     openai_default_model: str = "gpt-5-mini"
+    # Akıl yürütme seviyesi ("none", "low", …); boşsa gönderilmez (eski modeller kabul etmez).
+    openai_reasoning_effort: str = ""
     gemini_default_model: str = "gemini-2.5-flash"
     anthropic_default_model: str = "claude-sonnet-5-5"
     # Claude'da düşünme (varsayılan açık) ve cevap aynı token bütçesinden harcanır; konu paketi
@@ -37,6 +40,30 @@ class Settings(BaseSettings):
     # modellerde (qwen, gemma) çıktıyı max_tokens'a kadar uzatıp bozdu; varsayılan kapalı.
     # Virgülle ayrılmış listedeki modellerde açık kalır (ör. "glm-5.3").
     evren_thinking_models: str = ""
+    # Yoğunlukta hesap başına toplam 4 eşzamanlı istek (27 Kasım); aşılırsa 429. 429/503'te
+    # EVREN'in bildirdiği süre kadar beklenip en fazla `evren_busy_retries` kez yeniden denenir.
+    evren_max_concurrency: int = 4
+    evren_max_per_model: int = 2  # yoğun bir modelde hesap başına sınır
+    # İstek zaman aşımı (sn). Yoğunlukta uzun bir Agent 1 cevabı 600 sn'yi aşabiliyor (27 Kasım).
+    evren_timeout_seconds: float = 1200
+    evren_busy_retries: int = 8
+
+    # Alibaba Cloud Model Studio, uluslararası (Singapur) uç. Düşünme varsayılan kapalı;
+    # listedeki modellerde açık. Yeni hesaba model başına 1M token ücretsiz kota (90 gün).
+    alibaba_base_url: str = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+    alibaba_max_tokens: int = 32768  # Agent 1 cevabı düşünmesiz ~15K token olabiliyor
+    alibaba_thinking_models: str = ""
+
+    # Yerel/kendi sunucumuzdaki modeller (vLLM, Ollama): OpenAI uyumlu uç, ör.
+    # "http://localhost:8001/v1". Boşsa "local:" sağlayıcısı mock'a düşer. Çoğu sunucu anahtar
+    # istemez; istemci boş anahtar kabul etmediği için yer tutucu verilir. `local_max_tokens`
+    # modelin bağlam penceresine sığmalı (girdi + çıktı). `local_timeout_seconds`: istek başına
+    # zaman aşımı (yavaş donanımda uzun cevaplar için artırılır).
+    local_base_url: str = ""
+    local_api_key: str = "local"
+    local_max_tokens: int = 8192
+    local_thinking_models: str = ""
+    local_timeout_seconds: float = 600
 
     # Prompt → model yönlendirmesi ("sağlayıcı:model"). Güçlü model ders başına bir kez
     # (kavram haritası + testler), hızlı model çok sayıda çağrıda (segment yazıcı, kontroller).

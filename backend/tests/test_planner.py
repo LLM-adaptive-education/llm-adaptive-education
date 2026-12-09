@@ -141,9 +141,10 @@ def test_plan_order_and_missed_questions(cmap, pre_test, profile):
     assert missed.stem == "Yapraklar neden yeşil görünür?"
     assert missed.chosen == "Klorofil yeşil ışığı soğurduğu için"
     assert missed.correct == "Klorofil yeşil ışığı yansıttığı için"
-    # soğurma ölçülmedi ama ön koşulu (girdiler) yanlış → bilinmiyor (P44) → detaylı
+    # soğurma ölçülmedi ama ön koşulu (girdiler) yanlış → zayıf olabilir (P44, 0,5) → standart;
+    # detaylı yalnızca doğrudan yanlış cevaplanan alt kavram
     assert [(s.name, s.depth) for s in klorofil.subconcepts] == [
-        ("Işığın soğurulması", "detailed"),
+        ("Işığın soğurulması", "standard"),
         ("Yaprakların yeşil görünmesi", "detailed"),
     ]
     assert len(plan.segments[0].missed_questions) == 2  # girdiler + ürünler
@@ -182,3 +183,16 @@ def test_two_profiles_get_different_lessons(cmap, pre_test, profile):
     assert seconds_a != seconds_b
     assert seconds_a["c_denklem"] > seconds_b["c_denklem"]
     assert len(a.segments) > len(b.segments)  # bilinen ve gerekmeyen kavram atlanır
+
+
+def test_tone_override_keeps_profile(cmap, pre_test, profile):
+    res = score(pre_test, "lr_demo", correct_answers(pre_test), cmap)
+    other = "formal" if profile.tone != "formal" else "friendly_humorous"
+    plan = plan_lesson(
+        lesson_id="ls_x", cmap=cmap, pre_test=pre_test, result=res, profile=profile, tone=other
+    )
+    assert plan.tone == other
+    default = plan_lesson(
+        lesson_id="ls_y", cmap=cmap, pre_test=pre_test, result=res, profile=profile
+    )
+    assert default.tone == profile.tone

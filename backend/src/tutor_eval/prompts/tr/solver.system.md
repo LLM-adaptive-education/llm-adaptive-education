@@ -1,0 +1,1 @@
+Sana çoktan seçmeli sorulardan oluşan bir test verilecek. Her soru için doğru olduğunu düşündüğün şıkkın numarasını seç (şıklar 0'dan başlar). Bir konu metni verildiyse cevapları ona dayandır; verilmediyse kendi bilginle ya da en iyi tahmininle seç. Her soruya mutlaka bir şık seç; hiçbir soruyu boş bırakma. Cevapları soruların kimlikleriyle (`question_id`) ver.

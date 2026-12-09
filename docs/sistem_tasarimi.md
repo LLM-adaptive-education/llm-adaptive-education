@@ -28,7 +28,7 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | Mod A'da dış bilgi | Aksi belirtilmedikçe agent verilen kaynakların dışından da bilgi kullanabilir. Kullanıcı isterse "sadece verilen kaynaklar" seçeneğiyle bu kapatılır. |
 | Ön test formatı | Sabit bir soru sayısı yok. LLM'den yalnızca 5 dakikada çözülebilecek çoktan seçmeli sorular hazırlaması istenir. |
 | Kavram haritası | Hiyerarşiktir (karar, 12 Kasım): konu kök; altında 3–8 **ana kavram**, her ana kavramın altında 2–5 **alt kavram**. Kavramlar arasında iki tür bağ vardır: sırayı belirleyen **ön koşullar** (ana ve alt kavramlar arasında; döngü kursa da atılmaz, 12 Kasım) ve sırayı belirlemeyen, etiketli **yan bağlantılar** (ör. "özel hâli", "karıştırılır"). Konunun kendisi kök olduğu için ayrıca bir "genel bakış" kavramı yazılmaz. |
-| Ön test yöntemi | Sabit test + çıkarım (karar, 12 Kasım). Kavram başına bir soru sorulmaz; sabit bir test (yaklaşık 5 dk) alt kavramları ölçer, bir soru birden fazla alt kavramı ölçebilir. Ölçülmeyen kavramların durumu kodla, harita üzerinde çıkarılır: ileri bir kavram doğru cevaplandıysa onun gerektirdiği kavramlar biliniyor, temel bir kavram yanlış cevaplandıysa ona dayanan kavramlar bilinmiyor sayılır (P44). |
+| Ön test yöntemi | Sabit test + çıkarım (karar, 12 Kasım). Kavram başına bir soru sorulmaz; sabit bir test (yaklaşık 5 dk) alt kavramları ölçer, bir soru birden fazla alt kavramı ölçebilir. Ölçülmeyen kavramların durumu kodla, harita üzerinde çıkarılır: ileri bir kavram doğru cevaplandıysa onun gerektirdiği kavramlar biliniyor, temel bir kavram yanlış cevaplandıysa ona dayanan kavramlar zayıf olabilir sayılır (P44; 4 Aralık'tan beri çıkarımla 0 değil 0,5: `standard` anlatılır). |
 | Tanıma testinin kapsamı | İlk taslak bu dokümanda (Modül 3). Üzerinde birlikte değişiklik yapılacak. |
 | Dil | İlk sürüm Türkçe. Başka dillerin kolayca eklenebileceği şekilde tasarlanacak. |
 | Araçlar | API'ler kullanılacak. Açık kaynak modeller de değerlendirilecek. |
@@ -176,7 +176,7 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 - İkisi de **ders başlamadan, aynı anda** üretilir; Agent 1'in tek çağrısında, `konu_bilgisi.md` ve kavram haritasıyla birlikte.
 - Her soru bir ya da birkaç kavrama bağlıdır (`concept_ids`); genellikle alt kavramlara. Kavram başına bir soru sorulmaz (karar, 12 Kasım).
 - **Ön test — sabit test + çıkarım:** Sabit bir soru sayısı yoktur. LLM'den yaklaşık 5 dakikada çözülebilecek kısa çoktan seçmeli sorular hazırlaması istenir (P1). Süre hesaplanmaz ve denetlenmez (karar, 26 Ekim). Sorular haritanın çıkarım yapılabilecek noktalarını ölçer: birkaç alt kavramı birlikte gerektiren ileri sorular ve ön koşul durumundaki temel alt kavramları ölçen sorular. Her ana kavram en az bir soruyla (doğrudan ya da alt kavramları üzerinden) ölçülür (P2). Sonuç öğrenciye gösterilmez; doğrudan ders hazırlığına geçilir.
-- **Puanlama ve çıkarım (kod, P44):** Önce soruların doğrudan ölçtüğü kavramların doğru oranı hesaplanır. Doğrudan ölçülmeyen kavram için: onu gerektiren (ön koşulu olduğu ya da alt kavramı olduğu) bir kavram tamamen doğru cevaplandıysa biliniyor (1); gerektirdiği bir kavram tamamen yanlış cevaplandıysa bilinmiyor (0) sayılır; ikisi çakışırsa "biliniyor" kazanır. Hiçbir kanıt yoksa kavram ölçülmemiş kalır. Ana kavramın puanı alt kavramlarının (ve varsa kendi doğrudan ölçümünün) ortalamasıdır. Hangi puanların çıkarımla bulunduğu sonuçta ayrıca tutulur (`inferred`).
+- **Puanlama ve çıkarım (kod, P44):** Önce soruların doğrudan ölçtüğü kavramların doğru oranı hesaplanır. Doğrudan ölçülmeyen kavram için: onu gerektiren (ön koşulu olduğu ya da alt kavramı olduğu) bir kavram tamamen doğru cevaplandıysa biliniyor (1); gerektirdiği bir kavram tamamen yanlış cevaplandıysa zayıf olabilir (0,5; `standard` anlatılır) sayılır. Çıkarımla 0 verilmez; 0, dolayısıyla `detailed`, yalnızca doğrudan yanlış cevaplanan kavrama düşer (karar, 4 Aralık; eski kuralda 0 idi, simülasyonda çoğu yanlış çıktı, [degerlendirme_plani.md](degerlendirme_plani.md) D4). İkisi çakışırsa "biliniyor" kazanır. Hiçbir kanıt yoksa kavram ölçülmemiş kalır. Ana kavramın puanı alt kavramlarının (ve varsa kendi doğrudan ölçümünün) ortalamasıdır. Hangi puanların çıkarımla bulunduğu sonuçta ayrıca tutulur (`inferred`).
 - **Son test:** Aynı yaklaşımla kısa, çoktan seçmeli bir test olarak hazırlanır. Dersin sonunda öğrenmenin gerçekleşip gerçekleşmediğini ölçer.
 - Ön ve son test aynı ana kavramları ölçmeli ama aynı soruları içermemeli (paralel formlar). Son test de aynı yöntemle puanlanır; böylece öğrenme kazanımı ana kavram bazında karşılaştırılabilir.
 - Her sorunun tam bir doğru şıkkı olur. Şıkların sırasını kod, soru kimliğinden türeyen sabit bir tohumla karıştırır; doğru şıkkın yeri tahmin edilemez (P5, 26 Kasım). Yanlış şıklar gerçekçidir: o kavramda yapılan yaygın hatalara dayanır. Şıklar ayrıca etiketlenmez (karar, 26 Ekim: yanılgı etiketleri kaldırıldı; bkz. P13).
@@ -449,13 +449,13 @@ Ayrıntılar: [demo_incelemesi.md](demo_incelemesi.md).
 
 ### 8. LLM katmanı (Gemini; OpenAI ve EVREN seçilebilir)
 
-- `LLMClient` ortak arayüzünün arkasında Gemini, OpenAI ve EVREN (OpenAI uyumlu) bulunur. Varsayılan Gemini'dir.
+- `LLMClient` ortak arayüzünün arkasında Gemini, OpenAI, EVREN (OpenAI uyumlu) ve Anthropic bulunur. Varsayılan Gemini'dir. Kendi sunucumuzdaki açık ağırlıklı modeller (vLLM, Ollama) `local:` sağlayıcısıyla, EVREN istemcisinin aynısıyla çağrılır (26 Kasım, değerlendirme için).
 - Hangi prompt'un hangi sağlayıcı ve modeli kullanacağı bir yapılandırma dosyasında yazar (ör. B güçlü model, C ucuz model).
 - Her çağrı yapılandırılmış çıktı (JSON Schema) modunda yapılır ve Pydantic ile doğrulanır. İki sağlayıcının desteklediği JSON Schema özellikleri birebir aynı değildir; şemalar ikisinin de kabul ettiği ortak alt kümeyle yazılır. Faz 0'da küçük bir testle doğrulanır.
     - **İstisna — web araması (Mod B, 25 Kasım):** Arama çağrısının çıktısı, sağlayıcının yapılandırılmış kaynak listesidir (grounding metadata, citation); modelin metin cevabı kaynak olarak kullanılmaz. Sağlayıcı arama aracıyla birlikte JSON şemasını destekliyorsa ek bilgiler için JSON da istenir, ama yalnızca kaynak listesindeki URL'ler kullanılır.
 - Bir sağlayıcı hata verirse diğerine geçilebilir.
 - Kodun zaten bildiği alanlar (id'ler, sıralar, süreler) LLM'e ürettirilmez, kod doldurur.
-- Her çağrı loglanır: sağlayıcı, model, prompt sürümü, token, süre, maliyet.
+- Her çağrı loglanır: sağlayıcı, model, cevabı veren model sürümü, prompt sürümü, token (düşünme dahil, ayrıca düşünme payı), süre. Değerlendirme çalıştırmalarında kayıt çalıştırma klasörüne yazılır ve prompt ile cevap da saklanır.
 - Tekrar eden bağlam (kurallar, ders özeti) prompt'un başında tutulur, değişken kısım sonda. Böylece sağlayıcıların prompt cache'inden faydalanılır.
 
 ### 9. TTS katmanı
@@ -468,7 +468,7 @@ Sağlayıcıdan bağımsız `TTSClient`. Zamanlama vermeyen sağlayıcılarda ke
 - **Kodla denetlenen pedagoji kuralları:** ön koşul sırası; ekran yazısı sınırı (konuşulanı ekrana tekrar yazmamak); bilinmeyen kavramda çözümlü örnek; süre hedefi.
 - **Pedagoji kuralları dosyası:** Demodaki `CONTRACT.md` gibi tek bir dosya (`docs/pedagoji_kurallari.md`). Prompt'lar ve validator buna dayanır.
 - **Grounding:** Olgular kaynağa dayanır (`source_refs`), dış bilgi işaretlenir. Anlatım dili ve örnekler serbesttir ama yanlış olamaz.
-- **Değerlendirme seti:** Geçici konular, sahte öğrenci profilleri, rubrik ve LLM-as-judge; bir kısım çıktı elle kontrol edilir. Her prompt ya da model değişikliğinde baştan çalıştırılır. Şu an yalnızca kavram haritası değerlendirmesi var (`eval/concept_maps/`). Hangi metriklerin kullanılacağı: [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md) (literatür ve öncelik sırası, 26 Kasım).
+- **Değerlendirme seti:** Geçici konular, sahte öğrenci profilleri, rubrik ve LLM-as-judge; bir kısım çıktı elle kontrol edilir. Her prompt ya da model değişikliğinde baştan çalıştırılır. Şu an yalnızca kavram haritası değerlendirmesi var (`eval/concept_maps/`). Hangi metriklerin kullanılacağı: [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md) (literatür ve öncelik sırası, 26 Kasım). Uygulama planı ve model seçimi: [degerlendirme_plani.md](degerlendirme_plani.md).
 
 ## Veri şemaları
 

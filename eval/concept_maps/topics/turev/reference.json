@@ -1,0 +1,68 @@
+{
+  "topic": "Türev",
+  "language": "tr",
+  "concepts": [
+    {"id": "c_turev_anlam", "name": "Türevin anlamı", "definition": "Türev, bir fonksiyonun bir noktadaki değişim yönünü ve hızını veren kavramdır; geometrik olarak teğetin eğimi, cebirsel olarak anlık değişim oranıdır.", "source_refs": [{"chunk_id": "ch_001"}]},
+    {"id": "c_teget_egim", "name": "Türev ve teğetin eğimi", "definition": "Bir noktadaki türev, fonksiyonun grafiğine o noktada çizilen teğet doğrunun eğimidir; teğet, fonksiyonun o noktadaki en iyi doğrusal yaklaşımıdır.", "parent_id": "c_turev_anlam", "source_refs": [{"chunk_id": "ch_001"}]},
+    {"id": "c_anlik_degisim", "name": "Anlık değişim oranı", "definition": "Türev, bağımlı değişkendeki anlık değişimin bağımsız değişkendeki anlık değişime oranıdır.", "parent_id": "c_turev_anlam", "source_refs": [{"chunk_id": "ch_001"}]},
+    {"id": "c_turev_fonksiyonu", "name": "Türev fonksiyonu ve türev alma", "definition": "Tanım kümesinin her noktasındaki türev değerlerini veren fonksiyona türev fonksiyonu, türevi bulma işlemine türev alma denir.", "parent_id": "c_turev_anlam", "source_refs": [{"chunk_id": "ch_001"}]},
+
+    {"id": "c_limit_tanim", "name": "Türevin limit ile tanımı", "definition": "f'nin a noktasındaki türevi, fark bölümü (f(a+h)−f(a))/h'nin h→0 iken limitidir; bu limit bir gerçel sayıysa f, a'da türevlenebilirdir.", "source_refs": [{"chunk_id": "ch_003"}, {"chunk_id": "ch_004"}]},
+    {"id": "c_fark_bolumu", "name": "Fark bölümünün limiti ve f′(a)", "definition": "f′(a) = lim_{h→0} (f(a+h)−f(a))/h; limitin değeri L ise f′(a) = L yazılır.", "parent_id": "c_limit_tanim", "source_refs": [{"chunk_id": "ch_003"}]},
+    {"id": "c_turevlenemezlik", "name": "Türevin olmaması", "definition": "Fark bölümünün limiti sonsuzsa ya da yoksa fonksiyon o noktada türevlenemez.", "parent_id": "c_limit_tanim", "source_refs": [{"chunk_id": "ch_003"}]},
+    {"id": "c_tek_yanli", "name": "Uç noktalarda tek yönlü limit", "definition": "Tanım aralığının uç noktalarında türev, fonksiyonun tanımlı olduğu taraftan alınan soldan ya da sağdan limitle hesaplanır.", "parent_id": "c_limit_tanim", "source_refs": [{"chunk_id": "ch_004"}]},
+
+    {"id": "c_sureklilik", "name": "Süreklilik ve türevlenebilme", "definition": "Türevlenebilir bir fonksiyon o noktada süreklidir; ancak sürekli bir fonksiyon her noktada türevlenebilir olmak zorunda değildir.", "source_refs": [{"chunk_id": "ch_004"}, {"chunk_id": "ch_005"}, {"chunk_id": "ch_006"}]},
+    {"id": "c_turevli_surekli", "name": "Türevlenebilen fonksiyon süreklidir", "definition": "Bir noktada türevlenebilen fonksiyon orada süreklidir; sıçrama yapan basamak fonksiyonunda soldan limit olmadığı için türev yoktur.", "parent_id": "c_sureklilik", "source_refs": [{"chunk_id": "ch_004"}, {"chunk_id": "ch_005"}]},
+    {"id": "c_mutlak_deger", "name": "Kırık nokta: mutlak değer fonksiyonu", "definition": "|x| fonksiyonu 0'da süreklidir ama grafiği orada kırık olduğu için fark bölümünün limiti yoktur; 0 dışında her yerde türevlidir.", "parent_id": "c_sureklilik", "source_refs": [{"chunk_id": "ch_005"}]},
+    {"id": "c_kup_kok", "name": "Sonsuz eğim: küp kök fonksiyonu", "definition": "∛x fonksiyonu 0'da süreklidir ve grafiği kırılmasızdır ama fark bölümünün limiti sonsuz olduğu için 0'da türevi yoktur.", "parent_id": "c_sureklilik", "source_refs": [{"chunk_id": "ch_005"}]},
+
+    {"id": "c_gosterim", "name": "Türev gösterimleri", "definition": "Türev birden fazla gösterimle yazılır: Leibniz (dy/dx), Lagrange (f′), Newton (nokta) ve D-gösterimi.", "source_refs": [{"chunk_id": "ch_002"}, {"chunk_id": "ch_007"}, {"chunk_id": "ch_008"}, {"chunk_id": "ch_009"}, {"chunk_id": "ch_010"}]},
+    {"id": "c_leibniz", "name": "Leibniz gösterimi", "definition": "Türev iki diferansiyelin oranı olarak dy/dx biçiminde yazılır ve “y'nin x'e göre türevi” diye okunur; y = f(x) gibi ilişkilerde yaygındır.", "parent_id": "c_gosterim", "source_refs": [{"chunk_id": "ch_007"}]},
+    {"id": "c_lagrange", "name": "Lagrange (türev işareti) gösterimi", "definition": "Birinci türev f′(x), ikinci ve üçüncü türev f″(x) ve f‴(x) biçiminde yazılır; daha yüksek mertebeler parantezli sayı ya da Roma rakamıyla gösterilir.", "parent_id": "c_gosterim", "source_refs": [{"chunk_id": "ch_008"}]},
+    {"id": "c_newton_gosterim", "name": "Newton (nokta) gösterimi", "definition": "Zamana göre türevde fonksiyon sembolünün üstüne nokta konur (ẏ, ÿ); fizikte yaygındır, yüksek mertebelerde kullanışsızlaşır.", "parent_id": "c_gosterim", "source_refs": [{"chunk_id": "ch_009"}]},
+    {"id": "c_d_gosterim", "name": "D-gösterimi", "definition": "Türev D operatörüyle Df(x), n'inci türev Dⁿf(x) biçiminde yazılır; Euler gösterimi denir ama ilk Arbogast kullanmıştır.", "parent_id": "c_gosterim", "source_refs": [{"chunk_id": "ch_010"}]},
+
+    {"id": "c_temel_turevler", "name": "Temel fonksiyonların türevleri", "definition": "Kuvvet, üstel, logaritmik, trigonometrik ve ters trigonometrik fonksiyonların türevleri için bilinen kurallar.", "source_refs": [{"chunk_id": "ch_011"}, {"chunk_id": "ch_012"}]},
+    {"id": "c_kuvvet_kurali", "name": "Kuvvet kuralı", "definition": "d/dx xᵃ = a·xᵃ⁻¹.", "parent_id": "c_temel_turevler", "source_refs": [{"chunk_id": "ch_011"}]},
+    {"id": "c_ustel_log", "name": "Üstel ve logaritmik fonksiyonların türevi", "definition": "(eˣ)′ = eˣ, (aˣ)′ = aˣ·ln a, (ln x)′ = 1/x, (logₐ x)′ = 1/(x·ln a).", "parent_id": "c_temel_turevler", "source_refs": [{"chunk_id": "ch_011"}]},
+    {"id": "c_trig", "name": "Trigonometrik fonksiyonların türevi", "definition": "(sin x)′ = cos x, (cos x)′ = −sin x, (tan x)′ = 1/cos² x = 1 + tan² x.", "parent_id": "c_temel_turevler", "source_refs": [{"chunk_id": "ch_011"}]},
+    {"id": "c_ters_trig", "name": "Ters trigonometrik fonksiyonların türevi", "definition": "(arcsin x)′ = 1/√(1−x²), (arccos x)′ = −1/√(1−x²) (−1 < x < 1), (arctan x)′ = 1/(1+x²).", "parent_id": "c_temel_turevler", "source_refs": [{"chunk_id": "ch_011"}, {"chunk_id": "ch_012"}]},
+
+    {"id": "c_kurallar", "name": "Türev alma kuralları", "definition": "Temel fonksiyonlardan aritmetik işlemler ve bileşkeyle elde edilen fonksiyonların türevini bulma kuralları.", "source_refs": [{"chunk_id": "ch_012"}, {"chunk_id": "ch_013"}]},
+    {"id": "c_sabit_toplam", "name": "Sabit fonksiyon ve toplama kuralı", "definition": "Sabit fonksiyonun türevi 0'dır; (αf + βg)′ = αf′ + βg′, buna göre (αf)′ = αf′.", "parent_id": "c_kurallar", "source_refs": [{"chunk_id": "ch_012"}]},
+    {"id": "c_carpim", "name": "Çarpma kuralı", "definition": "(fg)′ = f′g + fg′.", "parent_id": "c_kurallar", "source_refs": [{"chunk_id": "ch_012"}, {"chunk_id": "ch_013"}]},
+    {"id": "c_bolum", "name": "Bölme kuralı", "definition": "(f/g)′ = (f′g − fg′)/g², g ≠ 0 için.", "parent_id": "c_kurallar", "source_refs": [{"chunk_id": "ch_012"}]},
+    {"id": "c_zincir", "name": "Zincir kuralı", "definition": "Bileşke fonksiyonun türevi: f(x) = h(g(x)) ise f′(x) = h′(g(x))·g′(x).", "parent_id": "c_kurallar", "source_refs": [{"chunk_id": "ch_012"}, {"chunk_id": "ch_013"}]},
+
+    {"id": "c_yuksek_mertebe", "name": "Yüksek mertebeden türevler", "definition": "Bir fonksiyonun tekrar tekrar türevlenmesiyle elde edilen ikinci, üçüncü ve n'inci türevler.", "source_refs": [{"chunk_id": "ch_002"}, {"chunk_id": "ch_013"}, {"chunk_id": "ch_014"}]},
+    {"id": "c_ninci_turev", "name": "İkinci, üçüncü ve n'inci türev", "definition": "f′'nin türevi ikinci türev f″, onun türevi üçüncü türev f‴'dür; (n−1)'inci türevin türevi n'inci türev f⁽ⁿ⁾'dir.", "parent_id": "c_yuksek_mertebe", "source_refs": [{"chunk_id": "ch_013"}, {"chunk_id": "ch_014"}]},
+    {"id": "c_hiz_ivme", "name": "Fizikte hız ve ivme", "definition": "Hareket eden bir cismin konumunun zamana göre birinci türevi hızı, ikinci türevi ivmesidir; ivme hızın zamanla değişimidir.", "parent_id": "c_yuksek_mertebe", "source_refs": [{"chunk_id": "ch_002"}]}
+  ],
+  "prerequisites": [
+    {"prerequisite_id": "c_anlik_degisim", "concept_id": "c_fark_bolumu"},
+    {"prerequisite_id": "c_fark_bolumu", "concept_id": "c_turevlenemezlik"},
+    {"prerequisite_id": "c_fark_bolumu", "concept_id": "c_tek_yanli"},
+    {"prerequisite_id": "c_turevlenemezlik", "concept_id": "c_turevli_surekli"},
+    {"prerequisite_id": "c_tek_yanli", "concept_id": "c_turevli_surekli"},
+    {"prerequisite_id": "c_turevlenemezlik", "concept_id": "c_mutlak_deger"},
+    {"prerequisite_id": "c_turevlenemezlik", "concept_id": "c_kup_kok"},
+    {"prerequisite_id": "c_kuvvet_kurali", "concept_id": "c_sabit_toplam"},
+    {"prerequisite_id": "c_temel_turevler", "concept_id": "c_carpim"},
+    {"prerequisite_id": "c_temel_turevler", "concept_id": "c_zincir"},
+    {"prerequisite_id": "c_carpim", "concept_id": "c_bolum"},
+    {"prerequisite_id": "c_lagrange", "concept_id": "c_ninci_turev"},
+    {"prerequisite_id": "c_anlik_degisim", "concept_id": "c_hiz_ivme"},
+    {"prerequisite_id": "c_turev_fonksiyonu", "concept_id": "c_ninci_turev"}
+  ],
+  "links": [
+    {"source_id": "c_mutlak_deger", "target_id": "c_turevli_surekli", "kind": "contrasts_with", "description": "Süreklilik türevlenebilmeyi gerektirmez: |x| 0'da sürekli ama türevsizdir; türevlenebilen fonksiyonun sürekli olması tek yönlü bir sonuçtur."},
+    {"source_id": "c_kup_kok", "target_id": "c_mutlak_deger", "kind": "contrasts_with", "description": "İkisi de 0'da türevsizdir ama nedenleri farklıdır: |x|'in grafiği kırık, ∛x'inki kırılmasız ve eğimi sonsuz."},
+    {"source_id": "c_turevli_surekli", "target_id": "c_mutlak_deger", "kind": "confused_with", "description": "“Sürekli olan her fonksiyon türevlenebilir” sanılır; kaynak mutlak değer ve küp kök örnekleriyle bunun yanlış olduğunu gösterir."},
+    {"source_id": "c_hiz_ivme", "target_id": "c_ninci_turev", "kind": "example_of", "description": "İvme, konumun ikinci türevidir; yüksek mertebeden türevin fizikteki örneği."},
+    {"source_id": "c_newton_gosterim", "target_id": "c_hiz_ivme", "kind": "related", "description": "Nokta gösterimi zamana göre türev içindir; hız ẏ, ivme ÿ biçiminde yazılır."},
+    {"source_id": "c_sabit_toplam", "target_id": "c_carpim", "kind": "confused_with", "description": "Çarpımın türevinin türevlerin çarpımı olduğu sanılır; oysa (fg)′ = f′g + fg′'dür, yalnızca toplamın türevi türevlerin toplamıdır."},
+    {"source_id": "c_zincir", "target_id": "c_kurallar", "kind": "uses", "description": "Kaynağın örneğinde sin(x²) teriminin türevi zincir kuralıyla, ln(x)·eˣ teriminin türevi çarpma kuralıyla bulunur."},
+    {"source_id": "c_teget_egim", "target_id": "c_fark_bolumu", "kind": "related", "description": "Fark bölümü kesen doğrunun eğimidir; h→0 iken limiti teğetin eğimini verir."}
+  ]
+}
