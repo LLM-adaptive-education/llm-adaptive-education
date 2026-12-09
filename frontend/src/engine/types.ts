@@ -19,6 +19,9 @@ export interface AudioPort {
   pause(): void;
   resume(): void;
   stop(): void;
+  /** Çalan sesin anlık şiddeti (0–1); ölçülemiyorsa yoktur ya da null döner. Avatarın ağzını
+   *  gerçek sese göre açmak için (tahmini viseme zamanlamaları sesle tam örtüşmeyebilir). */
+  level?(): number | null;
 }
 
 export type EngineStatus = "idle" | "playing" | "paused" | "waiting" | "finished";

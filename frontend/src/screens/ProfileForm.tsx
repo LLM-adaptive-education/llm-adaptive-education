@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createLearner } from "../api/client";
+import { Avatar } from "../components/Avatar/Avatar";
+import { AVATAR_CHARACTERS, type AvatarCharacter, AvatarCharacterContext, DEFAULT_AVATAR } from "../components/Avatar/character";
 import { Guide } from "../components/Guide/Guide";
 import { t } from "../i18n";
 import type { LearnerProfile, ProfileIn } from "../types/generated/schemas";
@@ -14,13 +16,16 @@ const STYLE: ProfileIn["learning_style"][] = ["from_basics", "fast_if_known", "k
 
 type Single = "age_range" | "education" | "learning_preference" | "tone" | "pace" | "learning_style";
 type Step =
+  | { key: "avatar"; kind: "avatar"; optional: false }
   | { key: "nickname" | "field"; kind: "text"; optional: boolean }
   | { key: "favorite_interests"; kind: "textarea"; optional: true }
   | { key: "hobbies"; kind: "multi"; optional: true }
   | { key: Single; kind: "single"; options: string[]; optional: false };
 
-/** Tanıma testinin 10 sorusu (Modül 3), her ekranda bir soru. */
+/** Tanıma testinin 11 sorusu (Modül 3), her ekranda bir soru. İlk soru rehber avatarı seçtirir;
+ *  sonraki soruları seçilen avatar sorar. */
 const STEPS: Step[] = [
+  { key: "avatar", kind: "avatar", optional: false },
   { key: "nickname", kind: "text", optional: false },
   { key: "age_range", kind: "single", options: AGE, optional: false },
   { key: "education", kind: "single", options: EDUCATION, optional: false },
@@ -39,6 +44,7 @@ export function ProfileForm({ onDone }: { onDone: (profile: LearnerProfile) => v
   const [index, setIndex] = useState(-1); // -1: karşılama
   const [text, setText] = useState<Record<string, string>>({});
   const [single, setSingle] = useState<Partial<Record<Single, string>>>({});
+  const [avatar, setAvatar] = useState<AvatarCharacter | null>(null);
   const [hobbies, setHobbies] = useState<string[]>([]);
   const [otherHobby, setOtherHobby] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +70,7 @@ export function ProfileForm({ onDone }: { onDone: (profile: LearnerProfile) => v
         tone: single.tone as ProfileIn["tone"],
         pace: single.pace as ProfileIn["pace"],
         learning_style: single.learning_style as ProfileIn["learning_style"],
+        avatar: avatar ?? DEFAULT_AVATAR,
       });
       onDone(profile);
     } catch (err) {
@@ -93,6 +100,7 @@ export function ProfileForm({ onDone }: { onDone: (profile: LearnerProfile) => v
   const last = index === STEPS.length - 1;
   const answered =
     step.optional ||
+    (step.kind === "avatar" && avatar !== null) ||
     (step.kind === "text" && (text[step.key] ?? "").trim() !== "") ||
     (step.kind === "single" && !!single[step.key]);
   const next = () => (last ? void submit() : setIndex(index + 1));
@@ -103,7 +111,13 @@ export function ProfileForm({ onDone }: { onDone: (profile: LearnerProfile) => v
     if (!last) window.setTimeout(() => setIndex((i) => (i === index ? i + 1 : i)), 220);
   };
 
+  const pickAvatar = (value: AvatarCharacter) => {
+    setAvatar(value);
+    window.setTimeout(() => setIndex((i) => (i === index ? i + 1 : i)), 450);
+  };
+
   return (
+    <AvatarCharacterContext value={avatar ?? DEFAULT_AVATAR}>
     <form
       className="card form"
       onSubmit={(e) => {
@@ -117,12 +131,29 @@ export function ProfileForm({ onDone }: { onDone: (profile: LearnerProfile) => v
       </div>
 
       <Guide>
-        {index === 1 && nickname && <p>{t("profile.greet", { name: nickname })}</p>}
+        {STEPS[index - 1]?.key === "nickname" && nickname && <p>{t("profile.greet", { name: nickname })}</p>}
         <p>{t(`profile.${step.key}`)}</p>
         {step.optional && <p className="muted small">{t("profile.optional_hint")}</p>}
       </Guide>
 
       <div className="answer" key={step.key}>
+        {step.kind === "avatar" && (
+          <div className="choice-list avatar-choice" role="radiogroup" aria-label={t("profile.avatar")}>
+            {AVATAR_CHARACTERS.map((c) => (
+              <button
+                type="button"
+                key={c}
+                role="radio"
+                aria-checked={avatar === c}
+                className={avatar === c ? "choice-card selected" : "choice-card"}
+                onClick={() => pickAvatar(c)}
+              >
+                <Avatar character={c} size={120} />
+                {t(`opt.avatar.${c}`)}
+              </button>
+            ))}
+          </div>
+        )}
         {step.kind === "text" && (
           <input
             className="input"
@@ -191,13 +222,14 @@ export function ProfileForm({ onDone }: { onDone: (profile: LearnerProfile) => v
         <button type="button" className="button secondary" onClick={() => setIndex(index - 1)} disabled={busy}>
           {t("common.back")}
         </button>
-        {(step.kind !== "single" || last) && (
+        {((step.kind !== "single" && step.kind !== "avatar") || last) && (
           <button type="submit" className="button primary" disabled={!answered || busy}>
             {last ? t("profile.save") : step.optional && !hasValue(step, text, hobbies, otherHobby) ? t("common.skip") : t("common.next")}
           </button>
         )}
       </div>
     </form>
+    </AvatarCharacterContext>
   );
 }
 

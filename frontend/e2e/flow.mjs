@@ -36,10 +36,12 @@ await page.goto(`${BASE}/?fast=1`);
 
 // 1. Tanıma testi: karşılama, sonra her ekranda bir soru
 await page.getByRole("button", { name: "Başlayalım", exact: true }).click();
+const pick = (name) => page.getByRole("radio", { name, exact: true }).click();
+await shot("rehber_secimi");
+await pick("Erkek öğretmen"); // rehber avatar; seçimle ilerler, bütün akışta bu avatar görünür
 await page.getByLabel("Sana nasıl hitap edeyim?").fill("Ece");
 await shot("tanima_testi");
 await page.getByRole("button", { name: "Devam", exact: true }).click();
-const pick = (name) => page.getByRole("radio", { name, exact: true }).click();
 await pick("13–17"); // tek seçimli sorular seçimle ilerler
 await pick("Lise");
 await page.getByRole("button", { name: "Geç", exact: true }).click(); // alan (isteğe bağlı)

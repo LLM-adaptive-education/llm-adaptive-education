@@ -12,6 +12,8 @@ LearningPreference = Literal["examples", "visuals", "step_by_step", "big_picture
 Tone = Literal["friendly_humorous", "friendly_serious", "formal"]
 Pace = Literal["slow_detailed", "medium", "fast_summary"]
 LearningStyle = Literal["from_basics", "fast_if_known", "key_points_only"]
+# Öğrencinin seçtiği rehber avatar (docs/sistem_tasarimi.md, Modül 7).
+AvatarId = Literal["female", "male"]
 
 
 class LearnerProfile(Strict):
@@ -29,3 +31,4 @@ class LearnerProfile(Strict):
     tone: Tone
     pace: Pace
     learning_style: LearningStyle
+    avatar: AvatarId = Field(default="female", description="Bütün akışta görünen rehber avatar.")

@@ -108,6 +108,16 @@
       ],
       "title": "Learning Style",
       "type": "string"
+    },
+    "avatar": {
+      "default": "female",
+      "description": "Bütün akışta görünen rehber avatar.",
+      "enum": [
+        "female",
+        "male"
+      ],
+      "title": "Avatar",
+      "type": "string"
     }
   },
   "required": [
@@ -122,7 +132,8 @@
     "learning_preference",
     "tone",
     "pace",
-    "learning_style"
+    "learning_style",
+    "avatar"
   ],
   "title": "LearnerProfile",
   "type": "object"

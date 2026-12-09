@@ -14,12 +14,6 @@
   --accent-soft: #f7e6da;
   --on-accent: #ffffff;
   --shadow: 0 1px 2px rgb(60 40 20 / 6%), 0 8px 24px rgb(60 40 20 / 6%);
-  /* Avatar */
-  --skin: #f1c7a0;
-  --skin-line: #d9a47a;
-  --hair: #4a3428;
-  --cheek: #f29b8a;
-  --mouth: #7a2e2e;
   /* Sahne: nötr tahta */
   --board: #ffffff;
   --board-text: #1f2328;
@@ -56,9 +50,6 @@
   --accent-soft: #3b2a22;
   --on-accent: #1b1816;
   --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
-  --skin: #e2b48c;
-  --skin-line: #b98760;
-  --hair: #2a1d16;
   --board: #202326;
   --board-text: #e9ebee;
   --board-muted: #a6adb5;
@@ -82,7 +73,7 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* --- Uygulama çerçevesi ---------------------------------------------------------- */
 .app { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; display: flex; flex-direction: column; gap: 20px; }
-.app.wide { max-width: 1120px; }
+.app.wide { max-width: 1120px; padding-bottom: 16px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 4px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
 .brand-mark { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 15px; }

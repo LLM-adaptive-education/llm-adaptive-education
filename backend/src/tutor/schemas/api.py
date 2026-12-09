@@ -7,7 +7,15 @@ from pydantic import Field
 
 from .assessment import Answer
 from .common import Id, Strict
-from .profile import AgeRange, Education, LearningPreference, LearningStyle, Pace, Tone
+from .profile import (
+    AgeRange,
+    AvatarId,
+    Education,
+    LearningPreference,
+    LearningStyle,
+    Pace,
+    Tone,
+)
 from .source import SourceMode
 
 
@@ -24,6 +32,7 @@ class ProfileIn(Strict):
     tone: Tone
     pace: Pace
     learning_style: LearningStyle
+    avatar: AvatarId = "female"
 
 
 class AnswersIn(Strict):

@@ -96,6 +96,15 @@
       ],
       "title": "Learning Style",
       "type": "string"
+    },
+    "avatar": {
+      "default": "female",
+      "enum": [
+        "female",
+        "male"
+      ],
+      "title": "Avatar",
+      "type": "string"
     }
   },
   "required": [
@@ -108,7 +117,8 @@
     "learning_preference",
     "tone",
     "pace",
-    "learning_style"
+    "learning_style",
+    "avatar"
   ],
   "title": "ProfileIn",
   "type": "object"

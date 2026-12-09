@@ -8,6 +8,7 @@ import {
   submitPreTest,
   type TopicMode,
 } from "./api/client";
+import { AvatarCharacterContext, toAvatarCharacter } from "./components/Avatar/character";
 import { Guide } from "./components/Guide/Guide";
 import { ThemeToggle } from "./components/ThemeToggle/ThemeToggle";
 import { t } from "./i18n";
@@ -128,7 +129,9 @@ export default function App() {
 
   const learnerId = learner?.learner_id ?? "";
   const nickname = learner?.nickname ?? "";
+  // Öğrencinin seçtiği rehber avatar bütün ekranlarda ve derste görünür.
   return (
+    <AvatarCharacterContext value={toAvatarCharacter(learner?.avatar)}>
     <main className={screen.name === "lesson" ? "app wide" : "app"}>
       <Header nickname={nickname} />
 
@@ -215,5 +218,6 @@ export default function App() {
         </div>
       )}
     </main>
+    </AvatarCharacterContext>
   );
 }

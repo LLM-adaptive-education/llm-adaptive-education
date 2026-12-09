@@ -142,10 +142,11 @@ def plan_lesson(
     pre_test: Assessment,
     result: AssessmentResult,
     profile: LearnerProfile,
-    avatar_id: str = "av_default",
+    avatar_id: str | None = None,
     tone: Tone | None = None,
 ) -> LessonPlan:
-    """`tone` verilirse profildeki tonun yerine kullanılır (değerlendirmede ve pilotta aynı
+    """`avatar_id` verilmezse öğrencinin seçtiği avatar (`profile.avatar`) kullanılır.
+    `tone` verilirse profildeki tonun yerine kullanılır (değerlendirmede ve pilotta aynı
     öğrenciye farklı tonda ders vermek için); kullanıcının seçimini değiştirmez."""
     texts = json.loads((PROMPTS_DIR / profile.language / "planner.json").read_text("utf-8"))
     missed = missed_questions(pre_test, result, cmap)
@@ -197,7 +198,7 @@ def plan_lesson(
         learner_id=profile.learner_id,
         topic=cmap.topic,
         language=profile.language,
-        avatar_id=avatar_id,
+        avatar_id=avatar_id or profile.avatar,
         nickname=profile.nickname,
         tone=tone or profile.tone,
         pace=profile.pace,

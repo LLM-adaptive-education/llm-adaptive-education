@@ -37,7 +37,7 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | Deneme konusu | Sistem bitince seçilecek. Geliştirme sırasında geçici örnek konular ve kaynaklar kullanılır. |
 | Ders biçimi | Dersler JSON olarak üretilir. Motor bu JSON'u tarayıcıda canlı olarak render eder; video dosyası üretilmez. |
 | Repo | Tek repo (monorepo), içinde `backend/` ve `frontend/` klasörleri. Ayrıntılar Mimari ve repo yapısı bölümünde. |
-| Avatar | İlk aşamada tek avatar. Sonraki aşamalarda öğrenci farklı avatarlar seçebilecek. |
+| Avatar | İki avatar var: kadın ve erkek öğretmen (karar, 9 Aralık). Öğrenci tanıma testinin ilk sorusunda seçer; seçim profile (`avatar`) kaydedilir, bütün akışta ve derste (`avatar_id`) o avatar görünür. Avatar sesin cinsiyetine göre seçilmez: EVREN `voxcpm2` sesi sabitleyemiyor, aynı derste kadın ve erkek sesi karışabiliyor (bkz. [tts_arastirmasi.md](tts_arastirmasi.md)). |
 | Segment yapısı | Ders tek parça değil, **ana kavram** başına segmentlerden oluşur (12 Kasım: hiyerarşik haritayla segment birimi ana kavram oldu; segmentin hangi alt kavramları hangi derinlikte anlatacağını planlayıcı belirler). Ders zaten öğrenciye özel üretildiği için varyant üretilmez: her segmentin uzunluğu ve derinliği ön teste göre belirlenir ve segment yalnızca bu uzunlukta, tek sürüm olarak üretilir. Bu karar kesindir (karar yetkisi bizde). |
 | Konuyu kim veriyor | Kullanıcı kendi dersini kendisi hazırlatır: konuyu (Mod B) ya da kaynakları (Mod A) kendisi verir. |
 | Ön test sonucu | Öğrenciye gösterilmez. Ön testten sonra doğrudan ders hazırlığına geçilir. Ana kavram bazında karşılaştırma ders sonundaki sonuç ekranında gösterilir. |
@@ -170,6 +170,7 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 | 8 | Nasıl bir anlatım tonu istersin? | Tek seçim | Samimi ve esprili, samimi ama ciddi, resmi | Seslendirme metninin tonu |
 | 9 | Anlatım hızı nasıl olsun? | Tek seçim | Yavaş ve detaylı, orta, hızlı ve özet | Derinlik ve TTS hızı |
 | 10 | Yeni bir konu öğrenirken kendini nasıl tanımlarsın? | Tek seçim | Temelden başlamayı severim, temel bilgim varsa hızlı geçerim, sadece önemli noktaları isterim | Planlayıcının varsayılan derinliği |
+| 11 | Rehberin kim olsun? (ilk ekranda sorulur, 9 Aralık) | Tek seçim, resimli | Kadın öğretmen, erkek öğretmen | Bütün akışta ve derste görünen avatar |
 
 ### 4. Ön test ve son test (ders öncesinde birlikte üretilir)
 
@@ -220,8 +221,9 @@ Kaynak, tek çağrıya sığmayacak kadar büyükse önce parça parça özetlen
 
 ### 7. Avatar
 
-- İlk aşamada **tek avatar** olacak. Şemada `avatar_id` alanı baştan bulunur; sonraki aşamalarda öğrenci farklı avatarlar seçebilecek.
-- Avatarın çizimi: 2D karakter, tarayıcıda SVG veya sprite olarak çizilir.
+- **İki avatar** var: kadın ve erkek öğretmen (9 Aralık). Öğrenci tanıma testinde seçer (profilde `avatar`); planlayıcı bunu dersin `avatar_id` alanına yazar.
+- Avatarın çizimi (v1, 9 Aralık): görsel üreticiyle (Nano Banana) çizilmiş stilize karakter. Aynı karakterin hizalı 9 resminden (ağız kapalı; 6 ağız şekli; yarı kapalı ve kapalı göz) ana resim ve ağız/göz yamaları çıkarılır (`backend/scripts/build_avatar_sprites.py`); tarayıcıda yamalar ana resmin üstünde değiştirilerek oynatılır.
+- Ağız açıklığı çalan sesin gerçek şiddetinden (Web Audio), şekli viseme'den gelir; ses ölçülemiyorsa yalnızca viseme kullanılır.
 - TTS ile doğrudan birlikte çalışır: konuşma efekti ve sesle senkron ağız hareketi. Ağız hareketi için normalize edilmiş kelime zamanlamaları ve viseme'ler kullanılır. Sağlayıcı bunları vermiyorsa `media` aşamasında forced alignment ve Türkçe harf → viseme kuralıyla üretilir (bkz. [tts_arastirmasi.md](tts_arastirmasi.md)). Avatar hangi TTS sağlayıcısının kullanıldığını bilmez.
 - Karakteri yansıtmalı ve ses tonu karaktere uygun olmalı.
 - Ekranın sağ alt köşesinde yer alır.

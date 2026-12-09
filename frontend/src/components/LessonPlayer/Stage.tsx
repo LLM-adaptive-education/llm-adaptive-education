@@ -9,9 +9,12 @@ const REGIONS: SceneObject["region"][] = ["title", "body", "work", "visual", "as
 export function Stage({
   state,
   resolveSrc,
+  getLevel,
 }: {
   state: EngineState;
   resolveSrc: (src: string) => string;
+  /** Çalan sesin anlık şiddeti; avatarın ağzı bununla açılır (bkz. LessonEngine.audioLevel). */
+  getLevel?: () => number | null;
 }) {
   const byRegion = (region: SceneObject["region"]): ObjectView[] =>
     state.objects.filter((v) => v.object.region === region);
@@ -34,6 +37,7 @@ export function Stage({
           viseme={state.viseme}
           speaking={state.status === "playing" && !!state.subtitle}
           lookAtContent
+          getLevel={getLevel}
           size={112}
         />
       </div>

@@ -101,6 +101,13 @@ export class LessonEngine {
     this.resumeWaiters.splice(0).forEach((w) => w());
   }
 
+  /** Çalan sesin anlık şiddeti (0–1); ses portu ölçemiyorsa null. Durum olayı üretmez: avatar
+   *  her karede kendisi okur (saniyede 60 kez React güncellemesi olmasın diye). */
+  audioLevel(): number | null {
+    if (this.state.status !== "playing") return 0;
+    return this.audio.level?.() ?? null;
+  }
+
   /** Motoru kalıcı olarak durdurur (bileşen kaldırılırken). */
   stop(): void {
     this.stopped = true;

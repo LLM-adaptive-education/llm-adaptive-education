@@ -378,6 +378,10 @@ export interface LearnerProfile {
   tone: "friendly_humorous" | "friendly_serious" | "formal";
   pace: "slow_detailed" | "medium" | "fast_summary";
   learning_style: "from_basics" | "fast_if_known" | "key_points_only";
+  /**
+   * Bütün akışta görünen rehber avatar.
+   */
+  avatar: "female" | "male";
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema
@@ -597,6 +601,7 @@ export interface ProfileIn {
   tone: "friendly_humorous" | "friendly_serious" | "formal";
   pace: "slow_detailed" | "medium" | "fast_summary";
   learning_style: "from_basics" | "fast_if_known" | "key_points_only";
+  avatar: "female" | "male";
 }
 /**
  * This interface was referenced by `Schemas`'s JSON-Schema

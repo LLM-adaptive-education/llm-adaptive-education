@@ -10,5 +10,6 @@
   "learning_preference": "examples",
   "tone": "friendly_serious",
   "pace": "medium",
-  "learning_style": "fast_if_known"
+  "learning_style": "fast_if_known",
+  "avatar": "female"
 }

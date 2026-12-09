@@ -1,14 +1,4 @@
 .avatar { display: block; overflow: visible; }
 .avatar-bg { fill: var(--accent-soft); }
-.avatar-shirt { fill: var(--accent); }
-.avatar-skin { fill: var(--skin); stroke: var(--skin-line); stroke-width: 1.2; }
-.avatar-hair { fill: var(--hair); }
-.avatar-brow { fill: none; stroke: var(--hair); stroke-width: 2.4; stroke-linecap: round; }
-.avatar-eye { fill: #ffffff; }
-.avatar-pupil { fill: #2b211c; transition: cx 0.4s, cy 0.4s; }
-.avatar-cheek { fill: var(--cheek); opacity: 0.35; }
-.avatar-mouth { fill: var(--mouth); transition: rx 0.06s, ry 0.06s; }
-
-/* Göz kırpma: yaklaşık 4 saniyede bir, kısa. */
-.avatar-eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
-@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+/* Konuşurken avatarın çevresinde sesle nabız gibi atan ince halka: kimin konuştuğunu gösterir. */
+.avatar-ring { fill: none; stroke: var(--accent); opacity: 0; }

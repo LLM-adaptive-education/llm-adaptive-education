@@ -89,6 +89,7 @@ export function LessonPlayer({
     }
   }, [subtitles]);
 
+  const getLevel = useCallback(() => engine?.audioLevel() ?? null, [engine]);
   const status = state?.status ?? "idle";
   const start = useCallback(
     () => void engine?.start().then(() => onFinished?.()),
@@ -116,7 +117,7 @@ export function LessonPlayer({
       </div>
 
       <div className="stage-wrap">
-        {state && <Stage state={state} resolveSrc={resolveSrc} />}
+        {state && <Stage state={state} resolveSrc={resolveSrc} getLevel={getLevel} />}
         {status === "idle" && (
           <div className="stage-overlay">
             <div className="overlay-panel">
