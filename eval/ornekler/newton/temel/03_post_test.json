@@ -1,0 +1,211 @@
+{
+  "id": "as_post_eval_newton",
+  "kind": "post",
+  "language": "tr",
+  "questions": [
+    {
+      "id": "q_post_01",
+      "stem": "Bir araba aniden fren yaptığında, içindeki yolcuların öne doğru savrulması Newton'ın hangi yasasıyla en iyi açıklanır?",
+      "options": [
+        {
+          "text": "Kütle Çekim Yasası",
+          "correct": false
+        },
+        {
+          "text": "Etki-Tepki Yasası",
+          "correct": false
+        },
+        {
+          "text": "Temel Yasa",
+          "correct": false
+        },
+        {
+          "text": "Eylemsizlik Yasası",
+          "correct": true
+        }
+      ],
+      "concept_ids": [
+        "c_eylemsizlik_ornekleri",
+        "c_eylemsizlik_kavrami"
+      ]
+    },
+    {
+      "id": "q_post_02",
+      "stem": "F_net = m·a denkleminde kuvvet (F_net) ve ivme (a) arasındaki ilişki için aşağıdakilerden hangisi doğrudur?",
+      "options": [
+        {
+          "text": "Birimleri farklıdır ama aynı fiziksel niceliği temsil ederler.",
+          "correct": false
+        },
+        {
+          "text": "İkisi de skaler büyüklüktür.",
+          "correct": false
+        },
+        {
+          "text": "Büyüklükleri her zaman eşittir.",
+          "correct": false
+        },
+        {
+          "text": "Yönleri her zaman aynıdır.",
+          "correct": true
+        }
+      ],
+      "concept_ids": [
+        "c_birimler_vektorler"
+      ]
+    },
+    {
+      "id": "q_post_03",
+      "stem": "Bir top duvara çarptığında, top duvara bir etki kuvveti, duvar da topa bir tepki kuvveti uygular. Bu etki ve tepki kuvvetleri hakkında aşağıdaki ifadelerden hangisi doğrudur?",
+      "options": [
+        {
+          "text": "Tepki kuvveti her zaman etki kuvvetinden küçüktür.",
+          "correct": false
+        },
+        {
+          "text": "Etki kuvveti topun hızını artırır, tepki kuvveti azaltır.",
+          "correct": false
+        },
+        {
+          "text": "Birbirlerini dengeleyerek net kuvveti sıfırlar.",
+          "correct": false
+        },
+        {
+          "text": "Farklı cisimler üzerinde etki ettikleri için birbirlerini dengelemezler.",
+          "correct": true
+        }
+      ],
+      "concept_ids": [
+        "c_etki_tepki_bilkeske"
+      ]
+    },
+    {
+      "id": "q_post_04",
+      "stem": "Aynı net kuvvet uygulanan X, Y ve Z cisimlerinin ivmeleri sırasıyla a_X > a_Y > a_Z şeklindedir. Buna göre cisimlerin kütleleri m_X, m_Y, m_Z arasındaki ilişki nedir?",
+      "options": [
+        {
+          "text": "m_Z < m_Y < m_X",
+          "correct": false
+        },
+        {
+          "text": "m_X = m_Y = m_Z",
+          "correct": false
+        },
+        {
+          "text": "m_X > m_Y > m_Z",
+          "correct": false
+        },
+        {
+          "text": "m_X < m_Y < m_Z",
+          "correct": true
+        }
+      ],
+      "concept_ids": [
+        "c_kuvvet_ivme_grafigi",
+        "c_kutle_ivme_iliskisi"
+      ]
+    },
+    {
+      "id": "q_post_05",
+      "stem": "Sürtünmesiz yatay düzlemde duran 4 kg kütleli bir cisme yatayda 20 N'lik bir kuvvet uygulanıyor. Cisim bir iple 1 kg kütleli başka bir cisme bağlıdır ve kuvvet bu 4 kg'lık cismi çekmektedir. İpteki gerilme kuvveti nedir?",
+      "options": [
+        {
+          "text": "20 N",
+          "correct": false
+        },
+        {
+          "text": "16 N",
+          "correct": false
+        },
+        {
+          "text": "5 N",
+          "correct": false
+        },
+        {
+          "text": "4 N",
+          "correct": true
+        }
+      ],
+      "concept_ids": [
+        "c_serbest_cisim_diyagrami",
+        "c_sistem_temel_yasa"
+      ]
+    },
+    {
+      "id": "q_post_06",
+      "stem": "Sürtünme katsayısı 0,4 olan yatay bir zeminde duran 10 kg kütleli bir tahta blok üzerine yatay 20 N'lik bir kuvvet uygulanıyor. Cismin hareket etmediği bilindiğine göre, cisme etki eden sürtünme kuvvetinin büyüklüğü kaç N'dir? (g=10 m/s²)",
+      "options": [
+        {
+          "text": "Cismin kütlesine bağlı olarak değişir.",
+          "correct": false
+        },
+        {
+          "text": "20 N",
+          "correct": true
+        },
+        {
+          "text": "0 N",
+          "correct": false
+        },
+        {
+          "text": "40 N",
+          "correct": false
+        }
+      ],
+      "concept_ids": [
+        "c_surtunme_hesaplama",
+        "c_statik_kinetik_surtunme"
+      ]
+    },
+    {
+      "id": "q_post_07",
+      "stem": "Bir cismin ivmesi hızının yönü ile zıt yönde ise cismin hareketi hakkında ne söylenebilir?",
+      "options": [
+        {
+          "text": "Cisim durmaktadır.",
+          "correct": false
+        },
+        {
+          "text": "Cisim hızlanmaktadır.",
+          "correct": false
+        },
+        {
+          "text": "Cisim yavaşlamaktadır.",
+          "correct": true
+        },
+        {
+          "text": "Cisim sabit hızla hareket etmektedir.",
+          "correct": false
+        }
+      ],
+      "concept_ids": [
+        "c_ivme_hiz_iliskisi"
+      ]
+    },
+    {
+      "id": "q_post_08",
+      "stem": "Bir asansör yukarı yönde yavaşlarken, içindeki bir kişinin baskül üzerinde ölçülen ağırlığı nasıl değişir?",
+      "options": [
+        {
+          "text": "Azalır",
+          "correct": true
+        },
+        {
+          "text": "Artar",
+          "correct": false
+        },
+        {
+          "text": "Değişmez",
+          "correct": false
+        },
+        {
+          "text": "Sıfır olur",
+          "correct": false
+        }
+      ],
+      "concept_ids": [
+        "c_asansor_cisimleri"
+      ]
+    }
+  ]
+}

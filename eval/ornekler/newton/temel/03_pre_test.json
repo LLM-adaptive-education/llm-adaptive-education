@@ -1,0 +1,210 @@
+{
+  "id": "as_pre_eval_newton",
+  "kind": "pre",
+  "language": "tr",
+  "questions": [
+    {
+      "id": "q_pre_01",
+      "stem": "Bir cismin duruyorsa durmaya devam etme, hareket ediyorsa sabit hızla hareketini sürdürme eğilimine ne ad verilir?",
+      "options": [
+        {
+          "text": "Kuvvet",
+          "correct": false
+        },
+        {
+          "text": "Sürtünme",
+          "correct": false
+        },
+        {
+          "text": "Eylemsizlik",
+          "correct": true
+        },
+        {
+          "text": "İvme",
+          "correct": false
+        }
+      ],
+      "concept_ids": [
+        "c_eylemsizlik_tanimi"
+      ]
+    },
+    {
+      "id": "q_pre_02",
+      "stem": "Net kuvvetin etkisindeki bir cismin kazandığı ivme (a) ile ilgili aşağıdaki ifadelerden hangisi yanlıştır?",
+      "options": [
+        {
+          "text": "Uygulanan net kuvvetle doğru orantılıdır.",
+          "correct": false
+        },
+        {
+          "text": "F_net = m·a formülüyle ifade edilir.",
+          "correct": false
+        },
+        {
+          "text": "Cismin kütlesiyle ters orantılıdır.",
+          "correct": false
+        },
+        {
+          "text": "Net kuvvet ve ivme her zaman zıt yönlüdür.",
+          "correct": true
+        }
+      ],
+      "concept_ids": [
+        "c_temel_yasa_tanim",
+        "c_kutle_ivme_iliskisi",
+        "c_birimler_vektorler"
+      ]
+    },
+    {
+      "id": "q_pre_03",
+      "stem": "Newton'ın Etki-Tepki Yasası ile ilgili aşağıdaki yargılardan hangisi yanlıştır?",
+      "options": [
+        {
+          "text": "Her etkiye karşı eşit büyüklükte bir tepki vardır.",
+          "correct": false
+        },
+        {
+          "text": "Etki ve tepki kuvvetleri zıt yönlüdür.",
+          "correct": false
+        },
+        {
+          "text": "Bir topun yere çarpıp sekmesi bu yasanın bir örneğidir.",
+          "correct": false
+        },
+        {
+          "text": "Etki ve tepki kuvvetleri aynı cisim üzerinde etki eder.",
+          "correct": true
+        }
+      ],
+      "concept_ids": [
+        "c_etki_tepki_tanim",
+        "c_etki_tepki_bilkeske"
+      ]
+    },
+    {
+      "id": "q_pre_04",
+      "stem": "Bir cisme etki eden net kuvvet-ivme grafiği orijinden geçen bir doğru şeklindedir. Bu doğrunun eğimi hangi fiziksel büyüklüğü verir?",
+      "options": [
+        {
+          "text": "Hız",
+          "correct": false
+        },
+        {
+          "text": "Kütle",
+          "correct": true
+        },
+        {
+          "text": "Zaman",
+          "correct": false
+        },
+        {
+          "text": "Konum",
+          "correct": false
+        }
+      ],
+      "concept_ids": [
+        "c_kuvvet_ivme_grafigi"
+      ]
+    },
+    {
+      "id": "q_pre_05",
+      "stem": "Sürtünmesiz yatay düzlemde 2 kg kütleli K cismi ile 3 kg kütleli L cismi birbirine iple bağlıdır. L cismine 15 N'lik yatay bir kuvvet uygulandığında sistemin ivmesi kaç m/s² olur?",
+      "options": [
+        {
+          "text": "1",
+          "correct": false
+        },
+        {
+          "text": "5",
+          "correct": false
+        },
+        {
+          "text": "2",
+          "correct": false
+        },
+        {
+          "text": "3",
+          "correct": true
+        }
+      ],
+      "concept_ids": [
+        "c_sistem_temel_yasa"
+      ]
+    },
+    {
+      "id": "q_pre_06",
+      "stem": "Durgun bir cisme etki eden sürtünme kuvvetinin maksimum değeri F_smax = k_s·N formülüyle bulunurken, hareket halindeki bir cisme etki eden sürtünme kuvveti F_s = k_k·N formülüyle bulunur. Buna göre k_s ve k_k katsayıları için genellikle hangi ilişki doğrudur?",
+      "options": [
+        {
+          "text": "k_s < k_k",
+          "correct": false
+        },
+        {
+          "text": "k_s = k_k",
+          "correct": false
+        },
+        {
+          "text": "k_s > k_k",
+          "correct": true
+        },
+        {
+          "text": "İlişki yoktur.",
+          "correct": false
+        }
+      ],
+      "concept_ids": [
+        "c_statik_kinetik_surtunme"
+      ]
+    },
+    {
+      "id": "q_pre_07",
+      "stem": "Bir otobüs hızlanırken, içerideki asılı bir tutacak geriye doğru (otobüsün hareket yönünün tersine) sallanır. Bu durumu açıklayan doğru ifade hangisidir?",
+      "options": [
+        {
+          "text": "Tutacak üzerinde net bir kuvvet etki etmez.",
+          "correct": false
+        },
+        {
+          "text": "Tutacağın sapması otobüsün sabit hızla hareket ettiğini gösterir.",
+          "correct": false
+        },
+        {
+          "text": "Otobüs ivmesi ile tutacağın sapma yönü zıttır.",
+          "correct": true
+        },
+        {
+          "text": "Otobüs ivmesi ile tutacağın sapma yönü aynıdır.",
+          "correct": false
+        }
+      ],
+      "concept_ids": [
+        "c_ivmeli_arac_cisimleri"
+      ]
+    },
+    {
+      "id": "q_pre_08",
+      "stem": "Durgun bir asansördeki baskülün üzerindeki bir su kabının kütlesi 500 g olarak ölçülmüştür. Suyun kütlesinin 600 g olarak ölçülmesi için asansör hangi hareketi yapıyor olmalıdır?",
+      "options": [
+        {
+          "text": "Aşağı yönde sabit hızlı",
+          "correct": false
+        },
+        {
+          "text": "Yukarı yönde hızlanan",
+          "correct": true
+        },
+        {
+          "text": "Aşağı yönde hızlanan",
+          "correct": false
+        },
+        {
+          "text": "Yukarı yönde sabit hızlı",
+          "correct": false
+        }
+      ],
+      "concept_ids": [
+        "c_asansor_cisimleri"
+      ]
+    }
+  ]
+}

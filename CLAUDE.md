@@ -94,7 +94,7 @@ Final teslimi 21 Aralık 2026: final rapor, video, poster, git deposu, sunum. Ar
     - test şıklarının sırası kodla karıştırılır (P5)
     - değerlendirme metrikleri araştırması ([docs/degerlendirme_metrikleri.md](docs/degerlendirme_metrikleri.md))
     - çıkarım (P44) 4 Aralık'ta değişti: çıkarımla 0 verilmez (kural B; simülasyon `eval/inference/rules.json`)
-    - değerlendirme (plan [docs/degerlendirme_plani.md](docs/degerlendirme_plani.md), sonuçlar ve sınırlar [docs/deneme_bulgulari.md](docs/deneme_bulgulari.md), 3–8 Aralık):
+    - değerlendirme (plan [docs/degerlendirme_plani.md](docs/degerlendirme_plani.md), sonuçların özeti [docs/degerlendirme_sonuclari.md](docs/degerlendirme_sonuclari.md), örnek çıktılar `eval/ornekler/`, tarihli kayıtlar [docs/deneme_bulgulari.md](docs/deneme_bulgulari.md), 3–8 Aralık):
         - üretim: 9 model × 6 konu, Agent 1–3 (`runs/eval/`; kod `eval-v1.x`, `eval/generation.json`); Mod B yalnızca Gemini
         - hakem ve çözücü (Claude aboneliği; kapsam 6 Aralık'ta daraltıldı): kontrol listeleri, sadakat, ikili karşılaştırma (Bradley–Terry), ton tahmini, kalibrasyon (insan etiketi, bilinen hata ekleme) → `eval/judge/scores.json`
         - kod metrikleri: `eval/agent1`, `inference`, `content` (okunabilirlik, derinlik–süre, plan uyumu), `system` (süre, token, liste fiyatıyla maliyet; fiyatlar 8 Aralık'ta doğrulandı), `modb`

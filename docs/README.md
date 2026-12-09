@@ -19,7 +19,8 @@ Bu klasör projenin kararlarını, kurallarını, araştırmalarını ve deneme 
 | [pedagoji_kurallari.md](pedagoji_kurallari.md) | Üretilen derslerin uyduğu kurallar (P1–P44); prompt'lar ve kod bu kimliklere atıf yapar | Güncel; kurallar burada |
 | [deneme_bulgulari.md](deneme_bulgulari.md) | Gerçek LLM denemelerinde ve kod incelemelerinde görülen sorunlar; açık/çözüldü durumuyla | Güncel; kayıt defteri |
 | [degerlendirme_metrikleri.md](degerlendirme_metrikleri.md) | Benzer projelerde kullanılan değerlendirme metrikleri (literatür) ve bizim için öncelik sırası | Araştırma; değerlendirme işinin dayanağı |
-| [degerlendirme_plani.md](degerlendirme_plani.md) | Sistemin ve modellerin nasıl değerlendirileceği: katmanlar, model seçimi ve rolleri, deneyler, takvim | Plan; taslak, onay bekliyor |
+| [degerlendirme_plani.md](degerlendirme_plani.md) | Sistemin ve modellerin nasıl değerlendirileceği: katmanlar, model seçimi ve rolleri, deneyler, takvim | Plan; uygulandı (kapsam daraltmaları ve kararlar içinde) |
+| [degerlendirme_sonuclari.md](degerlendirme_sonuclari.md) | Değerlendirmenin bütün sonuçları, yorumu ve sınırları; final raporu için tek kaynak (örnek çıktılar `eval/ornekler/`) | Sonuç; 9 Aralık |
 | [hakem_rubrigi.md](hakem_rubrigi.md) | Hakem modelin ve elle etiketleyenlerin kullandığı ölçütler: sadakat (iki aşama), kontrol listeleri (segment, ders, senaryo), ikili karşılaştırma, ton tahmini, çözücü | Taslak, onay bekliyor; hakem prompt'ları buradan türetilir |
 | [arayuz_tasarimi.md](arayuz_tasarimi.md) | Arayüzün görsel dili ve ekran davranışları; pedagojik araştırmaya dayalı "Sıcak çalışma masası" | Araştırma + karar (27 Ekim'de kabul edildi, uygulandı) |
 | [tts_arastirmasi.md](tts_arastirmasi.md) | Türkçe TTS sağlayıcıları, forced alignment, avatar senkronu; EVREN `voxcpm2` kararı | Araştırma + karar; açık maddeleri hâlâ geçerli |
