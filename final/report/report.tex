@@ -1,0 +1,908 @@
+\documentclass[a4paper,12pt]{report}
+% The official template (report-v2.tex) loads styles/fbe_tez, which was not
+% distributed with it. The settings below reproduce the layout of report-v2.pdf.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=3.5cm,right=2cm,top=3.2cm,bottom=2.5cm,headheight=15pt,headsep=0.8cm]{geometry}
+\usepackage{setspace}\setstretch{1.5}
+\usepackage{amsmath,amssymb}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,fit,calc}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage[labelsep=period,font=normalsize,justification=centering]{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\definecolor{accent}{HTML}{B5512B}
+
+% --- Project title and people: change here only ----------------------------
+\newcommand{\projecttitle}{Personalized Video Tutor: LLM-Based Generation of Learner-Specific Lessons}
+\newcommand{\coursecode}{CMPE 491}
+\hypersetup{pdftitle={\projecttitle},pdfauthor={Beratcan Doğan, Yunus Yücesoy}}
+
+\setlength{\parindent}{1cm}
+\setlength{\emergencystretch}{2.5em}
+\pagestyle{fancy}\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\chapter}{\centering\large\bfseries}{\thechapter.}{0.8em}{}
+\titlespacing*{\chapter}{0pt}{0.3cm}{1.1cm}
+\titleformat{\section}{\centering\normalsize\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.7cm}{0.35cm}
+\titlespacing*{\subsection}{0pt}{0.5cm}{0.25cm}
+\renewcommand{\cfttoctitlefont}{\hfill\large\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\renewcommand{\cftchapfont}{}\renewcommand{\cftchappagefont}{}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftchapaftersnum}{.}\renewcommand{\cftsecaftersnum}{.}\renewcommand{\cftsubsecaftersnum}{.}
+\setlength{\cftbeforechapskip}{0pt}
+\setlength{\cftsubsecnumwidth}{3.4em}
+\renewcommand{\labelenumi}{(\roman{enumi})}
+\setlist{itemsep=0pt,topsep=4pt,parsep=2pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tablesize}{\footnotesize\setstretch{1.1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\textfloatsep}{16pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\floatpagefraction}{0.75}\renewcommand{\textfraction}{0.08}
+
+\begin{document}
+\begin{titlepage}
+\centering\vspace*{7.5cm}
+{\Large \coursecode \\[0.5cm] \projecttitle \par}
+\vspace{1.6cm}
+{\large Beratcan Doğan \\ Yunus Yücesoy \par}
+\vspace{1cm}
+{\large Advisor: \\ Fatih Alagöz \par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+
+\chapter{INTRODUCTION}
+\pagenumbering{arabic}
+
+Personalized instruction is one of the most effective ways to improve learning outcomes, but it is hard to scale. A human tutor decides what to explain, how deeply, and with which examples based on what the learner already knows and what interests them. Recorded lectures and online courses cannot do this: every learner receives the same content, in the same order and at the same depth. The same problem exists outside schools. Employees who take the same company training differ widely in background and prior knowledge, yet they all receive the same material.
+
+This project builds a personalized tutor for both settings. Given a topic or a set of sources and a learner, the system measures what the learner already knows with a short pre-test, generates a lesson for that learner, plays it in the browser with narration and a talking avatar, and closes with a post-test. The same topic produces different lessons for different learners.
+
+The system is a pipeline of three large language model (LLM) agents and deterministic code. The first agent reads the sources and produces a topic summary, a hierarchical concept map, a pre-test and a post-test. A rule-based planner then decides, from the pre-test result, which concepts are taught, in which order, how deeply and for how long. The second agent designs the lesson within these constraints, and the third agent writes its segments in parallel. The resulting lesson is a JSON document that a browser-based engine renders live with text-to-speech (TTS) narration and the avatar.
+
+This report covers the complete system and its evaluation. The main contributions are:
+\begin{itemize}
+\item a working end-to-end system, from the learner profile to the results screen;
+\item a division of work in which pedagogical decisions that can be computed from the pre-test are made by code, and LLMs decide only how to explain;
+\item a comparison of nine LLMs on the three agent roles, using code metrics and a calibrated LLM judge;
+\item three model configurations with measured waiting time and cost, from which one can be selected according to the needs of a deployment.
+\end{itemize}
+
+\section{Broad Impact}
+\begin{itemize}
+\item \textbf{Access to individual tutoring.} One-to-one tutoring is expensive and unevenly available. A system that generates a lesson for a single learner makes a basic form of personalized instruction available at a list-price LLM cost of roughly \$0.03--0.15 per lesson (Section~\ref{sec:configs}).
+\item \textbf{Less time spent on known material.} Concepts that the learner already knows are skipped or briefly recalled, and unknown concepts are explained in more detail.
+\item \textbf{Learner-owned material.} Learners can prepare a lesson from their own lecture notes, documents and transcripts, including topics that existing platforms do not cover.
+\item \textbf{Corporate training.} A company can generate lessons from its own procedures, product information or regulations, and each employee can skip what they already know.
+\item \textbf{Language.} The first version is in Turkish. New languages can be added with prompt templates, interface translations and a voice configuration.
+\item \textbf{Research platform.} Every intermediate output is stored and every agent role can be assigned to a different model, so LLMs, prompts and pedagogical rules can be compared on the same task.
+\end{itemize}
+
+\section{Ethical Considerations}
+\begin{itemize}
+\item \textbf{Correctness of generated content.} LLMs can produce incorrect statements \cite{ji}, which is especially harmful in education. Concepts carry references to source chunks, information from outside the sources is marked as external, and the lesson-writing agents read only the topic summary prepared from the sources. A ``sources only'' option disables external information. These measures reduce the risk but do not remove it, so we also measured contradictions with the topic summary (Section~\ref{sec:faith}).
+\item \textbf{Personal data.} The profile collects as little as possible: a nickname instead of a name and an age range instead of an exact age. Profile information and lesson content are sent to third-party LLM and TTS providers, which users of a deployed system must be told.
+\item \textbf{Confidential documents.} In corporate training the sources may be confidential. The provider layer supports models hosted on an organization's own servers, so that documents do not have to leave it. Our evaluation shows that this currently comes with a clear loss of quality or speed (Section~\ref{sec:matrix}).
+\item \textbf{Learner well-being.} Pre-test results are not shown before the lesson, tests have no visible countdown and offer an ``I don't know'' option, and the results screen compares learners only with their own earlier state, without leaderboards or badges.
+\item \textbf{Fairness of the evaluation.} LLM judges can favor text produced by themselves \cite{panickssery}. The judges we used (Claude) are not from the same family as any evaluated model, and they did not see which model had written a text.
+\end{itemize}
+
+\chapter{PROJECT DEFINITION AND PLANNING}
+\section{Project Definition}
+The project builds a system that generates a personalized lesson from a topic or from sources provided by the learner and delivers it in the browser. The intended users are secondary and high school students, university students and employees in training programs. The lesson is fully planned before it starts. The main flow is:
+\begin{enumerate}
+\item The learner fills in a short profile questionnaire once, including the choice of avatar (Appendix~\ref{app:profile}).
+\item The learner uploads sources, or gives only a topic and lets the system find sources on the web.
+\item The system prepares the topic: a topic summary, a concept map, a pre-test and a post-test.
+\item The learner solves the pre-test (about 5 minutes, multiple choice).
+\item The system plans and generates a lesson for this learner.
+\item The lesson is played in the browser with narration, on-screen text, formulas and the avatar.
+\item The learner solves the post-test, and the results screen compares both tests for each main concept.
+\end{enumerate}
+
+Two design decisions differ from the original proposal. First, the lesson is not a video file: it is a JSON document that the browser renders live with pre-generated audio, which keeps the segment structure and avoids video rendering. Second, segments are not produced in several variants. Since every lesson is generated for one learner, each segment is written once, at the length and depth that the pre-test calls for.
+
+\section{Project Planning}
+\subsection{Project Time and Resource Estimation}
+The project was carried out in five phases (Table~\ref{tab:phases}). The rule that shaped the plan was to make a simple end-to-end flow work first and to add richness after it. After the midterm report, the last phase was re-planned around a systematic evaluation of the models. Table~\ref{tab:milestones} lists the milestones.
+
+\begin{table}[htbp]
+\caption{Project phases.}\label{tab:phases}
+\centering\tablesize
+\begin{tabular}{|L{3.0cm}|L{2.3cm}|L{6.1cm}|L{2.1cm}|}\hline
+\textbf{Phase} & \textbf{Dates (2026)} & \textbf{Work} & \textbf{Status}\\\hline
+0. Preparation & 12--25 Oct & Schemas, example lessons, repository skeleton, structured output test, TTS trial, pedagogical rules & Completed\\\hline
+1. Core modules & 26 Oct--1 Nov & Source ingestion, concept map and tests; browser lesson engine with TTS & Completed\\\hline
+2. Personalization and integration & 2--15 Nov & Planner, lesson designer and segment writer, test screens, segment-by-segment generation, concept map evaluation & Completed\\\hline
+3. Enrichment & 16--29 Nov & Web research, new source formats, additional LLM providers, image provider & Completed except the image provider\\\hline
+4. Evaluation and finalization & 30 Nov--21 Dec & Generation with nine models, judge calibration, decision matrix, end-to-end configurations, new avatars, final deliverables & Completed\\\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Milestones.}\label{tab:milestones}
+\centering\tablesize
+\begin{tabular}{|L{4.2cm}|L{7.2cm}|L{2.5cm}|}\hline
+\textbf{Milestone} & \textbf{Check} & \textbf{Status}\\\hline
+M1: Modules work separately & Concept map and tests are generated from a real source; a hand-written lesson plays in the browser with audio & Reached\\\hline
+M2: End-to-end skeleton & One flow from topic to post-test; two different lessons for two profiles & Reached\\\hline
+M3: Rich lesson and avatar & Avatar, highlights, formulas and images in the lesson & Reached except for generated images\\\hline
+M4: MVP and model evaluation & Complete flow with real providers; models compared for each agent role & Reached\\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Resources.} The team consists of two students. Generating all evaluation outputs cost about \$8.6 at list prices. The LLM judge ran on an existing Claude subscription; the same calls would have cost about \$26 through the API. The TTS model (\code{voxcpm2}) and one of the evaluated LLMs ran on EVREN, a domestic inference service, and the open-weight Qwen2.5 models ran on free Kaggle GPUs (two T4s). Caching of audio and of every stage's output kept repeated runs free of charge.
+
+\subsection{Success Criteria}
+Table~\ref{tab:criteria} lists the technical criteria and their final status.
+
+\begin{table}[htbp]
+\caption{Technical success criteria.}\label{tab:criteria}
+\centering\tablesize
+\begin{tabular}{|L{6.1cm}|L{8.0cm}|}\hline
+\textbf{Criterion} & \textbf{Final status}\\\hline
+\textbf{End-to-end flow} works without manual intervention on at least three topics from different domains & Met\\\hline
+\textbf{Personalization:} two learners with different pre-test results receive different lessons on the same topic & Met: for example, 840 s and 185 s of planned narration (Section~\ref{sec:personal})\\\hline
+\textbf{Concept map quality:} subconcept F1 $\geq 0.85$ against reference maps & Met by all four models measured (0.88--0.97); not measured for the other evaluated models\\\hline
+\textbf{Segment length:} narration within $\pm20\%$ of the target in at least 80\% of the segments & Met by one of nine models as segment writer (GPT-6.1 Terra, 85\%); the others are between 10\% and 70\%\\\hline
+\textbf{Waiting time:} topic preparation $\leq 2$ min, lesson start $\leq 1$ min after the pre-test & Topic preparation met (66--109 s). Lesson start met for the short lesson (27--48 s), not for the long one (63--72 s); narration synthesis is not included (Section~\ref{sec:configs})\\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Risk Analysis}
+Table~\ref{tab:risks} lists the main risks, whether they occurred, and how they were handled.
+
+\begin{table}[htbp]
+\caption{Risks and their outcome.}\label{tab:risks}
+\centering\tablesize
+\begin{tabular}{|L{3.5cm}|L{1.5cm}|L{1.5cm}|L{7.2cm}|}\hline
+\textbf{Risk} & \textbf{Likeli\-hood} & \textbf{Impact} & \textbf{Mitigation and outcome}\\\hline
+Long wait before the lesson & High & Medium & The lesson starts when its first segment is ready; faster models are available for each role. Reduced, not eliminated.\\\hline
+Errors or rule violations in LLM output & High & High & Source references, validators that log violations, measurement of contradictions. Contradictions were rare.\\\hline
+A provider changes or removes a model & Medium & High & Occurred: since 1 December, requests for Gemini 2.5 Flash are answered by another model. The provider layer allows switching by configuration, and the responding model version is logged.\\\hline
+The LLM judge is unreliable & Medium & High & Calibration with human labels and injected errors; unreliable items are not reported.\\\hline
+TTS voice changes between steps & High & Medium & Occurred with \code{voxcpm2}. The TTS layer is provider-independent, so a fixed-voice provider can replace it.\\\hline
+Confidentiality of company documents & Medium & High & Local models are supported by the provider layer; their quality was measured.\\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Team Work}
+The project was carried out by Beratcan Doğan and Yunus Yücesoy. Work was not divided by person; both members worked on all modules. To allow parallel work, the tasks were organized in two streams that meet at the lesson schema: the \emph{generation pipeline} (ingestion, agents, planner, evaluation) and the \emph{presentation} (lesson engine, layout, TTS and media, avatar, screens). Schemas, the provider layer, the API and integration were shared. The project was supervised by Fatih Alagöz, with the support of Yekta Said Can, and progress was discussed in online meetings every two weeks.
+
+\chapter{RELATED WORK}
+\section{Intelligent Tutoring and Adaptive Learning}
+The motivation for personalized instruction is often traced to Bloom's ``2 sigma problem'': in the studies he reported, students tutored one-to-one performed about two standard deviations better than students in a conventional class \cite{bloom}. Later reviews found smaller but still substantial effects. VanLehn reported an effect size of 0.79 for human tutoring and 0.76 for step-based intelligent tutoring systems (ITS) \cite{vanlehn}, and a meta-analysis of 50 controlled evaluations found that ITS raised test scores by a median of 0.66 standard deviations \cite{kulik}.
+
+Two lines of work on modeling what a learner knows are close to our pre-test. \emph{Knowledge space theory} represents a domain as items with prerequisite relations, so that the state of items that were not asked can be inferred \cite{doignon}; the ALEKS system builds its adaptive initial assessment on this theory \cite{matayoshi}. \emph{Knowledge tracing} models the probability that a learner has mastered each skill and updates it after every response \cite{corbett}. Our scoring uses the first idea in a simple, rule-based form.
+
+In classical systems, experts build the content and the knowledge structure of every course, which is expensive and ties the system to a fixed curriculum. In our system both are generated by LLMs from any topic or source.
+
+\section{Large Language Models in Education}
+LLMs can generate explanations, examples and questions for arbitrary topics, but they raise concerns about correctness and over-reliance \cite{kasneci}. Well-designed LLM tutors can be effective: in a randomized controlled trial in a university physics course, students learned significantly more in less time with an AI tutor built on pedagogical best practices than in an in-class active learning session \cite{kestin}. Similarly, our system does not leave pedagogy to the LLM alone; it encodes pedagogical rules explicitly and keeps the planning decisions in code.
+
+The closest system to ours is MAIC, which converts a teacher's slides into lecture scripts and delivers them in an online classroom with several LLM-driven agents \cite{maic}. MAIC works at the level of a course prepared by an instructor, whereas our system prepares a separate lesson for each learner. For generated video, an experiment with 447 participants compared human-made and AI-generated teaching videos: the human-made videos gave a slightly better learning experience, while learning outcomes were equally high \cite{netland}. These videos were the same for every participant; our work adds adaptation to the learner.
+
+\section{Technology-Supported Corporate Training}
+A meta-analysis of 96 studies found that web-based and classroom instruction were equally effective in workplace and adult training when the same instructional methods were used, which suggests that the method matters more than the medium \cite{sitzmann}. Evidence on AI-based adaptive training in companies is still limited. In a randomized trial at a manufacturing company, employees on an adaptive platform finished a course faster and showed greater knowledge growth than employees in a traditional learning management system, but fewer of them started and completed it \cite{lynch}. Our system targets the same setting with lessons generated from the company's own documents.
+
+\section{Concept Maps and Prerequisite Relations}
+Concept maps represent knowledge as concepts connected by labeled relations and have long been used in teaching and curriculum planning \cite{novak}. Building them by hand is labor-intensive. A systematic evaluation of GPT models on concept extraction and prerequisite identification found that richer prompts helped, but that the outputs still needed expert revision \cite{yang}. Our own evaluation points in the same direction (Section~\ref{sec:map}).
+
+\section{Pre-testing, Interests and Multimedia Learning}
+A pre-test is not only a measurement: answering questions before reading a text improved later test performance even for questions that learners had answered wrong \cite{richland}. Connecting material to learners' interests can also help. In an ITS for algebra, problems personalized to students' out-of-school interests improved performance and learning, especially for struggling students \cite{walkington}.
+
+Mayer's cognitive theory of multimedia learning summarizes principles for combining words and pictures \cite{mayer}. Several are reflected in our lesson format: the lesson is divided into segments, important objects are highlighted while they are mentioned, and on-screen text does not repeat the narration word for word. A meta-analysis of 43 studies found that on-screen pedagogical agents have a small but significant positive effect on learning \cite{schroeder}, which supports using an avatar.
+
+\section{Evaluating Generated Educational Content}
+Reading thousands of generated lessons by hand is not feasible, so LLMs are increasingly used as judges. Strong LLM judges can agree with human preferences in over 80\% of cases, about the level at which humans agree with each other, but they show position, verbosity and self-enhancement biases \cite{zheng}; the tendency to favor one's own text is correlated with the ability to recognize it \cite{panickssery}. We therefore used judges from a model family that was not evaluated, balanced the order of the texts, measured the effect of length, and calibrated the judges against human labels.
+
+For factual accuracy, FActScore breaks a text into atomic claims and reports the share supported by a knowledge source \cite{factscore}; our faithfulness metric follows this idea. For multiple-choice questions, established item-writing guidelines \cite{haladyna} include keeping options similar in length, which can be checked by code. Pairwise preferences are turned into a ranking with the Bradley--Terry model \cite{bradley}, agreement is measured with Krippendorff's $\alpha$ \cite{krippendorff}, and the readability of Turkish text with Ateşman's adaptation of the Flesch formula \cite{atesman}.
+
+\chapter{METHODOLOGY}
+\section{Overview}
+The system consists of a generation pipeline (backend) and a presentation layer (frontend) that communicate only through a lesson schema. Figure~\ref{fig:pipeline} shows the pipeline. The work is divided according to one principle: \emph{pedagogical decisions that can be computed from the pre-test are made by code, and the LLMs decide how to explain within these decisions.} If the decisions were left to an LLM, it could ignore the pre-test result or break the prerequisite order.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize\setstretch{1},>=Stealth,node distance=0.42cm and 0.75cm,
+ b/.style={draw,align=center,minimum height=0.85cm,text width=3.1cm,inner sep=3pt},
+ llm/.style={b,rounded corners,fill=accent!16},cod/.style={b,rounded corners,fill=blue!9},dat/.style={b,fill=black!4}]
+\node[dat] (src) {Learner's sources (Mode A)\\or topic only (Mode B)};
+\node[cod,below=of src] (ing) {Ingestion\\(Mode B: web research first)};
+\node[llm,below=of ing] (a1) {\textbf{Agent 1}\\Topic preparation};
+\node[dat,below=of a1] (cm) {Concept map};
+\node[dat,left=of cm] (ts) {Topic summary};
+\node[dat,right=of cm] (te) {Pre-test and post-test};
+\node[cod,below=of cm] (pl) {\textbf{Planner}\\concepts, order, depth, duration};
+\node[dat,right=of pl] (re) {Scored pre-test and\\learner profile};
+\node[llm,below=of pl] (a2) {\textbf{Agent 2}\\Lesson designer (storyboard)};
+\node[llm,below=of a2] (a3) {\textbf{Agent 3}\\Segment writer (parallel)};
+\node[cod,below=of a3] (me) {Media\\narration, timings, images};
+\node[dat,below=of me] (en) {Browser lesson engine\\and avatar};
+\node[dat,right=of en] (po) {Post-test and results};
+\draw[->] (src)--(ing);\draw[->] (ing)--(a1);\draw[->] (a1)--(cm);\draw[->] (a1.south west)--(ts.north);\draw[->] (a1.south east)--(te.north);
+\draw[->] (cm)--(pl);\draw[->] (te)--(re);\draw[->] (re)--(pl);\draw[->] (pl)--(a2);\draw[->] (a2)--(a3);
+\draw[->] (a3)--(me);\draw[->] (me)--(en);\draw[->] (en)--(po);
+\draw[->] (ts.south) |- (a2.west);\draw[->] (ts.south) |- (a3.west);
+\end{tikzpicture}
+\caption{The generation pipeline. Orange boxes are LLM agents, blue boxes are code, and gray boxes are data or the player. Agent 1 runs once per topic; the planner and the stages after it run for each lesson.}\label{fig:pipeline}
+\end{figure}
+
+\section{Source Ingestion}
+In \emph{Mode A} the learner provides the sources: PDF, Word, PowerPoint, plain text, HTML, subtitle files (VTT, SRT) or pasted text. The sources are split into chunks, and every concept keeps references to the chunks it is based on. Unless the learner selects ``sources only'', the agent may fill gaps with outside knowledge, which is marked as external.
+
+In \emph{Mode B} the learner gives only a topic. The system makes one search call with the LLM provider's built-in web search. URLs are taken only from the source list returned by the provider's API, never from the text written by the model, because a model can invent links. Up to five pages are downloaded, cleaned and passed through the same path as Mode A. The sources used are recorded and shown to the learner.
+
+\section{Topic Preparation (Agent 1)}
+Agent 1 runs once per topic and produces its outputs in a single call, so that the tests are based on the concept map built in the same call:
+\begin{enumerate}
+\item \textbf{Topic summary.} A free-text explanation with one heading per main concept and subconcept. The other agents read this text instead of the raw sources, so it must contain every definition, formula, number and example that the lesson needs.
+\item \textbf{Hierarchical concept map.} Under the topic there are 3--8 \emph{main concepts}, each with 2--5 \emph{subconcepts}. A main concept becomes one lesson segment; a subconcept is small enough to be measured by one question. \emph{Prerequisites} determine the teaching order. Labeled \emph{side links} (for example ``confused with'') do not affect the order but help the lesson designer address common confusions.
+\item \textbf{Pre-test and post-test.} Parallel multiple-choice forms that measure the same main concepts with different questions. Wrong options are based on common mistakes. Code shuffles the options so that the position of the correct answer gives no hint.
+\end{enumerate}
+
+\section{Pre-test Scoring and Inference}\label{sec:inference}
+One question per concept would make the pre-test too long. Instead, a short fixed test targets points of the map from which the state of other concepts can be inferred, and code fills in the rest (Algorithm~\ref{alg:infer}).
+
+\begin{algorithm}[htbp]
+\caption{Pre-test scoring with inference over the concept map}\label{alg:infer}
+\begin{algorithmic}[1]\setstretch{1.15}\small
+\REQUIRE concept map $G$; direct scores $s_d(c)$, the share of correct answers among the questions that measure $c$
+\FORALL{concepts $c$ in $G$}
+\IF{$c$ is measured directly}
+\STATE $s(c)\leftarrow s_d(c)$
+\ELSIF{a concept that requires $c$ was answered fully correctly}
+\STATE $s(c)\leftarrow 1$ \COMMENT{inferred: known}
+\ELSIF{$c$ requires a concept that was answered fully wrong}
+\STATE $s(c)\leftarrow 0.5$ \COMMENT{inferred: possibly weak}
+\ENDIF
+\ENDFOR
+\FORALL{main concepts $m$ with at least one scored subconcept}
+\STATE $s(m)\leftarrow$ mean of the scores of its subconcepts and of $s_d(m)$, if measured
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+Concepts without any evidence stay unmeasured. In an earlier version, line 7 assigned 0 (unknown). A simulation showed that this was often wrong for learners who know the topic well, and the rule was changed (Section~\ref{sec:simulation}).
+
+\section{Lesson Planning (Code)}
+The planner uses no LLM: the same concept map, pre-test result and profile always give the same plan. It decides:
+\begin{itemize}
+\item \textbf{Segments and order.} Each main concept that needs teaching is one segment. Main concepts, and the subconcepts within them, follow the prerequisite order.
+\item \textbf{Depth.} A known subconcept is skipped, or briefly recalled (\emph{recap}) if something that will be taught depends on it or the learner prefers to start from the basics. A partially known or unmeasured subconcept is taught at \emph{standard} depth, and an unknown one in \emph{detail}.
+\item \textbf{Duration.} The target duration of a segment is the sum of base durations of its subconcepts (10, 25 and 45 seconds for recap, standard and detailed) multiplied by the learner's pace factor (1.3, 1.0 or 0.7).
+\item \textbf{Missed questions.} Questions that the learner answered wrong or left blank are attached, with the chosen and the correct option, to the segment of the concept they measure.
+\end{itemize}
+
+\section{Lesson Design (Agent 2) and Segment Writing (Agent 3)}
+Agent 2 is called once per lesson. It receives the plan, the topic summary and the profile, and designs a storyboard without writing the content: the slides of each segment, their type and purpose, key points, ideas for examples and visuals, and the transitions. Because it sees the whole lesson, it also decides where an interest of the learner fits a concept naturally.
+
+Agent 3 is called once per segment, with up to three segments written in parallel. It writes the narration, the on-screen text and the image prompts of one segment. It reads the whole topic summary but explains only its own concept. Fields that code already knows, such as identifiers, order and source references, are filled by code.
+
+\section{Rules and Validation}
+The rules for generated lessons are collected in one document, each with an identifier that the prompts and validators refer to (Appendix~\ref{app:rules}). Some are checked by code and others are given as instructions. A violation is logged as a warning and does not trigger a new LLM call; calls are repeated only for API errors or output that does not fit the schema. This keeps cost and waiting time predictable, and rule compliance is measured in the evaluation instead.
+
+\section{Media, Lesson Engine and Avatar}
+The media stage synthesizes the narration of each step and computes word timings and visemes (mouth shapes). Because the TTS model does not return timings, word timings are estimated from the audio duration, and visemes are derived from Turkish letters by rules, since Turkish spelling closely follows pronunciation.
+
+The lesson engine plays the steps of a scene in order. The LLM never produces coordinates: each object is assigned to a named region (title, body, work area, side note, visual), and the engine computes the layout, keeping the bottom-right corner free for the avatar.
+
+The learner chooses one of two avatars, a female or a male teacher. Each was drawn with an image generation model as nine aligned images (closed mouth, six mouth shapes, half-closed and closed eyes), from which a base image and small mouth and eye patches are extracted. During playback, the mouth opening follows the actual loudness of the audio and the mouth shape follows the viseme. Small head movements and irregular blinking make the avatar look less static.
+
+\section{Evaluation Method}\label{sec:evalmethod}
+The evaluation asks two main questions: does the system produce correct, good and different lessons for different learners, and which model suits which agent role? All outputs were generated first and evaluated afterwards.
+
+\textbf{Setup.} Nine models were run on six Turkish topics: Newton's laws and derivatives (quantitative), and photosynthesis, the Turkish War of Independence, the Silk Road, and personal protective equipment at work (verbal). Two simulated learners were used. \emph{Learner A} is a high school student interested in football who wants a slow explanation from the basics in a humorous tone and answers every pre-test question wrong. \emph{Learner B} is a university student interested in music who wants a fast summary in a formal tone and misses only the questions on the last main concept. Table~\ref{tab:generated} shows what was generated. To isolate each role, all models received the same input: Agents 2 and 3 worked from the topic packages of Gemini 2.5 Flash, and Agent 3 also from its storyboards.
+
+\begin{table}[htbp]
+\caption{Generated evaluation outputs.}\label{tab:generated}
+\centering\tablesize
+\begin{tabular}{|L{3.2cm}|L{5.4cm}|L{3cm}|c|}\hline
+\textbf{Role} & \textbf{Design} & \textbf{Outputs} & \textbf{Failed}\\\hline
+Agent 1 (topic package) & 6 topics $\times$ 3 repeats $\times$ 9 models & 162 & 3\\\hline
+Agent 2 (storyboard) & 6 topics $\times$ 2 learners $\times$ 2 repeats $\times$ 9 models & 216 & 0\\\hline
+Agent 3 (lesson text) & 6 topics $\times$ 2 learners $\times$ 9 models & 108 lessons, 540 segments & 0\\\hline
+Mode B (web research) & 6 topics, Gemini only & 6 & 0\\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Code metrics} cover rule compliance, test structure, readability, narration length, time and cost.
+
+\textbf{LLM judge.} Claude Haiku 5.5 and Claude Sonnet 5.5 were used for three kinds of judgment:
+\begin{itemize}
+\item \emph{Pairwise comparison:} given two texts for the same learner and segment, which one teaches this learner better? A Bradley--Terry model turns the answers into a score $b$ for each model, with 95\% bootstrap confidence intervals. For readability we also report $q=1/(1+e^{-b})$, the probability of beating an average model.
+\item \emph{Checklists:} yes/no questions on a segment, a whole lesson or a storyboard (Appendix~\ref{app:checklist}).
+\item \emph{Faithfulness:} Haiku splits a segment into atomic claims and labels each as supported by the topic summary, not in it, or contradicting it. Sonnet re-checks every contradiction.
+\end{itemize}
+
+\textbf{Calibration.} Before the full run, the judges were tested in two ways. One team member labeled 30 segments and 30 pairs without seeing the judge's answers, and agreement was measured with Krippendorff's $\alpha$, with 0.667 as the threshold for tentative conclusions \cite{krippendorff}. In addition, known errors were inserted into texts to see whether the judge would notice them. The judge for each segment-level task was chosen from these results, and checklist items that failed were not reported. To stay within the usage quota, the segment-level tasks were run on about half of the segments.
+
+\chapter{REQUIREMENTS SPECIFICATION}
+\section{Actors}
+\begin{itemize}
+\item \textbf{Learner:} creates a profile, provides a topic or sources, takes the tests and watches the lesson.
+\item \textbf{External services:} LLM providers (also used for web search) and the TTS provider. Only the backend communicates with them.
+\end{itemize}
+
+\section{Use Cases}
+Figure~\ref{fig:usecase} shows the use cases.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize\setstretch{1},uc/.style={draw,ellipse,align=center,minimum width=4.4cm,minimum height=0.82cm,inner sep=1pt},>=Stealth]
+\node[uc] (u1) at (0,0) {Fill in profile, choose avatar};
+\node[uc] (u2) at (0,-1.15) {Provide sources};
+\node[uc] (u3) at (0,-2.3) {Request web research};
+\node[uc] (u4) at (0,-3.45) {Take pre-test};
+\node[uc] (u5) at (0,-4.6) {Watch personalized lesson};
+\node[uc] (u6) at (0,-5.75) {Take post-test};
+\node[uc] (u7) at (0,-6.9) {View results};
+\node[uc,minimum width=2.6cm] (u8) at (4.7,-5.4) {Pause or turn\\on subtitles};
+\node[draw,fit=(u1)(u7)(u8),inner sep=9pt,label={above:\textbf{Personalized Video Tutor}}] (sys) {};
+\begin{scope}[shift={(-4.7,-3.3)}]\draw (0,0.55) circle (0.2);\draw (0,0.35)--(0,-0.25) (-0.3,0.15)--(0.3,0.15) (0,-0.25)--(-0.25,-0.65) (0,-0.25)--(0.25,-0.65);\node at (0,-0.95) {Learner};\end{scope}
+\foreach \i in {1,...,7}\draw (-4.3,-3.2)--(u\i.west);
+\node[draw,align=center] (ext) at (8.2,-2.9) {LLM and TTS\\services};
+\draw (ext.west)--(u2.east);\draw (ext.west)--(u3.east);\draw (ext.west)--(u5.east);
+\draw[->,dashed] (u8.west)--node[below,sloped,font=\scriptsize]{$\ll$extend$\gg$}(u5.south east);
+\end{tikzpicture}
+\caption{Use case diagram.}\label{fig:usecase}
+\end{figure}
+
+\section{Functional Requirements}
+\begin{enumerate}
+\item The system shall collect a learner profile, including the choice of avatar, and allow updates.
+\item The system shall accept a topic with uploaded or pasted sources and, optionally, restrict generation to these sources.
+\item The system shall find sources on the web when only a topic is given, and record and show the sources it used.
+\item The system shall generate a topic summary, a two-level concept map, and parallel pre- and post-tests.
+\item The system shall score the pre-test per concept and infer the state of concepts that were not measured directly.
+\item The system shall plan a lesson whose concepts, order, depth and duration depend on the pre-test result and the profile.
+\item The system shall generate the lesson segment by segment and start playback when the first segment is ready.
+\item The system shall play the lesson with narration, on-screen text, formulas and an avatar synchronized with the narration.
+\item The system shall show the progress of generation.
+\item The system shall compare pre-test and post-test results per main concept, without showing the pre-test result before the lesson.
+\item The system shall record every intermediate output of the pipeline.
+\end{enumerate}
+
+\section{Non-functional Requirements}
+\begin{itemize}
+\item \textbf{Provider independence:} LLM, TTS and image providers are behind common interfaces, and the model is selected by configuration.
+\item \textbf{Language independence:} prompts, interface texts and voices are selected by language. The letter-to-viseme rules are the one exception; they are specific to Turkish.
+\item \textbf{Operation without keys:} every provider has a mock mode, so the system and its tests run without API keys or cost.
+\item \textbf{Security:} API keys stay in the backend; the browser never calls a provider directly.
+\item \textbf{Responsiveness:} long operations run as background jobs with progress updates.
+\item \textbf{Accessibility:} a highly legible typeface, optional subtitles, and light and dark themes.
+\end{itemize}
+
+\section{Planned Requirements}
+Two requirements are planned but not implemented: images generated by a real provider (a placeholder is shown now), and a training manager role, with which a company could upload sources and assign lessons to employees.
+
+\chapter{DESIGN}
+\section{Information Structure}
+The schemas are the single source of truth of the system. They are written as Pydantic models; JSON Schema files and TypeScript types are generated from them, so the backend and the frontend always use the same contract. The output of every stage is stored as a JSON document in a run folder, and the documents refer to each other by identifiers. Figure~\ref{fig:er} shows the main entities and Table~\ref{tab:schemas} describes them.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize\setstretch{0.95},>=Stealth,
+ ent/.style={draw,rectangle split,rectangle split parts=2,rectangle split part fill={accent!16,white},text width=3.75cm,inner sep=3pt,align=left},
+ lab/.style={fill=white,inner sep=1pt,font=\tiny}]
+\node[ent] (si) at (0,0) {\textbf{SourceIndex}\nodepart{two}topic, language, mode\\strict\_sources\\sources[ ], chunks[ ]};
+\node[ent] (tk) at (0,-2.5) {\textbf{TopicKnowledge}\nodepart{two}topic, language\\text (topic summary)};
+\node[ent] (cm) at (0,-4.9) {\textbf{ConceptMap}\nodepart{two}topic, language\\prerequisites[ ]\\links[ ] (kind, description)};
+\node[ent] (co) at (0,-7.6) {\textbf{Concept}\nodepart{two}id, name, definition\\parent\_id\\source\_refs[ ], external};
+\node[ent] (lp) at (5.3,0) {\textbf{LearnerProfile}\nodepart{two}learner\_id, nickname, avatar\\age range, education, hobbies\\tone, pace, learning style};
+\node[ent] (ar) at (5.3,-2.5) {\textbf{AssessmentResult}\nodepart{two}assessment\_id, learner\_id\\answers[ ], concept\_scores\\inferred[ ]};
+\node[ent] (as) at (5.3,-4.9) {\textbf{Assessment}\nodepart{two}id, kind (pre / post)\\questions[ ]};
+\node[ent] (qu) at (5.3,-7.6) {\textbf{Question}\nodepart{two}id, stem, options[ ]\\concept\_ids[ ]};
+\node[ent] (pl) at (10.6,0) {\textbf{LessonPlan}\nodepart{two}lesson\_id, learner\_id\\segments[ ] (depth, duration,\\missed questions)};
+\node[ent] (sb) at (10.6,-2.5) {\textbf{LessonStoryboard}\nodepart{two}lesson\_id\\segments[ ] (slides, theme,\\transition)};
+\node[ent] (le) at (10.6,-4.9) {\textbf{Lesson / BuiltLesson}\nodepart{two}lesson\_id, avatar\_id\\segments[ ]};
+\node[ent] (se) at (10.6,-7.6) {\textbf{Segment}\nodepart{two}concept\_id, depth\\scenes[ ], steps[ ]\\(audio, timings)};
+\draw[->] (si)--node[lab]{read by Agent 1}(tk);\draw[->] (tk)--node[lab]{same topic}(cm);\draw[->] (cm)--node[lab]{1..*}(co);
+\draw[->] (ar)--node[lab]{learner}(lp);\draw[->] (ar)--node[lab]{scores}(as);\draw[->] (as)--node[lab]{1..*}(qu);\draw[->] (qu)--node[lab]{measures}(co);
+\draw[->] (lp)--node[lab]{input}(pl);\draw[->] (ar.east)--node[lab]{input}(pl.south west);\draw[->] (pl)--node[lab]{constrains}(sb);\draw[->] (sb)--node[lab]{guides}(le);\draw[->] (le)--node[lab]{1..*}(se);
+\draw[->] (co.west)--++(-0.3,0)|-node[lab,pos=0.25]{parent}($(co.west)+(0,-0.45)$);
+\end{tikzpicture}
+\caption{Entity-relationship view of the main schemas: topic-level entities on the left, learner and tests in the middle, lesson on the right.}\label{fig:er}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Main data schemas.}\label{tab:schemas}
+\centering\tablesize
+\begin{tabular}{|l|l|L{7.6cm}|}\hline
+\textbf{Schema} & \textbf{Produced by} & \textbf{Content}\\\hline
+SourceIndex & Ingestion & Mode, sources-only flag, source list, chunks\\\hline
+TopicKnowledge & Agent 1 & Free-text topic summary\\\hline
+ConceptMap & Agent 1 & Concepts, prerequisites, side links\\\hline
+Assessment & Agent 1 & Pre- or post-test: questions, options, measured concepts\\\hline
+LearnerProfile & Questionnaire & Nickname, avatar, background, interests, preferences\\\hline
+AssessmentResult & Scoring (code) & Answers, per-concept scores, inferred concepts\\\hline
+LessonPlan & Planner (code) & Segments, subconcepts with depth, durations, missed questions\\\hline
+LessonStoryboard & Agent 2 & Slides per segment, interest themes, transitions\\\hline
+Lesson & Agent 3 & Scenes with objects in regions, and steps with narration\\\hline
+BuiltLesson & Media & Lesson with audio files, word and viseme timings, image paths\\\hline
+\end{tabular}
+\end{table}
+
+\section{Information Flow}
+Generation takes from tens of seconds to minutes, so it is not done inside an HTTP request. The API puts a job into a queue and returns immediately; a background worker runs the pipeline, and the browser follows the progress through server-sent events (SSE). Each stage writes its output to the run folder, so an interrupted job continues from its last completed stage without repeating paid calls.
+
+Topic preparation runs when the learner gives a topic, and lesson generation when the pre-test is submitted. The lesson starts as soon as its first segment is ready, and the other segments are written while it plays. Figure~\ref{fig:sequence} shows the messages exchanged for one lesson.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Stealth,x=1cm,y=0.5cm]
+\foreach \x/\n in {0/Browser,3.6/API,7.2/Worker,10.6/LLM,13.6/TTS}{\node[draw,fill=accent!16,minimum width=1.7cm] at (\x,0.6) {\textbf{\n}};\draw[black!45] (\x,0)--(\x,-23.2);}
+\newcommand{\msg}[4]{\draw[->] (#1,#3)--node[above,inner sep=1.5pt]{#4}(#2,#3);}
+\newcommand{\rep}[4]{\draw[->,dashed] (#1,#3)--node[above,inner sep=1.5pt]{#4}(#2,#3);}
+\msg{0}{3.6}{-1}{profile}
+\msg{0}{3.6}{-2.1}{topic and sources}
+\msg{3.6}{7.2}{-2.9}{topic job}
+\msg{7.2}{10.6}{-4}{search (Mode B only)}
+\msg{7.2}{10.6}{-5.2}{Agent 1}
+\rep{10.6}{7.2}{-6.3}{topic package}
+\rep{7.2}{0}{-7.3}{SSE: topic ready}
+\msg{0}{3.6}{-8.5}{pre-test answers}
+\node[anchor=west,font=\scriptsize\itshape] at (3.7,-9.2) {scoring and inference};
+\msg{0}{3.6}{-10.2}{create lesson}
+\msg{3.6}{7.2}{-10.9}{lesson job}
+\node[anchor=west,font=\scriptsize\itshape] at (7.3,-11.5) {planner (code)};
+\msg{7.2}{10.6}{-12.8}{Agent 2}
+\rep{10.6}{7.2}{-13.8}{storyboard}
+\draw[densely dotted] (6.2,-14.4) rectangle (14.5,-19.1);\node[anchor=north west,font=\scriptsize\itshape] at (10.7,-14.4) {per segment, in parallel};
+\msg{7.2}{10.6}{-15.8}{Agent 3}
+\rep{10.6}{7.2}{-16.8}{segment}
+\msg{7.2}{13.6}{-17.8}{narration of each step}
+\rep{13.6}{7.2}{-18.7}{audio}
+\rep{7.2}{0}{-19.9}{SSE: segment ready}
+\msg{0}{3.6}{-21}{segment, audio, post-test}
+\rep{3.6}{0}{-22.4}{results per concept}
+\end{tikzpicture}
+\caption{Sequence diagram of one lesson.}\label{fig:sequence}
+\end{figure}
+
+\section{System Design}
+The project is a single repository with a Python backend, a TypeScript frontend and shared schemas. Figure~\ref{fig:modules} shows the modules.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize\setstretch{1},>=Stealth,m/.style={draw,rounded corners,align=center,text width=2.75cm,minimum height=0.9cm,fill=white}]
+\node[m] (sc) at (0,0) {screens\\(flow of the app)};
+\node[m] (cp) at (0,-1.5) {components\\(player, avatar, guide)};
+\node[m] (en) at (0,-3) {engine\\(lesson engine, audio)};
+\node[m,text width=1.7cm] (ac) at (3.1,0) {API client};
+\node[m,text width=1.7cm] (ty) at (3.1,-3) {generated types};
+\node[m,text width=1.7cm] (i1) at (3.1,-1.5) {i18n};
+\node[m] (ap) at (7,0) {api\\(FastAPI endpoints)};
+\node[m] (jo) at (7,-1.5) {jobs\\(queue, SSE events)};
+\node[m] (pi) at (7,-3) {pipeline\\(runner and stages)};
+\node[m] (pr) at (7,-4.5) {providers\\(LLM, TTS, image, web)};
+\node[m,text width=2.2cm] (sm) at (10.8,-0.75) {schemas\\(Pydantic)};
+\node[m,text width=2.2cm] (pt) at (10.8,-3) {prompts\\(per language)};
+\node[m,text width=2.2cm] (ev) at (10.8,-4.5) {tutor\_eval\\(evaluation)};
+\node[m,fill=black!6] (ex) at (7,-6.2) {external APIs and\\local model servers};
+\node[draw,dashed,fit=(sc)(en)(ac)(ty),inner sep=6pt,label={above:\textbf{Frontend (TypeScript, React)}}] {};
+\node[draw,dashed,fit=(ap)(pr)(sm)(ev),inner sep=6pt,label={above:\textbf{Backend (Python, FastAPI)}}] {};
+\draw[->] (sc)--(cp);\draw[->] (cp)--(en);\draw[->] (sc)--(ac);\draw[->] (sc)--(i1);\draw[->] (en)--(ty);\draw[->] (ac)--(ap);
+\draw[->] (ap)--(jo);\draw[->] (jo)--(pi);\draw[->] (pi)--(pr);\draw[->] (pr)--(ex);\draw[->] (ap)--(sm);\draw[->] (pi)--(sm);\draw[->] (pi)--(pt);\draw[->] (ev)--(pi);
+\end{tikzpicture}
+\caption{Modules and their dependencies. The frontend types are generated from the backend schemas.}\label{fig:modules}
+\end{figure}
+
+The pipeline stages are \code{research} (Mode B), \code{ingest}, \code{topic} (Agent 1), \code{assessment}, \code{planner}, \code{storyboard} (Agent 2), \code{writer} (Agent 3) and \code{media}. They do not depend on each other's internals and exchange only schema objects. Every LLM call goes through the provider layer, which requests structured output with a JSON Schema, validates it and logs the provider, model version, tokens and duration. Supported LLM providers are Gemini, OpenAI, Anthropic, Alibaba, EVREN and any local server with an OpenAI-compatible interface. The evaluation package uses the tutor as a library, and the tutor does not depend on it.
+
+\section{User Interface Design}
+The screens outside the lesson are warm and personal, with an off-white background, a terracotta accent color and the chosen avatar as a guide. The lesson stage is neutral so that the content is in focus. Figure~\ref{fig:screens} shows the screens before and after the lesson, and the lesson itself can be seen in Figure~\ref{fig:lessons}. The interface is in Turkish in the current version.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.44\textwidth}\includegraphics[width=\textwidth]{avatar_choice}\caption{Choosing an avatar.}\end{subfigure}\quad
+\begin{subfigure}[t]{0.44\textwidth}\includegraphics[width=\textwidth]{topic_form}\caption{Topic form: own sources or topic only.}\end{subfigure}
+
+\vspace{0.2cm}
+\begin{subfigure}[t]{0.44\textwidth}\includegraphics[width=\textwidth]{pretest}\caption{A pre-test question with the ``I don't know'' option (\emph{Bilmiyorum}).}\end{subfigure}\quad
+\begin{subfigure}[t]{0.44\textwidth}\includegraphics[width=\textwidth]{results}\caption{Results: before and after, per main concept (top of the screen).}\end{subfigure}
+\caption{Screens of the system for the topic ``Newton's laws of motion''. The test answers were entered by the team for demonstration.}\label{fig:screens}
+\end{figure}
+
+
+\chapter{IMPLEMENTATION AND TESTING}
+\section{Implementation}
+\textbf{Backend.} The backend is written in Python 3.13 with FastAPI and Pydantic and is managed with \code{uv}. Text is extracted with \code{pypdf}, \code{python-docx}, \code{python-pptx} and \code{trafilatura} (HTML). The job queue runs inside the server process, and all outputs are stored as files. The default TTS model is \code{voxcpm2} on EVREN; its measured speaking rate, 2.2 words per second, is used to convert word counts into durations.
+
+\textbf{Frontend.} The frontend is written in TypeScript with React and Vite, and formulas are rendered with KaTeX. The lesson engine is independent of React and drives audio through an interface, so it can be tested with a fake audio port. The avatar's mouth opening is computed from the audio signal with the Web Audio API.
+
+\textbf{Evaluation.} A separate package runs the generation for all models, prepares and validates the judge's tasks, and computes the metrics. Runs can be resumed, and every output is stored with the model version and the code version that produced it.
+
+\textbf{Known limitations.} Images are placeholders because no image provider is connected. Word timings are estimated rather than aligned. The TTS model cannot fix the speaker, so steps of a lesson may be read in different voices. Audio is stored as uncompressed WAV. Wide formulas can exceed their region on the lesson screen. In Mode B, pages that load their text with JavaScript cannot be read.
+
+\section{Testing}
+\begin{itemize}
+\item \textbf{Unit and integration tests.} The 184 backend tests (pytest) cover the schemas, providers, ingestion, web research, all pipeline stages, the job queue, the API and the evaluation package. They use mock providers, never call a real API, and have a time limit of 30 seconds each.
+\item \textbf{Lesson engine and frontend tests.} 19 tests (Vitest) run with a fake audio port.
+\item \textbf{End-to-end test.} A browser test goes through the whole flow, from the profile to the results, and saves a screenshot of each screen. It can run with mock providers or with real LLM and TTS services.
+\item \textbf{Static checks.} \code{ruff} for Python, the TypeScript type checker, and a check that the generated schema files match the source schemas.
+\end{itemize}
+All 203 backend and frontend tests pass in the final version.
+
+\section{Deployment}
+The system is deployed with Docker Compose as two containers (Figure~\ref{fig:deployment}). The web container serves the compiled frontend with Caddy and forwards \code{/api} requests to the backend; if a domain name is given, Caddy obtains an HTTPS certificate automatically. The backend runs as a single process because the job queue is in memory. Lessons are kept in a persistent volume.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize\setstretch{1},>=Stealth,n/.style={draw,align=center,minimum height=1.2cm,text width=2.4cm,fill=white}]
+\node[n] (br) at (0,0) {\textbf{Browser}\\lesson engine, avatar};
+\node[n] (we) at (4.3,0) {\textbf{web}\\Caddy, static files};
+\node[n] (be) at (7.9,0) {\textbf{backend}\\FastAPI, worker};
+\node[n,fill=black!5] (vo) at (7.9,-2) {volume \code{runs}\\(lessons, audio)};
+\node[n,fill=black!5] (ex) at (11.9,0) {LLM and TTS\\providers};
+\node[draw,dashed,fit=(we)(be)(vo),inner sep=9pt,label={above:Server (Docker Compose)}] {};
+\draw[->] (br)--node[above,font=\scriptsize,pos=0.38]{HTTPS}(we);\draw[->] (we)--node[above,font=\scriptsize]{/api}(be);\draw[->] (be)--(vo);\draw[->] (be)--node[above,font=\scriptsize,pos=0.65]{API}(ex);
+\end{tikzpicture}
+\caption{Deployment diagram.}\label{fig:deployment}
+\end{figure}
+
+\textbf{Building and running (system manual).} Docker is the only requirement for a deployment. API keys, the models to use and the site address are set in the \code{.env} file; with empty keys the system runs in mock mode.
+
+{\small\setstretch{1.1}
+\begin{verbatim}
+cp .env.example .env
+docker compose -f docker-compose.prod.yml up -d --build
+\end{verbatim}}
+
+\noindent For development, Python with \code{uv} and Node.js are required:
+
+{\small\setstretch{1.1}
+\begin{verbatim}
+make install           # dependencies of both parts
+make test && make lint # tests and static checks
+make dev-backend       # API on port 8000
+make dev-frontend      # web application on port 5173
+\end{verbatim}}
+
+\noindent The target \code{make dev-backend-mock} starts the backend without any API calls. The \code{README} file in the repository contains the same instructions.
+
+\textbf{User manual.}
+\begin{enumerate}
+\item On the first visit, choose an avatar and answer the profile questions. Optional questions can be skipped.
+\item Enter a topic. Either upload files or paste text, or select the topic-only option to let the system search the web. Then start the preparation, which takes about one to two minutes.
+\item Review the concepts that were found and start the pre-test. If you do not know an answer, select ``I don't know'' instead of guessing.
+\item Start the lesson when the first segment is ready. You can pause and resume it and turn subtitles on.
+\item After the lesson, take the post-test and see how each concept changed. You can then start a new topic.
+\end{enumerate}
+
+\chapter{RESULTS}
+\section{Reliability of the LLM Judge}
+Table~\ref{tab:judge} summarizes the calibration. Sonnet agreed well with the human labels on the segment checklist and found all inserted factual errors without a false alarm. In pairwise comparison its agreement with the human ($\alpha=0.65$) was just below the threshold of 0.667. The difference comes mainly from ties, which the human used more often; without them $\alpha$ is 0.77. We report the pairwise results with this caveat, and models with overlapping confidence intervals should be read as not distinguishable.
+
+\begin{table}[htbp]
+\caption{Reliability of the judge used for each task.}\label{tab:judge}
+\centering\tablesize
+\begin{tabular}{|L{9.2cm}|L{4.8cm}|}\hline
+\textbf{Check} & \textbf{Result}\\\hline
+Segment checklist, agreement with human (30 segments) & $\alpha=0.84$\\\hline
+Segment comparison, agreement with human (30 pairs) & $\alpha=0.65$ (0.77 without ties)\\\hline
+Inserted wrong numbers found (30 segments) & 30 of 30, no false alarms\\\hline
+Degraded segment recognized as worse (20 pairs) & 20 of 20\\\hline
+Same decision when the order is reversed & segments 100\%, storyboards 90\%\\\hline
+Longer text wins (0.50 = no length bias) & segments 0.50, storyboards 0.59\\\hline
+\end{tabular}
+\end{table}
+
+Four of the 14 segment checklist items (terms explained, intuition first, no repetition, screen text not read out) could not be measured reliably and are excluded from all averages. The storyboard comparison was judged by Haiku; it has no human labels and shows a slight preference for longer storyboards.
+
+\section{Lesson Content (Agent 3)}
+\subsection{Teaching Quality}
+Figure~\ref{fig:bt} shows the pairwise results and Table~\ref{tab:agent3} the other quality metrics. Three groups can be distinguished in segment writing. Qwen4-Max, GPT-6.1 Terra and GPT-6 Luna have the highest scores, with overlapping intervals. Gemini 2.5 Flash, DeepSeek V4.1 Flash and Qwen3.8 Flash follow; their intervals also overlap with that of Luna. Gemma 4 31B is lower, and the two small Qwen2.5 models are clearly worse than all others. The aspects that decided most comparisons were how the text dealt with misconceptions (69 of 242), clarity (63) and fit to the learner's level (37).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/bt}}
+\caption{Pairwise comparison: Bradley--Terry score (0 = average model) with 95\% confidence intervals, from 242 segment and 154 storyboard comparisons.}\label{fig:bt}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Quality of the lesson text. $q$: probability of beating an average model. Length: share of segments with a narration within $\pm20\%$ of the target duration.}\label{tab:agent3}
+\centering\tablesize
+\begin{tabular}{|l|c|c|c|c|c|c|}\hline
+\textbf{Model} & $\boldsymbol{q}$ & \textbf{Segment} & \textbf{Lesson} & \textbf{Supported} & \textbf{Contra-} & \textbf{Length}\\
+ & & \textbf{checklist} & \textbf{checklist} & \textbf{claims} & \textbf{dictions} & \\\hline
+Qwen4-Max & 0.90 & 0.94 & 0.96 & 88\% & 0 & 70\%\\\hline
+GPT-6.1 Terra & 0.86 & 0.94 & 0.88 & 90\% & 1 & 85\%\\\hline
+GPT-6 Luna & 0.76 & 0.95 & 0.94 & 90\% & 0 & 37\%\\\hline
+Gemini 2.5 Flash & 0.69 & 0.87 & 0.85 & 89\% & 1 & 53\%\\\hline
+DeepSeek V4.1 Flash & 0.67 & 0.92 & 0.77 & 87\% & 2 & 22\%\\\hline
+Qwen3.8 Flash & 0.58 & 0.88 & 0.96 & 84\% & 2 & 28\%\\\hline
+Gemma 4 31B & 0.40 & 0.89 & 0.85 & 85\% & 1 & 27\%\\\hline
+Qwen2.5-14B & 0.11 & 0.68 & 0.46 & 90\% & 4 & 30\%\\\hline
+Qwen2.5-7B & 0.01 & 0.55 & 0.42 & 89\% & 5 & 10\%\\\hline
+\end{tabular}
+\end{table}
+
+\subsection{Faithfulness and Readability}\label{sec:faith}
+Among about 4,400 claims, only 16 contradicted the topic summary, and nine of these came from the two Qwen2.5 models. Between 84\% and 90\% of the claims were supported directly; nearly all others were additions not found in the summary, which are not necessarily wrong. This metric compares the lesson with the topic summary, not with the original sources, so an error made by Agent 1 would not be detected.
+
+The Ateşman readability scores of the narration are between 56 and 70, in the ``medium difficulty'' range or at its upper edge, with 9--12 words per sentence on average.
+
+\subsection{Length}
+Controlling the length is the weakest point of the generated lessons. In every lesson, detailed segments are longer than standard ones, as planned. However, six of the nine models write detailed segments that are too short (median 0.48--0.84 of the target), while recaps and standard segments tend to exceed their target. Only GPT-6.1 Terra reached our goal of 80\% of segments within $\pm20\%$.
+
+\section{Storyboards (Agent 2)}
+DeepSeek V4.1 Flash has the highest storyboard score ($q=0.92$). The result is not conclusive: its interval overlaps slightly with those of Qwen4-Max and GPT-6 Luna, its storyboards are the longest among the API models, and the judge slightly prefers longer storyboards. On the checklist, GPT-6.1 Terra is first (0.98) and DeepSeek reaches 0.93. All API models kept the planned segments and their order in every storyboard, kept slide durations close to the target in 89--100\% of the segments, and planned a worked example in 90--100\% of the detailed segments.
+
+\section{Topic Preparation (Agent 1)}
+\subsection{Concept Map Accuracy}\label{sec:map}
+In the midterm study, four models were compared with reference maps on three topics. Subconcept F1 was 0.97 for Gemini 2.5 Flash, 0.93 for GPT-6.1 Terra, 0.92 for Claude Haiku 5.5 and 0.88 for GPT-5 mini. Precision was high for all of them (0.96 or more), but prerequisite recall was low (0.21--0.49): the models find the right concepts but miss many of the relations between them. The reference maps were prepared with the help of an LLM and checked by the team, and each model was run once per topic, so these values are preliminary.
+
+\subsection{Map and Test Structure}
+For all nine models, structure and tests were checked by code (Table~\ref{tab:agent1}). The most useful finding concerns the tests: for most models, the correct option is the longest one about twice as often as expected by chance (25\%), so a learner could guess without knowing the topic. Only GPT-6.1 Terra stays at the chance level without other defects. The low rates of the Qwen2.5 models do not indicate good tests: these models copied many pre-test questions into the post-test and left many main concepts unmeasured.
+
+\begin{table}[htbp]
+\caption{Structure of the topic packages (18 runs per model).}\label{tab:agent1}
+\centering\tablesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|c|c|c|}\hline
+\textbf{Model} & \textbf{Main concepts /} & \textbf{Map rule} & \textbf{Main concepts} & \textbf{Correct option}\\
+ & \textbf{subconcepts (mean)} & \textbf{violations} & \textbf{not measured} & \textbf{is longest}\\\hline
+GPT-6.1 Terra & 6.1 / 17.3 & 0 & 2 & 23\%\\\hline
+GPT-6 Luna & 4.6 / 16.0 & 3 & 1 & 40\%\\\hline
+Qwen4-Max & 5.8 / 19.7 & 1 & 3 & 51\%\\\hline
+Qwen3.8 Flash & 5.1 / 14.3 & 0 & 10 & 55\%\\\hline
+Gemini 2.5 Flash & 5.6 / 21.1 & 8 & 9 & 53\%\\\hline
+DeepSeek V4.1 Flash & 5.8 / 18.4 & 6 & 10 & 58\%\\\hline
+Gemma 4 31B & 4.9 / 11.2 & 5 & 13 & 50\%\\\hline
+Qwen2.5-14B & 3.0 / 6.5 & 11 & 24 & 35\%\\\hline
+Qwen2.5-7B & 4.1 / 10.1 & 31 & 68 & 12\%\\\hline
+\end{tabular}
+\end{table}
+
+As a check on answerability, Claude Haiku solved the questions without the answer key. It answered 98--100\% of the API models' questions as the key says. It did equally well without the topic summary, so this check shows that the questions are answerable, but not that they depend on the sources.
+
+\section{Pre-test Inference}\label{sec:simulation}
+The inference rule was tested with simulated learners: 200 for each of four knowledge levels on the concept maps of all nine models, with a 10\% chance that a known question is answered wrong. Under the first rule, a concept inferred as unknown was actually known in 38\% of the cases on average, and in 80\% of the cases for advanced learners. Four alternative rules were compared on the same learners, using criteria fixed beforehand. The selected rule never infers that a concept is unknown; it marks it as possibly weak, so that it is taught at standard depth. This removes the error, while the share of unknown concepts that are wrongly skipped stays the same (18\%) and the overall discrimination hardly changes (AUROC 0.74 for both rules). Lessons in the model comparison were planned with the first rule; this does not affect the comparison, since all models received the same plans.
+
+\section{Personalization}\label{sec:personal}
+Figure~\ref{fig:plans} compares the plans of the two simulated learners in an end-to-end run. Both started from the same topic package on Newton's laws, prepared by GPT-6.1 Terra. Learner A, who answered every question wrong, receives seven detailed segments with a total target of 840 seconds. Learner B receives six shorter segments with a total of 185 seconds; the concept of stacked bodies is skipped because the pre-test showed that it is known.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.98\textwidth}{!}{\input{figures/plans}}
+\caption{Planned segments and target durations for two learners on the same topic.}\label{fig:plans}
+\end{figure}
+
+The difference is also visible in the lessons themselves (Figure~\ref{fig:lessons}). Table~\ref{tab:excerpt} shows how the two lessons treat Newton's second law. In the pre-test, Learner A had chosen 12~m/s$^2$ as the acceleration of a 2~kg body under a 6~N force; the lesson solves this question step by step and names the likely mistake, multiplying instead of dividing. Learner B had answered this question correctly, so the formula is only recalled.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}\includegraphics[width=\textwidth]{lesson_a}\caption{Learner A: step-by-step solution of a question missed in the pre-test.}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}\includegraphics[width=\textwidth]{lesson_b}\caption{Learner B: a different missed question, with an example about listening to music.}\end{subfigure}
+\caption{The segment on Newton's second law in the lessons generated for two learners.}\label{fig:lessons}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Excerpts from the segments on Newton's second law (translated from Turkish).}\label{tab:excerpt}
+\centering\tablesize
+\begin{tabular}{|L{7cm}|L{7cm}|}\hline
+\textbf{Learner A} (high school, football, humorous tone; detailed, 150 s) & \textbf{Learner B} (university, music, formal tone; standard, 40 s)\\\hline
+``Deniz, is pushing your big brother's car as easy as speeding up an empty shopping cart? Not quite; the car has more mass.'' & ``Selin, how does the sound change if the mass of a loudspeaker's diaphragm changes? Under the same net force, a light diaphragm accelerates more; the change in the sound is not determined by this alone.''\\\hline
+``When you divide six by two, you get three meters per second squared. Multiplying the numbers may easily come to mind, but to find the acceleration we divide.'' & ``Net force is mass times acceleration; the acceleration is in the same direction as the net force.''\\\hline
+\end{tabular}
+\end{table}
+
+Over all topics, the judge confirmed that the lessons follow the plan. For the API models, the questions that the learner had missed were addressed in 96--100\% of the relevant segments, the depth matched the plan in 78--94\%, and interests were connected naturally in 65--94\%. The Qwen2.5 models fell far behind in depth (17--34\%).
+
+The chosen tone is reflected less clearly. When Haiku had to guess the tone of a segment from three options, it was right in 57\% of 108 cases (chance: 33\%). Most errors were toward the middle option, friendly but serious.
+
+\section{Web Research (Mode B)}
+Mode B was tested on the six topics with Gemini only. The search returned 39 pages; 35 were tried and 26 (74\%) were usable. The others contained too little text, were too large or blocked access. Preparing a topic took about 20 seconds. The resulting maps were narrow: for Newton's laws, only three main concepts and five subconcepts. These maps cannot be compared with Mode A, because by then the provider was answering Gemini 2.5 Flash requests with a different model. Generating complete lessons from Mode B sources has not been evaluated.
+
+\section{Time, Cost and Model Selection}\label{sec:matrix}
+Table~\ref{tab:cost} compares the models when a single model is used for all three agents, and Figure~\ref{fig:cost} relates quality to cost. The cheapest model, GPT-6 Luna, costs about 13 times less than Qwen4-Max, with a lower but still high segment quality (0.76 against 0.90).
+
+\begin{table}[htbp]
+\caption{One model for all agents: waiting time (topic preparation, storyboard and first segment) and list-price cost of one lesson with five segments. Narration synthesis is not included.}\label{tab:cost}
+\centering\tablesize
+\begin{tabular}{|l|c|c|c|c|}\hline
+\textbf{Model} & \textbf{Segment $\boldsymbol{q}$} & \textbf{Storyboard $\boldsymbol{q}$} & \textbf{Waiting time} & \textbf{Cost per lesson}\\\hline
+Qwen4-Max & 0.90 & 0.73 & 148 s & \$0.214\\\hline
+GPT-6.1 Terra & 0.86 & 0.68 & --$^{a}$ & \$0.154\\\hline
+GPT-6 Luna & 0.76 & 0.71 & 71 s$^{b}$ & \$0.016\\\hline
+Gemini 2.5 Flash & 0.69 & 0.50 & 145 s$^{b}$ & \$0.188\\\hline
+DeepSeek V4.1 Flash & 0.67 & 0.92 & 85 s & \$0.057\\\hline
+Qwen3.8 Flash & 0.58 & 0.69 & 120 s & \$0.018\\\hline
+Gemma 4 31B (EVREN) & 0.40 & 0.41 & 490 s & internal credit\\\hline
+Qwen2.5-14B (local) & 0.11 & 0.08 & 1650 s & --\\\hline
+Qwen2.5-7B (local) & 0.01 & 0.05 & 1389 s & --\\\hline
+\multicolumn{5}{l}{$^{a}$ Generated with a batch API, which does not give a meaningful duration; see Table~\ref{tab:configs}.}\\
+\multicolumn{5}{l}{$^{b}$ Partly based on very few calls (Luna) or on earlier application logs (Gemini).}
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/cost}
+\caption{Segment quality and cost per lesson of the models with a list price.}\label{fig:cost}
+\end{figure}
+
+If documents must not leave the country, Gemma 4 31B on EVREN was the best option we tested; on one's own hardware it was Qwen2.5-14B. Both are considerably weaker and slower than the commercial models, and the times of the local models reflect the free GPUs used.
+
+\subsection{Model Configurations}\label{sec:configs}
+The roles do not have to use the same model. From the results of each role we built three configurations and ran them end to end on Newton's laws for both learners (Table~\ref{tab:configs}). All runs completed without errors.
+
+\begin{table}[htbp]
+\caption{Three model configurations, measured end to end. Lesson start: time from the pre-test to the first segment, for Learners A / B. Cost: one lesson including topic preparation, averaged over both learners. Narration was synthesized by a mock, so its duration is not included.}\label{tab:configs}
+\centering\tablesize
+\begin{tabular}{|L{4.1cm}|c|c|c|c|c|}\hline
+\textbf{Configuration} & \textbf{Storyboard} & \textbf{Segment} & \textbf{Topic} & \textbf{Lesson start} & \textbf{Cost}\\
+(Agent 1 / Agent 2 / Agent 3) & $\boldsymbol{q}$ & $\boldsymbol{q}$ & \textbf{preparation} & \textbf{A / B} & \\\hline
+\textbf{A:} Terra / DeepSeek / Terra & 0.92 & 0.86 & 109 s & 72 / 48 s & $\sim$\$0.15\\\hline
+\textbf{B:} Terra / Luna / Terra & 0.71 & 0.86 & 109 s & 63 / 48 s & $\sim$\$0.13\\\hline
+\textbf{C:} Luna / DeepSeek / Luna & 0.92 & 0.76 & 66 s & 70 / 27 s & $\sim$\$0.03\\\hline
+\end{tabular}
+\end{table}
+
+We do not fix a single default model. Since the provider layer assigns a model to each role by configuration, one of the three can be chosen according to the requirements:
+\begin{itemize}
+\item \textbf{Configuration A} suits cases where content quality has priority. It combines the highest storyboard score with a segment writer from the top group, and its test questions are the least guessable.
+\item \textbf{Configuration B} has the same segment writer and tests but needs only one provider, which simplifies contracts and data protection agreements. It gives up some storyboard quality.
+\item \textbf{Configuration C} suits many learners or a limited budget. It is about five times cheaper and prepares the topic faster, with a somewhat lower segment quality and more guessable test questions.
+\end{itemize}
+The quality values come from the separate evaluation of each role; the configurations themselves were not judged as a whole.
+
+\section{Limitations of the Evaluation}
+\begin{itemize}
+\item The evaluation measures the quality of the generated content, not how much learners learn from it. The learners in the evaluation were simulated.
+\item Human labels came from one person, so agreement between humans is unknown. Both judges belong to one model family, and lesson and storyboard judgments have no human labels.
+\item Agents 2 and 3 were evaluated with inputs generated by Gemini; we assume that the ranking holds for other inputs.
+\item Agent 1 has no single quality score, and the accuracy of the concept maps was measured for only two of the nine models.
+\item Each lesson was generated once per model and learner, and the end-to-end configurations were run on one topic. All topics were in Turkish.
+\end{itemize}
+
+\chapter{CONCLUSION}
+In this project we designed, implemented and evaluated a tutor that generates a lesson for a specific learner from a topic or from sources and plays it in the browser with narration and an avatar. The complete flow, from the learner profile to the comparison of pre-test and post-test, works with real LLM and TTS providers.
+
+The main design decision was to separate what is taught from how it is explained. Code computes the concepts, their order, depth and duration from the pre-test, and LLM agents design and write the explanation within these limits. As a result, two learners receive clearly different lessons on the same topic: in our example, 840 and 185 seconds of planned narration, with a known concept skipped and each learner's own mistakes addressed.
+
+The evaluation of nine models showed that current commercial LLMs write lessons that rarely contradict the topic summary and almost always deal with the questions that the learner missed. No model was best in every role. We therefore offer three configurations that favor content quality, a single provider, or low cost and fast preparation, and the choice can be made according to the needs of a deployment. Small local models are not yet good enough for this task. The evaluation also revealed weaknesses that were not obvious from individual lessons: segment lengths often miss their target, correct answers tend to be the longest option, and prerequisite relations are often missed.
+
+\textbf{Future work.} The next steps are to:
+\begin{itemize}
+\item connect an image provider and a fixed-voice TTS provider;
+\item improve length control, the balance of the options in the tests and the detection of prerequisites;
+\item evaluate lessons generated from web sources;
+\item let learners ask questions and adapt the remaining segments during the lesson;
+\item add a training manager role and stronger local models.
+\end{itemize}
+
+\input{references}
+
+\appendix
+\titleformat{\chapter}{\centering\large\bfseries}{APPENDIX \thechapter:}{0.5em}{}
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchappresnum}{APPENDIX }}
+\addtocontents{toc}{\protect\renewcommand{\protect\cftchapaftersnum}{:}}
+\addtocontents{toc}{\protect\setlength{\protect\cftchapnumwidth}{7.2em}}
+
+\chapter{LEARNER PROFILE QUESTIONNAIRE}\label{app:profile}
+The questionnaire is filled in once and can be updated later. Table~\ref{tab:profile} lists the questions, translated from Turkish.
+
+{\tablesize
+\begin{longtable}{|c|L{4.1cm}|L{5.4cm}|L{3.5cm}|}
+\caption{Learner profile questionnaire.}\label{tab:profile}\\\hline
+\textbf{\#} & \textbf{Question} & \textbf{Answer} & \textbf{Use in the lesson}\\\hline\endfirsthead
+\hline\textbf{\#} & \textbf{Question} & \textbf{Answer} & \textbf{Use in the lesson}\\\hline\endhead
+1 & Who should be your guide? & Female teacher or male teacher & Avatar\\\hline
+2 & How should I address you? & Short text (nickname) & Form of address\\\hline
+3 & How old are you? & 13--17, 18--22, 23--30, 31 or older & Language level, examples\\\hline
+4 & What is your education? & High school, associate degree, bachelor's degree, graduate degree, working & Depth of explanations\\\hline
+5 & What field do you study or work in? (optional) & Short text & Examples close to the field\\\hline
+6 & What do you do in your free time? (optional) & Sports, video games, music, films and series, books, art and drawing, cooking, travel, technology, nature, other & Themes of the examples\\\hline
+7 & Could you tell a bit about your favorites? (optional) & Free text & Concrete, personal examples\\\hline
+8 & How do you learn a topic best? & With examples, with visuals, step by step, by seeing the big picture first & Types of slides\\\hline
+9 & What tone do you prefer? & Friendly and humorous, friendly but serious, formal & Tone of the narration\\\hline
+10 & How fast should the explanation be? & Slow and detailed, medium, fast and brief & Pace factor (1.3, 1.0, 0.7)\\\hline
+11 & How do you approach a new topic? & I start from the basics; I go fast if I have the basics; I only want the key points & Default depth of the planner\\\hline
+\end{longtable}}
+
+\chapter{RULES FOR GENERATED LESSONS}\label{app:rules}
+Table~\ref{tab:rules} summarizes the rules that the prompts and validators refer to. Rules marked ``code'' are checked automatically and violations are logged; rules marked ``prompt'' are instructions to the LLM.
+
+{\tablesize
+\begin{longtable}{|c|L{10.4cm}|L{2.3cm}|}
+\caption{Rules for generated lessons.}\label{tab:rules}\\\hline
+\textbf{ID} & \textbf{Rule} & \textbf{Enforced by}\\\hline\endfirsthead
+\hline\textbf{ID} & \textbf{Rule} & \textbf{Enforced by}\\\hline\endhead
+\multicolumn{3}{|l|}{\textbf{Concept map and tests}}\\\hline
+P1 & The pre-test takes about 5 minutes; its questions target points of the map where inference is possible. & prompt\\\hline
+P2 & Every question is linked to one or more concepts, and every main concept is measured at least once. & code\\\hline
+P3 & Every question has exactly one correct option, and options do not repeat. & code\\\hline
+P4 & Wrong options are based on common mistakes about the concept. & prompt\\\hline
+P5 & Questions cannot be answered from hints; the longest option is not systematically correct. Options are shuffled. & prompt; order by code\\\hline
+P6 & The post-test measures the same main concepts as the pre-test with different questions. & prompt; coverage by code\\\hline
+P43 & The map has 3--8 main concepts with 2--5 subconcepts each; there is no ``overview'' concept. & prompt; counts by code\\\hline
+P44 & Concepts that were not measured are inferred over the map (Algorithm~\ref{alg:infer}). & code\\\hline
+P8, P9 & The topic summary has a heading for every concept and contains every fact the lesson needs. & prompt\\\hline
+\multicolumn{3}{|l|}{\textbf{Plan and storyboard}}\\\hline
+P10 & Segments and subconcepts follow the prerequisite order. & code\\\hline
+P11 & Depth is chosen per subconcept: known $\rightarrow$ recap or skipped, partially known or unmeasured $\rightarrow$ standard, unknown $\rightarrow$ detailed. & code\\\hline
+P12 & Interest themes are used only where they fit, and never in two consecutive segments. & prompt; repetition by code\\\hline
+P13 & Missed questions are attached to the segment of their main concept. & code\\\hline
+P15 & The storyboard has the same concepts, order and number of segments as the plan. & code\\\hline
+P16 & Slide durations add up to within $\pm20\%$ of the segment's target. & code\\\hline
+P17 & Every detailed segment plans at least one worked example. & code\\\hline
+P18, P19 & The storyboard describes slides without writing content and reflects the learning preference. & prompt\\\hline
+\multicolumn{3}{|l|}{\textbf{Segment content}}\\\hline
+P20 & A segment follows its slide descriptions and explains only its own concept. & prompt; slide count by code\\\hline
+P21 & On-screen text does not repeat the narration and has at most 200 characters per object. & prompt; length by code\\\hline
+P22 & Every detailed segment contains a step-by-step worked example. & code\\\hline
+P23 & Intuition first, then definition, then example. & prompt\\\hline
+P24 & Important objects are highlighted while they are mentioned. & prompt\\\hline
+P25 & The segment addresses why a missed question might have been answered wrong. & prompt\\\hline
+P26 & An interest-based example is used only if it explains the concept. & prompt\\\hline
+P27 & The learner is addressed by nickname in the chosen tone; only the first segment greets. & prompt\\\hline
+P28 & The narration length is within $\pm20\%$ of the target duration. & code\\\hline
+P29 & At most one image per segment, without text in the image. & prompt; count by code\\\hline
+\multicolumn{3}{|l|}{\textbf{Correctness and format}}\\\hline
+P30 & Facts are based on the sources, and concepts carry source references. & prompt; references by code\\\hline
+P31 & Outside information is marked, or not used if ``sources only'' is selected. & prompt; code in Agent 1\\\hline
+P32 & Analogies and examples must not be wrong; no concepts are invented. & prompt\\\hline
+P40, P41 & The narration contains no symbols; formulas, numbers and abbreviations are written as they are read. & code; prompt\\\hline
+P42 & No coordinates are produced; objects are placed by region. & code (schema)\\\hline
+\end{longtable}}
+
+\chapter{JUDGE CHECKLISTS}\label{app:checklist}
+The judge answered each question with yes, no or, where allowed, not applicable, and quoted evidence for every ``no''. Table~\ref{tab:checklist} lists the questions, translated from Turkish. Items marked with * failed the calibration and are not reported.
+
+{\tablesize
+\begin{longtable}{|c|L{12.8cm}|}
+\caption{Checklist questions.}\label{tab:checklist}\\\hline
+\textbf{\#} & \textbf{Question}\\\hline\endfirsthead
+\hline\textbf{\#} & \textbf{Question}\\\hline\endhead
+\multicolumn{2}{|l|}{\textbf{Segment}}\\\hline
+K1* & Is every new term explained where it first appears?\\\hline
+K2 & Are long or nested sentences that make understanding difficult avoided?\\\hline
+K3* & Is there an intuition or an everyday context before the definition?\\\hline
+K4 & Is there at least one concrete example that really explains the concept?\\\hline
+K5 & Is there a step-by-step worked example? (detailed segments only)\\\hline
+K6 & Is the learner's interest connected to the concept naturally? (if used)\\\hline
+K7 & Does the language suit the learner's age and education?\\\hline
+K8 & Do length and detail match the planned depth?\\\hline
+K9 & Are the questions that the learner missed addressed? (if any)\\\hline
+K10 & Is it explained why the wrong answer is wrong? (if any)\\\hline
+K11 & Are only the planned subconcepts taught?\\\hline
+K12* & Is re-teaching of earlier segments avoided?\\\hline
+K13* & Does the on-screen text avoid repeating the narration word for word?\\\hline
+K14 & Is the on-screen text related to what is being said?\\\hline
+\multicolumn{2}{|l|}{\textbf{Lesson}}\\\hline
+D1 & Are there transitions between segments?\\\hline
+D2 & Is there a greeting only in the first segment?\\\hline
+D3 & Is the tone the same from beginning to end?\\\hline
+D4 & Does the tone match the one the learner chose?\\\hline
+\multicolumn{2}{|l|}{\textbf{Storyboard}}\\\hline
+S1 & Does the order of slides follow context, definition, example?\\\hline
+S2 & Is every missed question targeted by at least one slide? (if any)\\\hline
+S3 & Do the slides cover only the planned subconcepts?\\\hline
+S4 & Do the number of slides and the detail match the depth?\\\hline
+S5 & Is the learning preference reflected in the slide types?\\\hline
+S6 & Are interest themes used only where they fit?\\\hline
+S7 & Does the storyboard avoid writing the content itself?\\\hline
+\end{longtable}}
+\end{document}
