@@ -31,9 +31,11 @@ ul{padding-left:10mm} li{margin-bottom:3mm} li::marker{color:var(--a)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14mm}
 .two h3{color:var(--a)}
 .two img{width:100%;display:block;border:.9mm solid var(--a);margin:6mm 0 5mm}
-.say{font-size:32pt;line-height:1.34;margin-top:5mm;padding:5mm 6mm;background:var(--wash)}
-.big{font-size:62pt;font-weight:700;line-height:1.1;color:var(--a)}
-.big span{font-size:28pt;font-weight:400;color:var(--ink)}
+.cmp{display:grid;grid-template-columns:37mm 1fr 1fr;column-gap:9mm;font-size:29pt;line-height:1.3;margin-top:7mm}
+.cmp>*{border-top:.5mm solid var(--line);padding:3.4mm 0}
+.cmp .q{font-size:31pt;background:var(--wash);padding:4.5mm 5mm;margin-bottom:3mm}
+.cmp h3{font-size:27pt;line-height:1.3;color:var(--a)}
+.cmp>:nth-child(-n+3){border-top:0}
 svg{display:block;width:100%} svg text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:29pt;line-height:1.25}
 th{font-size:24pt;font-weight:700;text-align:right;color:var(--a);padding:2mm 0;vertical-align:bottom;border-bottom:.9mm solid var(--a)}
@@ -66,19 +68,21 @@ footer{background:var(--wash);margin-top:12mm;padding:6mm 24mm;font-size:23pt;li
 </div>
 
 <div class="col">
-<section><h2>Same topic, two lessons: Newton’s laws</h2>
+<section><h2>One law, two explanations: Newton’s third law</h2>
 <div class="two">
-<div><h3>Learner A</h3><p>High school, likes football, starts from the basics. Every pre-test answer was wrong.</p>
-<img src="assets/stage_a.png" alt="Lesson screen of learner A">
-<p class="cap">“Let's solve it together”: a question that A missed.</p><p class="say">“When you divide six by two, you get three meters per second squared. Multiplying the numbers may easily come to mind, but to find the acceleration we divide.”</p></div>
-<div><h3>Learner B</h3><p>University, likes music, wants it brief. Missed only the questions on vehicles.</p>
-<img src="assets/stage_b.png" alt="Lesson screen of learner B">
-<p class="cap">“Does acceleration set the direction of velocity?”: a question that B missed, in a car with music.</p><p class="say">“When the string leans back, the acceleration is forward; this is not speeding up in reverse. Acceleration alone does not give the direction of velocity.”</p></div>
+<div><h3>Learner A</h3><p>High school, likes football, wants to go slowly. Answered every pre-test question wrong.</p>
+<img src="assets/stage_a.png" alt="Lesson screen of learner A: action and reaction with a foot and a ball"></div>
+<div><h3>Learner B</h3><p>University, likes guitar and recording, wants it brief. Missed only vehicles and elevators.</p>
+<img src="assets/stage_b.png" alt="Lesson screen of learner B: action and reaction with a guitar string"></div>
+</div>
+<div class="cmp">
+<h3>Interest</h3><p class="q">“When you kick a <b>football</b>, your foot pushes the ball forward. At the same time, the ball pushes your foot back.”</p><p class="q">“Imagine striking a <b>guitar string</b> in a recording. Your finger applies a force to the string; the string applies an equal, opposite force to your finger.”</p>
+<h3>Pre-test</h3><p><b>Missed this law,</b> so the lesson returns to the mistake: “The forces are on different objects.”</p><p><b>Knew this law,</b> so there is nothing to correct.</p>
+<h3>Depth</h3><p><b>150 s, 4 slides,</b> with a rocket example solved step by step</p><p><b>20 s, 1 slide,</b> with a short list of examples</p>
 </div></section>
 <section><h2>How the two plans differ</h2>
-<div class="two" style="margin-bottom:5mm"><div class="big">840 s <span>planned, 7 detailed segments</span></div><div class="big">185 s <span>planned, 6 standard segments</span></div></div>
-<svg id="plan" viewBox="0 0 1000 445"></svg>
-<p class="cap">Planned narration per concept. Both learners are simulated. Interface and narration are in Turkish; quotes are translated.</p></section>
+<svg id="plan" viewBox="0 0 1000 345"></svg>
+<p class="cap">Planned narration per concept. Learners are simulated; both lessons were written by GPT-6 Luna. Screens and narration are in Turkish, quotes are translated. The colored box is an image placeholder.</p></section>
 </div>
 
 <div class="col">
@@ -108,12 +112,12 @@ const acc="#1e4a8b",lt="#8cc8ea",mut="#505a68";
 const t=(x,y,s,o="")=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
 // sizes: plan viewBox 1000 wide; font sizes are set in real points below
 const pt=(id,p)=>{const s=document.getElementById(id);return p/0.75*1000/s.getBoundingClientRect().width};
-{const f=pt("plan",25),n=["Law of inertia","Newton's second law","Action and reaction","Free-body diagrams","Friction","Stacked bodies","Accelerating vehicles"],A=[90,150,90,155,150,90,115],B=[25,40,25,40,20,null,35];
-let h="";const x0=250,k=2.0,x1=650,r=58;
-h+=t(x0,24,"Learner A",`font-size="${f}" font-weight="700"`)+t(x1,24,"Learner B",`font-size="${f}" font-weight="700"`);
+{const f=pt("plan",25),n=["First law (inertia)","Second law","Third law","Force diagrams","Friction","Vehicles, elevators"],A=[150,235,150,125,210,115],B=[40,10,20,25,60,35];
+let h="";const x0=250,k=1.45,x1=700,r=51;
+h+=t(x0,24,"Learner A: 985 s",`font-size="${f}" font-weight="700"`)+t(x1,24,"Learner B: 190 s",`font-size="${f}" font-weight="700"`);
 n.forEach((c,i)=>{const y=44+i*r;h+=t(x0-12,y+26,c,`font-size="${f}" text-anchor="end"`);
 h+=`<rect x="${x0}" y="${y}" width="${A[i]*k}" height="36" rx="4" fill="${acc}"/>`+t(x0+A[i]*k+9,y+26,A[i]+" s",`font-size="${f}"`);
-h+=B[i]?`<rect x="${x1}" y="${y}" width="${B[i]*k}" height="36" rx="4" fill="${lt}"/>`+t(x1+B[i]*k+9,y+26,B[i]+" s",`font-size="${f}"`):t(x1,y+26,"already known, skipped",`font-size="${f}" font-style="italic" style="fill:${mut}"`);});
+h+=`<rect x="${x1}" y="${y}" width="${B[i]*k}" height="36" rx="4" fill="${lt}"/>`+t(x1+B[i]*k+9,y+26,B[i]+" s",`font-size="${f}"`);});
 document.getElementById("plan").innerHTML=h;}
 {const f=pt("bt",24),q=b=>1/(1+Math.exp(-b));
 const M=[["Qwen4-Max",[2.15,1.47,3.14],[.98,.28,1.83]],["GPT-6.1 Terra",[1.80,1.21,2.54],[.77,.03,1.50]],["GPT-6 Luna",[1.15,.59,1.82],[.88,.23,1.63]],["Gemini 2.5 Flash",[.78,.24,1.38],[.01,-.89,.85]],["DeepSeek V4.1 Flash",[.69,.11,1.33],[2.39,1.62,3.97]],["Qwen3.8 Flash",[.32,-.30,.98],[.79,.15,1.47]],["Gemma 4 31B",[-.41,-.95,.05],[-.39,-1.34,.24]],["Qwen2.5-14B",[-2.14, -3.22, -1.37],[-2.46, -3.54, -1.7]],["Qwen2.5-7B",[-4.33, -5.25, -3.65],[-2.98, -4.05, -2.4]]];
