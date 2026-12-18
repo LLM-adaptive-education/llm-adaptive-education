@@ -1,6 +1,7 @@
 """Medya aşaması: `Lesson` → `BuiltLesson`.
 
-- Her seslendirmenin sesi TTS ile üretilir; kelime zamanlamaları ve viseme'ler normalize edilir.
+- Her seslendirmenin sesi TTS ile üretilir (ses avatara göre seçilir); kelime zamanlamaları
+  ve viseme'ler normalize edilir.
 - Her `image_prompt` için görsel üretilir.
 - Dosyalar `runs/<id>/assets/` altına yazılır; yolları ders JSON'una eklenir.
 - Aynı içerik bir daha üretilmez: `runs/cache/` altında içerik hash'iyle cache'lenir.
@@ -13,7 +14,7 @@ from pathlib import Path
 
 from tutor.config import settings
 from tutor.providers.image import STYLE, ImageClient, get_image_client
-from tutor.providers.tts import TTSClient, get_tts_client, normalize
+from tutor.providers.tts import TTSClient, get_tts_client, normalize, resolve_voice
 from tutor.schemas import BuiltLesson, ImageObject, Lesson, Segment, StepAudio
 
 MAX_PARALLEL = 4
@@ -30,14 +31,16 @@ class MediaBuilder:
         tts: TTSClient | None = None,
         images: ImageClient | None = None,
         voice: str | None = None,
+        avatar_id: str | None = None,
     ) -> None:
+        """`voice` verilmezse ses sağlayıcıya ve avatara göre seçilir (`resolve_voice`)."""
         self.assets = run_dir / "assets"
         self.assets.mkdir(parents=True, exist_ok=True)
         self.cache = settings.runs_dir / "cache"
         self.cache.mkdir(parents=True, exist_ok=True)
         self.tts = tts or get_tts_client(settings.tts_provider)
         self.images = images or get_image_client(settings.image_provider)
-        self.voice = voice or settings.tts_voice
+        self.voice = voice or resolve_voice(self.tts.provider, avatar_id)
         self._limit = asyncio.Semaphore(MAX_PARALLEL)
 
     async def build_segment(self, segment: Segment, language: str) -> Segment:

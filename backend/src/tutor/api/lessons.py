@@ -48,7 +48,7 @@ async def build_example_lesson(request: Request) -> Job:
 
     async def run(ctx: JobContext) -> None:
         store = RunStore(ctx.run_dir)
-        builder = MediaBuilder(ctx.run_dir)
+        builder = MediaBuilder(ctx.run_dir, avatar_id=lesson.avatar_id)
         ctx.emit("progress", "Ders planlandı", stage="plan", total_segments=total)
         built_segments = []
         for seg in lesson.segments:

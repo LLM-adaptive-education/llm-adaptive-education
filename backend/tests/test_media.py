@@ -11,10 +11,12 @@ from tutor.providers.tts import (
     estimate_word_timings,
     get_tts_client,
     normalize,
+    resolve_voice,
     visemes_from_words,
 )
-from tutor.providers.tts.evren import EvrenTTSClient
+from tutor.providers.tts.evren import EvrenTTSClient, wav_duration_ms
 from tutor.providers.tts.mock import silent_wav
+from tutor.providers.tts.openai_tts import OpenAITTSClient
 from tutor.providers.tts.visemes import letter_viseme
 from tutor.schemas import BuiltLesson, Lesson
 
@@ -124,3 +126,74 @@ async def test_evren_tts_reads_duration_from_wav(monkeypatch):
     words, visemes = normalize("Merhaba Ece", result)
     assert words[-1].end_ms <= 1500 and visemes
     assert "voxcpm2" in client.cache_key_parts("default", "tr")
+
+
+def test_openai_tts_factory_needs_key(monkeypatch):
+    assert isinstance(get_tts_client("openai"), MockTTSClient)
+    monkeypatch.setattr(settings, "openai_api_key", "test-anahtari")
+    assert isinstance(get_tts_client("openai"), OpenAITTSClient)
+    with pytest.raises(ValueError):
+        get_tts_client("yok")
+
+
+async def test_openai_tts_wraps_pcm_in_wav(monkeypatch):
+    client = OpenAITTSClient("k", "gpt-4o-mini-tts", instructions="Sakin bir öğretmen gibi oku.")
+    sent = {}
+
+    async def create(**kwargs):
+        sent.update(kwargs)
+        return type("Response", (), {"content": b"\x00\x00" * 24000 * 2})()  # 2 sn PCM
+
+    monkeypatch.setattr(client._client.audio.speech, "create", create)
+    result = await client.synthesize("Merhaba Ece", voice="marin", language="tr")
+    assert result.extension == "wav" and result.duration_ms == 2000
+    assert result.audio[:4] == b"RIFF" and wav_duration_ms(result.audio) == 2000
+    assert sent == {
+        "model": "gpt-4o-mini-tts",
+        "voice": "marin",
+        "input": "Merhaba Ece",
+        "response_format": "pcm",
+        "instructions": "Sakin bir öğretmen gibi oku.",
+    }
+    assert client.cache_key_parts("marin", "tr") != client.cache_key_parts("cedar", "tr")
+
+
+async def test_openai_tts_omits_empty_instructions(monkeypatch):
+    client = OpenAITTSClient("k", "tts-1")
+    sent = {}
+
+    async def create(**kwargs):
+        sent.update(kwargs)
+        return type("Response", (), {"content": b""})()
+
+    monkeypatch.setattr(client._client.audio.speech, "create", create)
+    await client.synthesize("Merhaba", voice="alloy", language="tr")
+    assert "instructions" not in sent
+
+
+def test_voice_follows_provider_and_avatar(monkeypatch):
+    assert resolve_voice("openai", "female") == "marin"
+    assert resolve_voice("openai", "male") == "cedar"
+    assert resolve_voice("openai", "robot") == "marin"  # eşlemede yok → varsayılan
+    assert resolve_voice("evren", "male") == "default"
+    assert resolve_voice("bilinmeyen") == "default"
+    monkeypatch.setattr(settings, "tts_voice", "nova")  # ayar dosyayı ezer
+    assert resolve_voice("openai", "male") == "nova"
+
+
+async def test_media_builder_voice_per_avatar(example, tmp_path):
+    lesson = Lesson.model_validate(example("lesson"))
+    voices = []
+
+    class OpenAILike(MockTTSClient):
+        provider = "openai"
+
+        async def synthesize(self, text, *, voice, language):
+            voices.append(voice)
+            return await super().synthesize(text, voice=voice, language=language)
+
+    seg = lesson.segments[0]
+    for avatar in ("female", "male"):
+        builder = MediaBuilder(tmp_path / avatar, tts=OpenAILike(), avatar_id=avatar)
+        await builder.build_segment(seg, "tr")
+    assert set(voices) == {"marin", "cedar"}  # avatar başka → ses ve cache anahtarı başka
