@@ -30,11 +30,17 @@ ul{padding-left:10mm} li{margin-bottom:3mm} li::marker{color:var(--a)}
 .key{display:flex;gap:9mm;margin-top:5mm} .key i{display:inline-block;width:7mm;height:7mm;margin-right:2.5mm;vertical-align:-1mm;border:.6mm solid var(--a)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14mm}
 .two h3{color:var(--a)}
-.two img{width:100%;display:block;border:.9mm solid var(--a);margin:6mm 0 5mm}
-.cmp{display:grid;grid-template-columns:37mm 1fr 1fr;column-gap:9mm;font-size:29pt;line-height:1.3;margin-top:7mm}
-.cmp>*{border-top:.5mm solid var(--line);padding:3.4mm 0}
-.cmp .q{font-size:31pt;background:var(--wash);padding:4.5mm 5mm;margin-bottom:3mm}
-.cmp h3{font-size:27pt;line-height:1.3;color:var(--a)}
+.two img{width:100%;display:block;border:.9mm solid var(--a);margin:4mm 0 0}
+.cmap{display:grid;grid-template-columns:repeat(6,1fr);gap:4.5mm}
+.cmap>div{display:flex;flex-direction:column;gap:1.6mm}
+.nd{font-size:19pt;line-height:1.15;padding:1.5mm 2.4mm;border:.5mm solid var(--a);background:#fff}
+.nd.main{font-size:22pt;font-weight:700;min-height:19mm;margin-bottom:.8mm}
+.nd.main small{display:block;font-size:18pt;font-weight:400;margin-top:1mm}
+.nd.m{background:var(--a2);border-color:var(--a2);color:var(--ink)}.nd.s{background:var(--wash);border-color:var(--wash)}
+.cmp{display:grid;grid-template-columns:34mm 1fr 1fr;column-gap:8mm;font-size:26pt;line-height:1.27;margin-top:4mm}
+.cmp>*{border-top:.5mm solid var(--line);padding:2.4mm 0}
+.cmp .q{font-size:28pt;background:var(--wash);padding:3mm 4mm;margin-bottom:2mm}
+.cmp h3{font-size:25pt;line-height:1.3;color:var(--a)}
 .cmp>:nth-child(-n+3){border-top:0}
 svg{display:block;width:100%} svg text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:29pt;line-height:1.25}
@@ -80,8 +86,11 @@ footer{background:var(--wash);margin-top:12mm;padding:6mm 24mm;font-size:23pt;li
 <h3>Pre-test</h3><p><b>Missed this law,</b> so the lesson returns to the mistake: “The forces are on different objects.”</p><p><b>Knew this law,</b> so there is nothing to correct.</p>
 <h3>Depth</h3><p><b>150 s, 4 slides,</b> with a rocket example solved step by step</p><p><b>20 s, 1 slide,</b> with a short list of examples</p>
 </div></section>
-<section><h2>How the two plans differ</h2>
-<svg id="plan" viewBox="0 0 1000 345"></svg>
+<section style="margin-top:6mm"><h2>Concept map of a topic: Newton’s laws</h2>
+<div class="cmap" id="cmap"></div>
+<p class="cap" style="margin-top:3mm">6 main concepts and 19 sub-concepts, written by Agent 1 (Gemini 2.5 Flash). “needs”: prerequisite concepts.</p></section>
+<section style="margin-top:6mm"><h2>How the two plans differ</h2>
+<svg id="plan" viewBox="0 0 1000 254"></svg>
 <p class="cap">Planned narration per concept. Learners are simulated; both lessons were written by GPT-6 Luna. Screens and narration are in Turkish, quotes are translated. The colored box is an image placeholder.</p></section>
 </div>
 
@@ -108,16 +117,23 @@ footer{background:var(--wash);margin-top:12mm;padding:6mm 24mm;font-size:23pt;li
 <footer><span><b>Limits:</b> we measured the quality of the content, not learning gains. One person labeled the calibration data.<br><b>Next:</b> generated images, a fixed narration voice, better length control, questions during the lesson.</span><span><b>Acknowledgments:</b> we thank Fatih Alagöz and Yekta Said Can for their guidance.<br>CMPE 491 Project, December 2026</span></footer>
 </div>
 <script>
+{const M=[["1. First law (inertia)","m","",[["Definition of inertia","s"],["Inertia as a property","s"],["Everyday examples","s"]]],
+["2. Second law","m","",[["Definition and formula","s"],["Mass and acceleration","s"],["Units and vectors","s"],["Force–acceleration graph","s"]]],
+["3. Third law","m","",[["The force pair","s"],["Examples","s"],["Pairs do not cancel","s"]]],
+["4. Force diagrams","m","needs 2",[["Free-body diagram","s"],["Second law for systems","s"],["Acceleration and velocity","s"]]],
+["5. Friction","m","needs 2, 4",[["Definition and direction","s"],["Calculating friction","s"],["Static and kinetic","s"],["Special friction cases","s"]]],
+["6. Vehicles, elevators","m","needs 2",[["Accelerating vehicle","s"],["Elevator","s"]]]];
+document.getElementById("cmap").innerHTML=M.map(([n,s,need,subs])=>`<div><div class="nd main ${s}">${n}${need?`<small>${need}</small>`:""}</div>`+subs.map(([t,st])=>`<div class="nd ${st}">${t}</div>`).join("")+`</div>`).join("");}
 const acc="#1e4a8b",lt="#8cc8ea",mut="#505a68";
 const t=(x,y,s,o="")=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
 // sizes: plan viewBox 1000 wide; font sizes are set in real points below
 const pt=(id,p)=>{const s=document.getElementById(id);return p/0.75*1000/s.getBoundingClientRect().width};
-{const f=pt("plan",25),n=["First law (inertia)","Second law","Third law","Force diagrams","Friction","Vehicles, elevators"],A=[150,235,150,125,210,115],B=[40,10,20,25,60,35];
-let h="";const x0=250,k=1.45,x1=700,r=51;
+{const f=pt("plan",22),n=["First law (inertia)","Second law","Third law","Force diagrams","Friction","Vehicles, elevators"],A=[150,235,150,125,210,115],B=[40,10,20,25,60,35];
+let h="";const x0=250,k=1.45,x1=700,r=35;
 h+=t(x0,24,"Learner A: 985 s",`font-size="${f}" font-weight="700"`)+t(x1,24,"Learner B: 190 s",`font-size="${f}" font-weight="700"`);
-n.forEach((c,i)=>{const y=44+i*r;h+=t(x0-12,y+26,c,`font-size="${f}" text-anchor="end"`);
-h+=`<rect x="${x0}" y="${y}" width="${A[i]*k}" height="36" rx="4" fill="${acc}"/>`+t(x0+A[i]*k+9,y+26,A[i]+" s",`font-size="${f}"`);
-h+=`<rect x="${x1}" y="${y}" width="${B[i]*k}" height="36" rx="4" fill="${lt}"/>`+t(x1+B[i]*k+9,y+26,B[i]+" s",`font-size="${f}"`);});
+n.forEach((c,i)=>{const y=42+i*r;h+=t(x0-12,y+20,c,`font-size="${f}" text-anchor="end"`);
+h+=`<rect x="${x0}" y="${y}" width="${A[i]*k}" height="26" rx="4" fill="${acc}"/>`+t(x0+A[i]*k+9,y+20,A[i]+" s",`font-size="${f}"`);
+h+=`<rect x="${x1}" y="${y}" width="${B[i]*k}" height="26" rx="4" fill="${lt}"/>`+t(x1+B[i]*k+9,y+20,B[i]+" s",`font-size="${f}"`);});
 document.getElementById("plan").innerHTML=h;}
 {const f=pt("bt",24),q=b=>1/(1+Math.exp(-b));
 const M=[["Qwen4-Max",[2.15,1.47,3.14],[.98,.28,1.83]],["GPT-6.1 Terra",[1.80,1.21,2.54],[.77,.03,1.50]],["GPT-6 Luna",[1.15,.59,1.82],[.88,.23,1.63]],["Gemini 2.5 Flash",[.78,.24,1.38],[.01,-.89,.85]],["DeepSeek V4.1 Flash",[.69,.11,1.33],[2.39,1.62,3.97]],["Qwen3.8 Flash",[.32,-.30,.98],[.79,.15,1.47]],["Gemma 4 31B",[-.41,-.95,.05],[-.39,-1.34,.24]],["Qwen2.5-14B",[-2.14, -3.22, -1.37],[-2.46, -3.54, -1.7]],["Qwen2.5-7B",[-4.33, -5.25, -3.65],[-2.98, -4.05, -2.4]]];
