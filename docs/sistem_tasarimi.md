@@ -37,14 +37,14 @@ Sistem, bir konu veya kaynak alıp öğrenciye özel bir ders üretir. Ders JSON
 | Deneme konusu | Sistem bitince seçilecek. Geliştirme sırasında geçici örnek konular ve kaynaklar kullanılır. |
 | Ders biçimi | Dersler JSON olarak üretilir. Motor bu JSON'u tarayıcıda canlı olarak render eder; video dosyası üretilmez. |
 | Repo | Tek repo (monorepo), içinde `backend/` ve `frontend/` klasörleri. Ayrıntılar Mimari ve repo yapısı bölümünde. |
-| Avatar | İki avatar var: kadın ve erkek öğretmen (karar, 9 Aralık). Öğrenci tanıma testinin ilk sorusunda seçer; seçim profile (`avatar`) kaydedilir, bütün akışta ve derste (`avatar_id`) o avatar görünür. Avatar sesin cinsiyetine göre seçilmez: EVREN `voxcpm2` sesi sabitleyemiyor, aynı derste kadın ve erkek sesi karışabiliyor (bkz. [tts_arastirmasi.md](tts_arastirmasi.md)). |
+| Avatar | İki avatar var: kadın ve erkek öğretmen (karar, 9 Aralık). Öğrenci tanıma testinin ilk sorusunda seçer; seçim profile (`avatar`) kaydedilir, bütün akışta ve derste (`avatar_id`) o avatar görünür. Ses avatara göre seçilir (karar, 18 Aralık): eşleme `providers/tts/voices.json` dosyasındadır (sağlayıcı → avatar → ses; `TTS_VOICE` verilirse hepsini ezer). OpenAI'de kadın avatar `marin`, erkek avatar `cedar` sesiyle konuşur. EVREN `voxcpm2` sesi sabitleyemediği için orada eşleme yoktur; aynı derste kadın ve erkek sesi karışabilir (bkz. [tts_arastirmasi.md](tts_arastirmasi.md)). |
 | Segment yapısı | Ders tek parça değil, **ana kavram** başına segmentlerden oluşur (12 Kasım: hiyerarşik haritayla segment birimi ana kavram oldu; segmentin hangi alt kavramları hangi derinlikte anlatacağını planlayıcı belirler). Ders zaten öğrenciye özel üretildiği için varyant üretilmez: her segmentin uzunluğu ve derinliği ön teste göre belirlenir ve segment yalnızca bu uzunlukta, tek sürüm olarak üretilir. Bu karar kesindir (karar yetkisi bizde). |
 | Konuyu kim veriyor | Kullanıcı kendi dersini kendisi hazırlatır: konuyu (Mod B) ya da kaynakları (Mod A) kendisi verir. |
 | Ön test sonucu | Öğrenciye gösterilmez. Ön testten sonra doğrudan ders hazırlığına geçilir. Ana kavram bazında karşılaştırma ders sonundaki sonuç ekranında gösterilir. |
 | Ders kontrolleri | Sadece durdurma ve devam ettirme var. Geri sarma ve hız ayarı yok. |
 | Arayüz tasarımı | [arayuz_tasarimi.md](arayuz_tasarimi.md)'deki "Sıcak çalışma masası" önerisi uygulanır (27 Ekim): ders dışındaki ekranlar sıcak ve kişisel (kırık beyaz zemin, kiremit vurgu rengi, avatar rehber), ders sahnesi nötr. Açık tema varsayılan, koyu tema seçenek. Yazı tipi Atkinson Hyperlegible Next. Altyazı varsayılan kapalı, açılabilir. Testlerde geri sayım yok; "Bilmiyorum" seçeneği var (boş cevap). Sonuç ekranında yalnızca kişinin kendi önceki haliyle kıyas; puan tablosu, rozet yok. |
 | Ders sırasında soru sorma | 1. dönemde yok. Etkileşim (interaktivite) kapsamında 2. dönemde eklenecek; gerçek zamanlı adaptasyondaki canlı segment yeniden yazma ile aynı mekanizmayı kullanacak. |
-| TTS | Sağlayıcıdan bağımsız bir TTS katmanı kurulur. Sağlayıcı zamanlama vermiyorsa kelime zamanlamaları forced alignment ile hesaplanır, viseme'ler Türkçe harf → viseme kuralıyla türetilir. Varsayılan sağlayıcı EVREN `voxcpm2` (26 Ekim denemesi); zamanlama vermediği için forced alignment eklenene kadar kelime zamanlamaları ses süresinden tahmin edilir. Ayrıntılar: [tts_arastirmasi.md](tts_arastirmasi.md). |
+| TTS | Sağlayıcıdan bağımsız bir TTS katmanı kurulur. Sağlayıcı zamanlama vermiyorsa kelime zamanlamaları forced alignment ile hesaplanır, viseme'ler Türkçe harf → viseme kuralıyla türetilir. Varsayılan sağlayıcı EVREN `voxcpm2` (26 Ekim denemesi); zamanlama vermediği için forced alignment eklenene kadar kelime zamanlamaları ses süresinden tahmin edilir. OpenAI (`gpt-4o-mini-tts`, sabit sesler) de seçilebilir: `TTS_PROVIDER=openai` (eklendi, 18 Aralık; varsayılan değişmedi). Ayrıntılar: [tts_arastirmasi.md](tts_arastirmasi.md). |
 | Kişisel veri | Tanıma testi, test sonuçları ve oturum kayıtları normal şekilde veritabanında saklanır. |
 
 ## Sistem akışı
@@ -289,7 +289,7 @@ llm-adaptive-education/
 │   │   ├── schemas/             # Pydantic modelleri — tek doğruluk kaynağı
 │   │   ├── providers/
 │   │   │   ├── llm/             # LLMClient: Gemini, OpenAI, EVREN, Anthropic, mock (web araması dahil)
-│   │   │   ├── tts/             # TTSClient: EVREN, mock
+│   │   │   ├── tts/             # TTSClient: EVREN, OpenAI, mock; voices.json (avatar → ses)
 │   │   │   ├── image/           # ImageClient (şimdilik mock)
 │   │   │   └── web/             # web sayfası indirici (Mod B)
 │   │   ├── prompts/
@@ -462,7 +462,7 @@ Ayrıntılar: [demo_incelemesi.md](demo_incelemesi.md).
 
 ### 9. TTS katmanı
 
-Sağlayıcıdan bağımsız `TTSClient`. Zamanlama vermeyen sağlayıcılarda kelime zamanlamaları forced alignment ile hesaplanır; viseme'ler Türkçe harf → viseme kuralıyla türetilir. Ses içerik hash'iyle cache'lenir. Ayrıntılar: [tts_arastirmasi.md](tts_arastirmasi.md).
+Sağlayıcıdan bağımsız `TTSClient`. Zamanlama vermeyen sağlayıcılarda kelime zamanlamaları forced alignment ile hesaplanır; viseme'ler Türkçe harf → viseme kuralıyla türetilir. Ses sağlayıcıya ve avatara göre `voices.json` dosyasından seçilir; yeni ses ya da avatar eklemek kod değişikliği istemez. Ses içerik hash'iyle (sağlayıcı, model, ses dahil) cache'lenir. Ayrıntılar: [tts_arastirmasi.md](tts_arastirmasi.md).
 
 ### 10. Kalite güvenceleri
 

@@ -182,7 +182,7 @@ async def prepare_lesson(ctx: JobContext, inp: LessonInput) -> None:
         store.record_timing("storyboard", time.perf_counter() - started)
     board = store.load("06_storyboard", LessonStoryboard)
 
-    builder = MediaBuilder(ctx.run_dir)
+    builder = MediaBuilder(ctx.run_dir, avatar_id=plan.avatar_id)
     limit = asyncio.Semaphore(SEGMENT_CONCURRENCY)
     started = time.perf_counter()
 

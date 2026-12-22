@@ -30,7 +30,7 @@ Bir değişikliği bitmiş saymadan önce `make lint` ve `make test` geçmeli.
 ## Yapı
 
 - `backend/src/tutor/` — Python paketi
-    - `schemas/` sözleşme şemaları · `providers/` LLM (Gemini, OpenAI, EVREN, Anthropic, Alibaba Qwen API `alibaba:`, yerel OpenAI uyumlu sunucu `local:`; web araması dahil; değerlendirme için Gemini ve OpenAI Batch API `llm_batch()`), TTS, görsel istemcileri ve web sayfası indirici · `prompts/<dil>/` prompt şablonları
+    - `schemas/` sözleşme şemaları · `providers/` TTS (EVREN, OpenAI, mock; avatar → ses eşlemesi `tts/voices.json`), LLM (Gemini, OpenAI, EVREN, Anthropic, Alibaba Qwen API `alibaba:`, yerel OpenAI uyumlu sunucu `local:`; web araması dahil; değerlendirme için Gemini ve OpenAI Batch API `llm_batch()`), görsel istemcileri ve web sayfası indirici · `prompts/<dil>/` prompt şablonları
     - `pipeline/` aşamalar (Mimari kararlar 3–5). Konu: (Mod B: `research` →) `ingest → topic` (Agent 1: konu bilgisi + kavram haritası + testler, tek çağrı; `konu_bilgisi.md`'yi kod yazar). Ders: `planner` (kod, kısıtlar) `→ storyboard` (Agent 2, senaryo) `→ writer` (Agent 3, segment başına, paralel) `→ media`.
     - LLM çıktı modelleri her aşamanın `models.py` dosyasındadır; `mocks.py` anahtarsız çalışma için sahte yanıtları üretir.
     - Değerlendirme için: `use_routes()` (`pipeline/llm_step.py`) bir blokta aşamaların modelini, `log_calls_to()` (`providers/llm`) çağrı kaydının yerini belirler; `plan_lesson(tone=…)` tonu profilden bağımsız verir.
@@ -81,7 +81,7 @@ Final teslimi 21 Aralık 2026: final rapor, video, poster, git deposu, sunum. Ar
 - **Bitti:**
     - repo iskeleti, şemalar, örnekler, tip üretimi
     - LLM sağlayıcı katmanı (Gemini, OpenAI, EVREN, Anthropic, Alibaba, yerel, mock; Gemini ve OpenAI Batch API); varsayılan LLM Gemini `gemini-2.5-flash` (Google 1 Aralık 2026'dan beri bu isteği `gemini-3.5-flash-lite`'a yönlendiriyor; yeni varsayılan model henüz seçilmedi, adaylar aşağıda)
-    - TTS: EVREN `voxcpm2` (`TTS_PROVIDER=evren`), kelime zamanlamaları süreden tahmin
+    - TTS: EVREN `voxcpm2` (`TTS_PROVIDER=evren`), kelime zamanlamaları süreden tahmin; OpenAI (`TTS_PROVIDER=openai`, 18 Aralık, gerçek API ile denenmedi); ses avatara göre `providers/tts/voices.json`
     - süreç içi iş kuyruğu ve SSE
     - pedagoji kuralları; kural ihlalleri uyarıdır (`runs/llm_warnings/`), yeniden deneme yalnızca API hatası ve bozuk şema için
     - üretim hattı: Mod A kaynak alma (PDF, Word, PowerPoint, metin, HTML, VTT/SRT altyazı, yapıştırılan metin); Agent 1 (kavram haritası + tek serbest konu anlatımı + ön/son test, tek çağrı); planlayıcı (kod; yanlış cevaplanan soruları segmente yazar); Agent 2 (senaryo); Agent 3 (segment başına, konu anlatımının tamamını görür); medya

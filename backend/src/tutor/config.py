@@ -79,10 +79,15 @@ class Settings(BaseSettings):
     # Mock LLM her çağrıda bu kadar bekler; arayüzdeki bekleme ekranlarını API'siz görmek için.
     mock_llm_delay_seconds: float = 0
 
-    # Medya sağlayıcıları. TTS: "mock" ya da "evren" (anahtar yoksa mock). Görsel: henüz mock.
+    # Medya sağlayıcıları. TTS: "mock", "evren" ya da "openai" (anahtar yoksa mock). Görsel: henüz
+    # mock. Ses sağlayıcı ve avatara göre `providers/tts/voices.json` dosyasından seçilir;
+    # `tts_voice` doluysa dosyayı ezer ve her avatar o sesle konuşur.
     tts_provider: str = "mock"
-    tts_voice: str = "default"
+    tts_voice: str = ""
     evren_tts_model: str = "voxcpm2"
+    openai_tts_model: str = "gpt-4o-mini-tts"
+    # Ses tonu talimatı (yalnızca gpt-4o-mini-tts gibi talimat alan modeller); boşsa gönderilmez.
+    openai_tts_instructions: str = ""
     image_provider: str = "mock"
 
     # Konuşma hızı: seslendirme süresini kelime sayısından hesaplamak için.

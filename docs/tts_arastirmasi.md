@@ -101,6 +101,15 @@ EVREN (SSYZ) kendi API'sinde bir TTS modeli sunuyor: `voxcpm2`, OpenAI uyumlu `/
 - **Ücretsizlik:** Model bilgisinde `free_until: 2026-11-01` yazıyor.
 - **Açık kalanlar:** Sabit sesli sağlayıcıya geçiş, kota ve yedek sağlayıcı.
 
+## Ek sağlayıcı: OpenAI (18 Aralık)
+
+`TTS_PROVIDER=openai` ile seçilebilir (`providers/tts/openai_tts.py`); varsayılan EVREN olarak kaldı.
+
+- **Model:** `OPENAI_TTS_MODEL` (varsayılan `gpt-4o-mini-tts`). İsteğe bağlı ton talimatı `OPENAI_TTS_INSTRUCTIONS`; boşsa gönderilmez (talimat almayan `tts-1` gibi modeller için boş bırakılmalı).
+- **Biçim:** Ses ham PCM olarak istenir (24 kHz, 16 bit, mono) ve WAV'a kodda sarılır; süre bayt sayısından kesin hesaplanır.
+- **Ses sabit:** Aynı `voice` her adımda aynı sesle okur. Avatara göre ses `providers/tts/voices.json` dosyasındadır (kadın `marin`, erkek `cedar`); `TTS_VOICE` verilirse bütün avatarlar o sesle konuşur.
+- **Henüz ölçülmedi:** Türkçe telaffuz, konuşma hızı (`words_per_second` EVREN'e göre 2,2) ve gecikme. Gerçek API ile denenmedi.
+
 ## Kaynaklar
 
 - [Azure — Get facial position with viseme](https://docs.azure.cn/en-us/ai-services/speech-service/how-to-speech-synthesis-viseme)

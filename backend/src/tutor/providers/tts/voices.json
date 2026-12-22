@@ -1,0 +1,9 @@
+{
+  "_comment": "Sağlayıcı → ses. 'avatars' avatar id'sine (profil 'avatar', ders 'avatar_id') göre sesi verir; eşlemede olmayan avatar 'default' sesi alır. TTS_VOICE ortam değişkeni verilirse bu dosyayı ezer.",
+  "mock": {"default": "default"},
+  "evren": {"default": "default"},
+  "openai": {
+    "default": "marin",
+    "avatars": {"female": "marin", "male": "cedar"}
+  }
+}
